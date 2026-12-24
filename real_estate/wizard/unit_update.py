@@ -34,7 +34,7 @@ class wizard_model(models.TransientModel):
     utility_ids = fields.One2many(comodel_name="update.utility", inverse_name="update_id", string="",
                                   required=False, )
     product_ids = fields.Many2many(comodel_name="product.template", string="Units",
-                                   domain=[('state', 'not in', ['blocked', 'sold'])])
+                                   domain=[('is_residential', '=', True), ('state', 'not in', ['blocked', 'sold'])])
 
     def action_update_unit_data(self):
         if not self.product_ids:

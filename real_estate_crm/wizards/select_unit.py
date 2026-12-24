@@ -5,7 +5,8 @@ class SelectUnitWizardLine(models.TransientModel):
     _name = 'select.unit.wizard.line'
     _description = 'Select Unit Wizard Line'
 
-    unit_id = fields.Many2one(comodel_name="product.template", string="Unit",)
+    unit_id = fields.Many2one(comodel_name="product.template", string="Unit",
+                              domain="[('is_residential', '=', True), ('state', '=', 'sale')]")
     list_price = fields.Float(related="unit_id.list_price")
     project_id = fields.Many2one(related="unit_id.re_project_id")
     total_Area = fields.Float(related="unit_id.total_Area")

@@ -752,7 +752,7 @@
             <field name="name">Units</field>
             <field name="type">ir.actions.act_window</field>
             <field name="res_model">product.template</field>
-            <field name="domain">['|', '|', ('is_residential', '=', True), ('is_composite', '=', True), ('is_penalty', '=', False)]</field>
+            <field name="domain">['|', '|', ('is_residential', '=', True), ('is_composite', '=', True), ('is_land', '=', True)]</field>
             <field name="view_mode">list,form,kanban,activity</field>
             <field name="view_ids"
                    eval="[(5, 0, 0),

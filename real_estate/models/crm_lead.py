@@ -33,7 +33,8 @@ class CrmLeadInherited(models.Model):
     # Odoo 19 dropped crm.lead.mobile
     mobile = fields.Char('Mobile')
     project_id = fields.Many2one('real.estate.project', string="Project")
-    unit_id = fields.Many2one('product.template', string="Unit", domain="[('state', '=', 'sale')]")
+    unit_id = fields.Many2one('product.template', string="Unit",
+                              domain="[('is_residential', '=', True), ('state', '=', 'sale')]")
     local_overseas = fields.Selection([("local", "Local"), ("overseas", "Overseas")], string="Local/Overseas")
     source = fields.Selection([
         ("direct", "Direct"),

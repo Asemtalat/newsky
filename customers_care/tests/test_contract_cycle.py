@@ -1,3 +1,5 @@
+from ast import literal_eval
+
 from dateutil.relativedelta import relativedelta
 
 from odoo import Command, fields
@@ -75,6 +77,14 @@ class TestContractCycle(AccountTestInvoicingCommon):
         order.action_make_down_payment()
         order.calculate_payment_plan()
         order.action_confirm_don_deal()
+
+    def test_units_screen_lists_units_only(self):
+        product = self.env['product.template'].create({'name': 'Cement'})
+        interest = self.env.ref('real_estate.product_product_19_bom').product_tmpl_id
+        action = self.env['ir.actions.act_window']._for_xml_id('real_estate.unit_template_action')
+        listed = self.env['product.template'].search(literal_eval(action['domain']))
+        self.assertIn(self.unit, listed)
+        self.assertFalse(listed & (product | interest))
 
     def test_unit_price_and_code(self):
         self.assertEqual(self.unit.name, 'P1-B1-1-101')
