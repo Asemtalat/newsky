@@ -2,7 +2,7 @@
     <menuitem id="sale.sale_menu_root"
               name="Sales"
               web_icon="sale_management,static/description/icon.png"
-              active="False"
+              active="True"
               sequence="30"/>
 
     <record id="sale_order_view_tree2" model="ir.ui.view">
