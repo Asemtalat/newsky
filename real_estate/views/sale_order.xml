@@ -232,6 +232,15 @@
               parent="contracts_menu_categ"
               action="action_contract_menu" sequence="2"/>
 
+    <!-- the same two screens inside the Sales app -->
+    <menuitem id="sales_offers_menu" name="Offers"
+              parent="sale.sale_order_menu"
+              action="action_offers_menu" sequence="1"/>
+
+    <menuitem id="sales_contracts_menu" name="Contracts"
+              parent="sale.sale_order_menu"
+              action="action_contract_menu" sequence="2"/>
+
     <menuitem id="realestate_report_sales_team"
               name="Sales Teams"
               parent="contracts_menu_categ"

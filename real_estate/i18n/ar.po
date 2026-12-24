@@ -915,6 +915,7 @@ msgstr "دفعة تعاقد"
 #. module: real_estate
 #: model:ir.ui.menu,name:real_estate.contracts_menu
 #: model:ir.ui.menu,name:real_estate.contracts_menu_categ
+#: model:ir.ui.menu,name:real_estate.sales_contracts_menu
 msgid "Contracts"
 msgstr "العقود"
 
@@ -2458,6 +2459,7 @@ msgstr "تم إرسال العرض"
 #: model:ir.actions.act_window,name:real_estate.action_offers_menu
 #: model:ir.ui.menu,name:real_estate.accounting_offers_menu
 #: model:ir.ui.menu,name:real_estate.offers_menu
+#: model:ir.ui.menu,name:real_estate.sales_offers_menu
 msgid "Offers"
 msgstr "العروض"
 

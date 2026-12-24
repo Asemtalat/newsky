@@ -719,7 +719,10 @@ $oc-scope: '.o_octa_cheque';
     background-size: 100% 22rem;
     background-repeat: no-repeat;
     padding: 1.5rem 1.75rem 2.5rem;
-    min-height: 100%;
+    // ارتفاع محدد لا أدنى: مدير الشاشات يقصّ ما زاد عنه، فالتمرير يحدث هنا
+    flex: 1 1 0;
+    height: 100%;
+    min-height: 0;
     overflow-y: auto;
 
     > .o_octa_dash_inner { max-width: 1480px; margin-inline: auto; }
