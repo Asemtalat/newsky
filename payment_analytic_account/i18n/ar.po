@@ -1,0 +1,40 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: payment_analytic_account
+#: model:ir.model.fields,field_description:payment_analytic_account.field_account_payment__analytic_account_id
+msgid "Analytic Account"
+msgstr "الحساب التحليلي"
+
+#. module: payment_analytic_account
+#: model:ir.model.fields,field_description:payment_analytic_account.field_account_payment__analytic_tag_ids
+msgid "Analytic Tags"
+msgstr "الوسوم التحليلية"
+
+#. module: payment_analytic_account
+#: model:ir.model.fields,help:payment_analytic_account.field_account_payment__analytic_account_id
+msgid ""
+"Analytic account (project / unit) this payment belongs to. It is set at 100% on every line of the "
+"payment's journal entry."
+msgstr "الحساب التحليلي (مشروع / وحدة) الذي تخصه الدفعة. يُسجَّل بنسبة 100% على كل سطور قيد الدفعة."
+
+#. module: payment_analytic_account
+#: model:ir.model.fields,field_description:payment_analytic_account.field_account_payment__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: payment_analytic_account
+#: model:ir.model.fields,field_description:payment_analytic_account.field_account_payment__id
+msgid "ID"
+msgstr "المُعرف"
+
+#. module: payment_analytic_account
+#: model:ir.model,name:payment_analytic_account.model_account_payment
+msgid "Payments"
+msgstr "المدفوعات"

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- كشوف وتقارير الشيكات: مطبوع عام يعرض أقسامًا (أعمدة + صفوف + إجماليات لكل عملة) من مصدر بيانات واحد
+         هو نفسه مصدر ملفات CSV / XLSX، فلا يختلف المطبوع عن الملف المصدَّر. -->
+    <template id="report_statement_doc">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="st" t-value="statements[o.id]"/>
+                <t t-call="octa_cheque_management.octa_doc_layout">
+                    <t t-set="doc_title" t-value="st['title']"/>
+                    <t t-set="doc_ref" t-value="''"/>
+
+                    <div class="octa-note" style="margin-top:0;" t-out="st['filters']"/>
+
+                    <t t-foreach="st['sections']" t-as="sec">
+                        <!-- الأقسام القصيرة لا تُقطع بين صفحتين حتى لا يبقى عنوانها وحده في أسفل الصفحة -->
+                        <div t-att-style="'page-break-inside:avoid;' if len(sec['rows']) + len(sec['totals']) &lt;= 14 else ''">
+                        <div class="octa-h" t-out="sec['title']"/>
+                        <table class="octa-tbl" style="font-size:9px;">
+                            <thead>
+                                <tr>
+                                    <t t-foreach="sec['columns']" t-as="col">
+                                        <th t-out="col['label']"/>
+                                    </t>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="sec['rows']" t-as="r">
+                                    <tr>
+                                        <t t-foreach="sec['columns']" t-as="col">
+                                            <t t-set="v" t-value="r.get(col['key'])"/>
+                                            <td t-if="col['type'] == 'money'" class="octa-num" t-out="fmt(v, r.get('_cur'))"/>
+                                            <td t-elif="col['type'] == 'date'" class="octa-num octa-c" t-out="fdate(v)"/>
+                                            <td t-elif="col['type'] == 'int'" class="octa-num octa-c" t-out="v if v is not None else ''"/>
+                                            <td t-else="" t-out="v or ''"/>
+                                        </t>
+                                    </tr>
+                                </t>
+                                <tr t-if="not sec['rows']">
+                                    <td t-att-colspan="len(sec['columns'])" class="octa-c octa-muted">No data matches the chosen filters.</td>
+                                </tr>
+                                <t t-foreach="sec['totals']" t-as="tt">
+                                    <tr class="octa-total">
+                                        <t t-foreach="sec['columns']" t-as="col">
+                                            <td t-if="col['total'] and col['type'] == 'int'" class="octa-num octa-c" t-out="int(tt['values'].get(col['key'], 0))"/>
+                                            <td t-elif="col['total']" class="octa-num" t-out="fmt(tt['values'].get(col['key'], 0.0))"/>
+                                            <td t-elif="col_first"><span>Total</span> <span t-out="tt['currency'] or ''"/></td>
+                                            <td t-else=""/>
+                                        </t>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                        <div t-if="sec['note']" class="octa-note" style="white-space:pre-line;" t-out="sec['note']"/>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

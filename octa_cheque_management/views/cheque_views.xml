@@ -1,0 +1,1043 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ═══════════════════════════ القائمة ═══════════════════════════ -->
+    <record id="view_octa_cheque_list" model="ir.ui.view">
+        <field name="name">octa.cheque.list</field>
+        <field name="model">octa.cheque</field>
+        <field name="arch" type="xml">
+            <list string="Cheques" class="o_octa_cheque" duplicate="0"
+                  decoration-danger="state == 'rejected'"
+                  decoration-muted="state in ('cancelled', 'replaced', 'returned')">
+                <field name="name" width="140px"/>
+                <field name="direction" widget="badge" optional="show" width="90px"
+                       decoration-info="direction == 'in'" decoration-warning="direction == 'out'"/>
+                <field name="cheque_number" width="110px"/>
+                <field name="partner_id" width="190px"/>
+                <field name="cheque_date" string="Cheque Date" width="110px"/>
+                <field name="due_date_eff" string="Presentation Date" optional="show" width="115px"
+                       decoration-warning="is_due_soon"/>
+                <field name="amount" sum="Total" width="130px"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" width="100px"
+                       decoration-muted="state in ('draft', 'cancelled', 'replaced', 'returned')"
+                       decoration-info="state == 'open'" decoration-success="state in ('collected', 'cashed')"
+                       decoration-danger="state == 'rejected'" decoration-warning="state == 'lost'"/>
+                <field name="place_text" optional="show"/>
+                <field name="purpose" optional="hide" widget="badge" decoration-info="purpose == 'guarantee'"/>
+                <field name="payment_kind" optional="hide" widget="badge"
+                       decoration-muted="payment_kind == 'obligation'" decoration-info="payment_kind == 'advance'"
+                       decoration-warning="payment_kind == 'cash_withdrawal'" decoration-success="payment_kind == 'direct'"/>
+                <field name="adv_state" optional="hide" widget="badge" invisible="adv_state == 'none'"
+                       decoration-warning="adv_state in ('open', 'pending')" decoration-success="adv_state == 'applied'"
+                       decoration-muted="adv_state == 'closed'"/>
+                <field name="cash_state" optional="hide" widget="badge" invisible="cash_state == 'none'"
+                       decoration-warning="cash_state == 'pending'" decoration-success="cash_state == 'received'"
+                       decoration-danger="cash_state == 'short'"/>
+                <field name="drawee_bank_id" optional="hide"/>
+                <field name="collecting_bank_id" optional="hide"/>
+                <field name="allocated_amount" optional="hide" sum="Allocated"/>
+                <field name="unallocated_amount" optional="hide" sum="Unallocated"/>
+                <field name="economic_remaining" optional="hide"/>
+                <field name="alt_settled_total" optional="hide"/>
+                <field name="endorsement_state" optional="hide" widget="badge"
+                       decoration-primary="endorsement_state == 'active'" decoration-success="endorsement_state == 'collected'"/>
+                <field name="follow_up" optional="hide" widget="badge" decoration-danger="follow_up != 'none'"/>
+                <field name="expected_collection_date" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="is_due_soon" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════ كانبان ═══════════════════════════ -->
+    <record id="view_octa_cheque_kanban" model="ir.ui.view">
+        <field name="name">octa.cheque.kanban</field>
+        <field name="model">octa.cheque</field>
+        <field name="arch" type="xml">
+            <kanban class="o_octa_cheque o_octa_kanban" default_group_by="state" records_draggable="0"
+                    group_create="0" group_delete="0" group_edit="0" quick_create="0">
+                <field name="name"/>
+                <field name="state"/>
+                <field name="direction"/>
+                <field name="currency_id"/>
+                <field name="is_due_soon"/>
+                <field name="follow_up"/>
+                <field name="endorsement_state"/>
+                <templates>
+                    <t t-name="card">
+                        <div t-attf-class="o_octa_k w-100 o_octa_k_#{record.endorsement_state.raw_value === 'active' ? 'endorsed' : record.state.raw_value} #{record.is_due_soon.raw_value ? 'o_octa_k_warn' : ''}">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <strong class="o_octa_k_title"><field name="cheque_number"/></strong>
+                                <field name="amount" widget="monetary" class="o_octa_k_amount"/>
+                            </div>
+                            <div class="o_octa_k_partner"><field name="partner_id"/></div>
+                            <div class="o_octa_k_meta">
+                                <span><i class="fa fa-calendar me-1" role="img" title="Due Date"/><field name="due_date_eff"/></span>
+                                <span t-if="record.is_due_soon.raw_value" class="badge text-bg-warning">Due Soon</span>
+                                <span t-if="record.follow_up.raw_value !== 'none'" class="badge text-bg-danger">Follow-up</span>
+                                <span t-if="record.endorsement_state.raw_value === 'active'" class="badge text-bg-primary">Endorsed</span>
+                            </div>
+                            <div class="o_octa_k_meta o_octa_k_place"><span><i class="fa fa-map-marker me-1" role="img" title="Location of Original"/><field name="place_text"/></span></div>
+                            <div class="o_octa_k_foot">
+                                <field name="name"/>
+                                <field name="direction" widget="badge" decoration-info="direction == 'in'" decoration-warning="direction == 'out'"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════ بحث ═══════════════════════════ -->
+    <record id="view_octa_cheque_search" model="ir.ui.view">
+        <field name="name">octa.cheque.search</field>
+        <field name="model">octa.cheque</field>
+        <field name="arch" type="xml">
+            <search string="Search Cheques">
+                <field name="name" string="Cheque"
+                       filter_domain="['|', '|', ('name', 'ilike', self), ('cheque_number', 'ilike', self), ('payee_name', 'ilike', self)]"/>
+                <field name="partner_id"/>
+                <field name="drawer_name"/>
+                <field name="drawee_bank_id"/>
+                <field name="collecting_bank_id"/>
+                <field name="amount"/>
+                <field name="endorsee_id"/>
+                <separator/>
+                <filter name="f_in" string="Incoming" domain="[('direction', '=', 'in')]"/>
+                <filter name="f_out" string="Outgoing" domain="[('direction', '=', 'out')]"/>
+                <separator/>
+                <filter name="f_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="f_open" string="Open" domain="[('state', '=', 'open')]"/>
+                <filter name="f_rejected" string="Rejected" domain="[('state', '=', 'rejected')]"/>
+                <filter name="f_closed" string="Finished" domain="[('state', 'in', ('collected', 'cashed', 'returned', 'replaced', 'cancelled'))]"/>
+                <filter name="f_lost" string="Lost / Damaged" domain="[('state', '=', 'lost')]"/>
+                <separator/>
+                <filter name="f_at_company" string="in the safe" domain="[('state', '=', 'open'), ('custody_type', '=', 'company')]"/>
+                <filter name="f_bank_keep" string="Kept at the Bank" domain="[('bank_position', '=', 'safekeeping')]"/>
+                <filter name="f_presented" string="Under Collection" domain="[('bank_position', '=', 'presented')]"/>
+                <filter name="f_supplier" string="With a Vendor" domain="[('custody_type', '=', 'supplier'), ('state', 'in', ('open', 'rejected'))]"/>
+                <filter name="f_withdraw" string="Open Withdrawal Request" domain="[('withdrawal_state', '=', 'requested')]"/>
+                <separator/>
+                <filter name="f_due_soon" string="Due Soon" domain="[('is_due_soon', '=', True)]"/>
+                <filter name="f_overdue" string="Date Passed and Not Presented"
+                        domain="[('state', '=', 'open'), ('purpose', '=', 'payment'), ('direction', '=', 'in'), ('custody_type', '=', 'company'), ('due_date_eff', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="f_follow" string="Under Follow-up" domain="[('follow_up', '!=', 'none')]"/>
+                <filter name="f_alt" string="Has a Substitute Settlement" domain="[('alt_settled_total', '&gt;', 0)]"/>
+                <filter name="f_unallocated" string="Not Fully Allocated" domain="[('state', 'in', ('draft', 'open')), ('unallocated_amount', '&gt;', 0)]"/>
+                <filter name="f_acc_pending" string="Accounting Posting Pending" domain="[('acc_pending_count', '&gt;', 0)]"/>
+                <filter name="f_guarantee" string="Guarantee" domain="[('purpose', '=', 'guarantee')]"/>
+                <filter name="f_opening" string="Opening Balance" domain="[('is_opening', '=', True)]"/>
+                <separator/>
+                <filter name="f_kind_advance" string="Advance Payment" domain="[('payment_kind', '=', 'advance')]"/>
+                <filter name="f_adv_open" string="Unallocated Advance Payment"
+                        domain="[('payment_kind', '=', 'advance'), ('adv_state', 'in', ('open', 'pending'))]"/>
+                <filter name="f_kind_cash" string="Cash Withdrawal" domain="[('payment_kind', '=', 'cash_withdrawal')]"/>
+                <filter name="f_kind_direct" string="Direct Receipt / Payment" domain="[('payment_kind', '=', 'direct')]"/>
+                <filter name="f_cash_transit" string="Withdrawn cash not handed over to the safe" domain="[('cash_state', '=', 'pending')]"/>
+                <filter name="f_cash_overdue" string="Cash Not Handed over in Time" domain="[('cash_overdue', '=', True)]"/>
+                <separator/>
+                <filter name="f_cheque_date" string="Cheque Date" date="cheque_date"/>
+                <filter name="f_due_date" string="Presentation Date" date="due_date_eff"/>
+                <group>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="g_direction" string="Direction" context="{'group_by': 'direction'}"/>
+                    <filter name="g_kind" string="Cheque Type" context="{'group_by': 'payment_kind'}"/>
+                    <filter name="g_partner" string="Customer / Vendor" context="{'group_by': 'partner_id'}"/>
+                    <filter name="g_custody" string="Location of Original" context="{'group_by': 'custody_type'}"/>
+                    <filter name="g_position" string="Bank Position" context="{'group_by': 'bank_position'}"/>
+                    <filter name="g_bank" string="Collection Bank" context="{'group_by': 'collecting_bank_id'}"/>
+                    <filter name="g_due_month" string="Due Month" context="{'group_by': 'due_date_eff:month'}"/>
+                    <filter name="g_due_week" string="Due Week" context="{'group_by': 'due_date_eff:week'}"/>
+                    <filter name="g_follow" string="Follow-up" context="{'group_by': 'follow_up'}"/>
+                </group>
+                <searchpanel>
+                    <field name="state" icon="fa-flag" enable_counters="1"/>
+                    <field name="custody_type" icon="fa-map-marker" enable_counters="1"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════ النموذج ═══════════════════════════ -->
+    <record id="view_octa_cheque_form" model="ir.ui.view">
+        <field name="name">octa.cheque.form</field>
+        <field name="model">octa.cheque</field>
+        <field name="arch" type="xml">
+            <form string="Cheque" class="o_octa_cheque" duplicate="0">
+                <header>
+                    <!-- ترتيب الأزرار: الإجراء الأساسي التالي أخضر وأولًا، ثم الثانوي رمادي، ثم الرفض/الإلغاء أحمر.
+                         لا يظهر في أي حالة أكثر من زر أخضر واحد. -->
+                    <!-- الاستلام / الإصدار -->
+                    <button name="action_approve_receipt" type="object" string="Approve Receipt" class="btn-primary"
+                            invisible="direction != 'in' or state != 'draft' or (duplicate_state == 'possible' and not duplicate_reviewed)"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_review_duplicate" type="object" string="Review Duplicate" class="btn-warning"
+                            invisible="direction != 'in' or state != 'draft' or duplicate_state != 'possible' or duplicate_reviewed"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_approve_receipt" type="object" string="Approve Receipt"
+                            invisible="direction != 'in' or state != 'draft' or duplicate_state != 'possible' or duplicate_reviewed"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_approve_issue" type="object" string="Approve Issue" class="btn-primary"
+                            invisible="direction != 'out' or state != 'draft'"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_open_wizard" type="object" string="Approve as Opening Balance"
+                            context="{'wiz_key': 'approve_opening'}" invisible="state != 'draft'"
+                            groups="octa_cheque_management.group_cheque_approver"/>
+                    <!-- الوارد: عهدة وبنك -->
+                    <button name="action_open_wizard" type="object" string="Present for Collection" class="btn-primary"
+                            context="{'wiz_key': 'present'}"
+                            invisible="direction != 'in' or purpose != 'payment' or state not in ('open', 'rejected') or withdrawal_state != 'none' or endorsement_state == 'active' or not (custody_type == 'company' or (custody_type == 'bank' and bank_position == 'safekeeping' and state == 'open'))"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_open_wizard" type="object" string="Confirm Collection" class="btn-primary"
+                            context="{'wiz_key': 'collect'}"
+                            invisible="direction != 'in' or state != 'open' or bank_position != 'presented'"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_open_wizard" type="object" string="Confirm the recovery of the original from the bank" class="btn-primary"
+                            context="{'wiz_key': 'withdraw_confirm'}"
+                            invisible="direction != 'in' or custody_type != 'bank' or not ((state == 'open' and withdrawal_state == 'requested') or state == 'rejected')"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_open_wizard" type="object" string="Collected by Vendor" class="btn-primary"
+                            context="{'wiz_key': 'endorse_collect'}"
+                            invisible="direction != 'in' or state != 'open' or endorsement_state != 'active'"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_open_wizard" type="object" string="Original received from the vendor" class="btn-primary"
+                            context="{'wiz_key': 'endorse_paper_back'}"
+                            invisible="direction != 'in' or state != 'rejected' or custody_type != 'supplier'"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_open_wizard" type="object" string="Deliver to Bank for Safekeeping"
+                            context="{'wiz_key': 'bank_keep'}"
+                            invisible="direction != 'in' or purpose != 'payment' or state not in ('open', 'rejected') or custody_type != 'company' or withdrawal_state != 'none'"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_open_wizard" type="object" string="Request Withdrawal from Bank"
+                            context="{'wiz_key': 'withdraw_request'}"
+                            invisible="direction != 'in' or state != 'open' or custody_type != 'bank' or withdrawal_state != 'none'"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_open_wizard" type="object" string="Cancel Withdrawal Request"
+                            context="{'wiz_key': 'withdraw_cancel'}"
+                            invisible="direction != 'in' or state != 'open' or withdrawal_state != 'requested'"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <!-- التظهير -->
+                    <button name="action_new_endorsement" type="object" string="Endorse to Vendor"
+                            invisible="direction != 'in' or purpose != 'payment' or state != 'open' or custody_type != 'company' or withdrawal_state != 'none'"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_open_wizard" type="object" string="Returned by Vendor"
+                            context="{'wiz_key': 'endorse_return'}"
+                            invisible="direction != 'in' or state != 'open' or endorsement_state != 'active'"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <!-- الصادر: المرحلة التالية في التسلسل (معتمد ← محرَّر ← موقَّع ← مُسلَّم) هي الأخضر، وما سواها رمادي -->
+                    <button name="action_open_wizard" type="object" string="Writing" class="btn-primary"
+                            context="{'wiz_key': 'write_out'}"
+                            invisible="direction != 'out' or state != 'open' or out_stage != 'approved'"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_open_wizard" type="object" string="Signature" class="btn-primary"
+                            context="{'wiz_key': 'sign_out'}"
+                            invisible="direction != 'out' or state != 'open' or out_stage != 'written'"
+                            groups="octa_cheque_management.group_cheque_approver"/>
+                    <button name="action_open_wizard" type="object" string="Signature"
+                            context="{'wiz_key': 'sign_out'}"
+                            invisible="direction != 'out' or state != 'open' or out_stage != 'approved'"
+                            groups="octa_cheque_management.group_cheque_approver"/>
+                    <button name="action_open_wizard" type="object" string="Deliver to Vendor" class="btn-primary"
+                            context="{'wiz_key': 'deliver_out'}"
+                            invisible="direction != 'out' or state != 'open' or out_stage != 'signed' or payment_kind == 'cash_withdrawal'"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_open_wizard" type="object" string="Deliver to Vendor"
+                            context="{'wiz_key': 'deliver_out'}"
+                            invisible="direction != 'out' or state != 'open' or out_stage not in ('approved', 'written') or payment_kind == 'cash_withdrawal'"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_open_wizard" type="object" string="Deliver to Bearer" class="btn-primary"
+                            context="{'wiz_key': 'deliver_out'}"
+                            invisible="direction != 'out' or state != 'open' or out_stage != 'signed' or payment_kind != 'cash_withdrawal'"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_open_wizard" type="object" string="Deliver to Bearer"
+                            context="{'wiz_key': 'deliver_out'}"
+                            invisible="direction != 'out' or state != 'open' or out_stage not in ('approved', 'written') or payment_kind != 'cash_withdrawal'"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_open_wizard" type="object" string="Confirm Payment" class="btn-primary"
+                            context="{'wiz_key': 'cash_out'}"
+                            invisible="direction != 'out' or state not in ('open', 'rejected') or out_stage != 'delivered'"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <!-- السحب النقدي: بعد صرف الشيك من البنك تبقى النقدية «بالطريق» حتى تُورَّد للخزنة -->
+                    <button name="action_open_wizard" type="object" string="Hand Cash over to the Safe" class="btn-primary"
+                            context="{'wiz_key': 'cash_receive'}"
+                            invisible="payment_kind != 'cash_withdrawal' or state != 'cashed' or cash_state != 'pending'"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_open_wizard" type="object" string="Returned by Vendor"
+                            context="{'wiz_key': 'supplier_return'}"
+                            invisible="direction != 'out' or state not in ('open', 'rejected') or out_stage != 'delivered' or payment_kind == 'cash_withdrawal'"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_open_wizard" type="object" string="Returned by Bearer"
+                            context="{'wiz_key': 'supplier_return'}"
+                            invisible="direction != 'out' or state not in ('open', 'rejected') or out_stage != 'delivered' or payment_kind != 'cash_withdrawal'"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_open_wizard" type="object" string="Request Stop Payment"
+                            context="{'wiz_key': 'stop_request'}"
+                            invisible="direction != 'out' or state != 'open' or stop_state not in ('none', 'denied')"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_open_wizard" type="object" string="Bank reply on the stop" class="btn-warning"
+                            context="{'wiz_key': 'stop_reply'}"
+                            invisible="direction != 'out' or state != 'open' or stop_state != 'requested'"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_open_wizard" type="object" string="Void the Stopped Cheque"
+                            context="{'wiz_key': 'void_stopped'}"
+                            invisible="direction != 'out' or state != 'open' or stop_state != 'confirmed'"
+                            groups="octa_cheque_management.group_cheque_approver"/>
+                    <!-- مشترك -->
+                    <button name="action_add_allocation" type="object" string="Add Allocation"
+                            invisible="state not in ('open', 'rejected') or purpose != 'payment' or payment_kind in ('cash_withdrawal', 'direct')"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <!-- الدفعة المقدمة بعد التحصيل / الصرف: تخصيص رصيدها على الفاتورة عند ظهورها (قيد تحويل، لا قيد بنك) -->
+                    <button name="action_add_allocation" type="object" string="Allocate the Advance to an Invoice" class="btn-primary"
+                            invisible="payment_kind != 'advance' or state not in ('collected', 'cashed') or unallocated_amount &lt;= 0 or adv_closed"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_new_alt_settlement" type="object" string="Substitute Settlement"
+                            invisible="state not in ('open', 'rejected') or purpose != 'payment' or payment_kind in ('cash_withdrawal', 'direct')"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_open_wizard" type="object" string="Retry Posting" class="btn-warning"
+                            context="{'wiz_key': 'acc_retry'}" invisible="acc_pending_count == 0"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <!-- الرفض والإلغاء: أحمر، وآخر الصف -->
+                    <button name="action_open_wizard" type="object" string="Record Bank Rejection" class="btn-danger"
+                            context="{'wiz_key': 'reject'}"
+                            invisible="direction != 'in' or state != 'open' or bank_position != 'presented'"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_open_wizard" type="object" string="Bank rejection after endorsement" class="btn-danger"
+                            context="{'wiz_key': 'endorse_bounce'}"
+                            invisible="direction != 'in' or state != 'open' or endorsement_state != 'active'"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_open_wizard" type="object" string="Bank Rejection" class="btn-danger"
+                            context="{'wiz_key': 'bank_reject_out'}"
+                            invisible="direction != 'out' or state != 'open' or out_stage != 'delivered'"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_open_wizard" type="object" string="Cancelled before delivery" class="btn-danger"
+                            context="{'wiz_key': 'cancel_before_delivery'}"
+                            invisible="direction != 'out' or state not in ('draft', 'open') or out_stage == 'delivered'"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,open,collected"
+                           invisible="direction != 'in'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,open,cashed"
+                           invisible="direction != 'out'"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_allocations" type="object" class="oe_stat_button" icon="fa-link"
+                                invisible="payment_kind in ('cash_withdrawal', 'direct')">
+                            <field name="allocation_count" widget="statinfo" string="Allocations"/>
+                        </button>
+                        <button name="action_open_attempts" type="object" class="oe_stat_button" icon="fa-university"
+                                invisible="direction != 'in'">
+                            <field name="attempt_count" widget="statinfo" string="Collection Attempts"/>
+                        </button>
+                        <button name="action_open_endorsements" type="object" class="oe_stat_button" icon="fa-share"
+                                invisible="endorsement_count == 0">
+                            <field name="endorsement_count" widget="statinfo" string="Endorsement"/>
+                        </button>
+                        <button name="action_open_alt_settlements" type="object" class="oe_stat_button" icon="fa-money"
+                                invisible="alt_count == 0">
+                            <field name="alt_count" widget="statinfo" string="Substitute Settlement"/>
+                        </button>
+                        <button name="action_open_entries" type="object" class="oe_stat_button" icon="fa-book"
+                                invisible="entry_count == 0">
+                            <field name="entry_count" widget="statinfo" string="Entries"/>
+                        </button>
+                        <button name="action_open_events" type="object" class="oe_stat_button" icon="fa-history">
+                            <field name="event_count" widget="statinfo" string="Log"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Rejected" bg_color="text-bg-danger" invisible="state != 'rejected'"/>
+                    <widget name="web_ribbon" title="Lost / Damaged" bg_color="text-bg-warning" invisible="state != 'lost'"/>
+                    <widget name="web_ribbon" title="Guarantee" bg_color="text-bg-info"
+                            invisible="purpose != 'guarantee' or state in ('rejected', 'lost')"/>
+                    <widget name="web_ribbon" title="Collected" invisible="state not in ('collected', 'cashed')"/>
+
+                    <!-- العنوان: الاتجاه والغرض فوق الرقم الداخلي -->
+                    <div class="oe_title">
+                        <div class="o_octa_title_meta" invisible="state == 'draft'">
+                            <field name="direction" widget="badge" readonly="1"
+                                   decoration-info="direction == 'in'" decoration-warning="direction == 'out'"/>
+                            <field name="purpose" widget="badge" readonly="1" decoration-info="purpose == 'guarantee'"/>
+                            <field name="payment_kind" widget="badge" readonly="1" invisible="payment_kind == 'obligation'"
+                                   decoration-info="payment_kind == 'advance'" decoration-warning="payment_kind == 'cash_withdrawal'"
+                                   decoration-success="payment_kind == 'direct'"/>
+                        </div>
+                        <label for="name" string="Internal Cheque No."/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+
+                    <!-- الأرقام الأساسية بعد الاعتماد: القيمة، الاستحقاق، الطرف، مكان الأصل -->
+                    <div class="o_octa_facts" invisible="state == 'draft'">
+                        <div class="o_octa_fact o_octa_fact_main o_octa_fact_amount">
+                            <span class="o_octa_fact_label">Cheque Amount</span>
+                            <field name="amount" readonly="1"/>
+                        </div>
+                        <div class="o_octa_fact o_octa_fact_date">
+                            <span class="o_octa_fact_label">Actual Presentation Date</span>
+                            <field name="due_date_eff" readonly="1"/>
+                        </div>
+                        <div class="o_octa_fact o_octa_fact_party">
+                            <span class="o_octa_fact_label" invisible="direction != 'in' or payment_kind == 'direct'">Customer (debtor)</span>
+                            <span class="o_octa_fact_label" invisible="direction != 'out' or payment_kind in ('cash_withdrawal', 'direct')">Vendor (payee)</span>
+                            <span class="o_octa_fact_label" invisible="payment_kind != 'cash_withdrawal'">Bearer (cash receiver)</span>
+                            <!-- الشيك المباشر على حساب: الطرف ليس عميلًا مدينًا ولا موردًا (شريك مقرض، مصلحة الضرائب، موظف ...) -->
+                            <span class="o_octa_fact_label" invisible="payment_kind != 'direct' or direction != 'in'">Payer (cheque owner)</span>
+                            <span class="o_octa_fact_label" invisible="payment_kind != 'direct' or direction != 'out'">Payee</span>
+                            <field name="partner_id" readonly="1"/>
+                        </div>
+                        <div class="o_octa_fact o_octa_fact_place">
+                            <span class="o_octa_fact_label">Location of Original</span>
+                            <field name="place_text" readonly="1"/>
+                        </div>
+                    </div>
+
+                    <!-- أوضاع الشيك: كل ما يستدعي الانتباه في صف واحد -->
+                    <div class="o_octa_chips">
+                        <field name="bank_position" widget="badge" readonly="1" invisible="bank_position == 'none'"
+                               decoration-info="bank_position == 'safekeeping'" decoration-warning="bank_position == 'presented'"/>
+                        <field name="withdrawal_state" widget="badge" readonly="1" invisible="withdrawal_state == 'none'"
+                               decoration-warning="withdrawal_state == 'requested'"/>
+                        <field name="stop_state" widget="badge" readonly="1" invisible="stop_state == 'none'"
+                               decoration-warning="stop_state == 'requested'" decoration-danger="stop_state == 'confirmed'"
+                               decoration-muted="stop_state == 'denied'"/>
+                        <field name="out_stage" widget="badge" readonly="1"
+                               invisible="direction != 'out' or not out_stage or (payment_kind == 'cash_withdrawal' and out_stage == 'delivered')"
+                               decoration-muted="out_stage == 'approved'" decoration-info="out_stage in ('written', 'signed')"
+                               decoration-warning="out_stage == 'delivered'"/>
+                        <span class="badge rounded-pill text-bg-warning"
+                              invisible="payment_kind != 'cash_withdrawal' or out_stage != 'delivered'">Delivered to Bearer</span>
+                        <field name="endorsement_state" widget="badge" readonly="1" invisible="endorsement_state == 'none'"
+                               decoration-primary="endorsement_state == 'active'" decoration-success="endorsement_state == 'collected'"/>
+                        <field name="follow_up" widget="badge" readonly="1" invisible="follow_up == 'none'" decoration-danger="1"/>
+                        <field name="adv_state" widget="badge" readonly="1" invisible="adv_state == 'none'"
+                               decoration-warning="adv_state in ('open', 'pending')" decoration-success="adv_state == 'applied'"
+                               decoration-muted="adv_state == 'closed'"/>
+                        <field name="cash_state" widget="badge" readonly="1" invisible="cash_state == 'none'"
+                               decoration-warning="cash_state == 'pending'" decoration-success="cash_state == 'received'"
+                               decoration-danger="cash_state == 'short'"/>
+                        <span class="badge text-bg-danger" invisible="not cash_overdue">Cash Not Handed over in Time</span>
+                        <field name="is_opening" invisible="1"/>
+                        <span class="badge text-bg-300" invisible="not is_opening">Opening Balance</span>
+                        <span class="badge text-bg-warning" invisible="not is_due_soon or state != 'open'">Due Soon</span>
+                        <span class="badge text-bg-warning" invisible="state == 'draft' or not payee_restricted">Restricted</span>
+                        <span class="badge text-bg-warning" invisible="duplicate_state != 'possible'">Possible duplicate</span>
+                        <span class="badge text-bg-danger" invisible="duplicate_state != 'blocked'">Duplicate</span>
+                        <span class="badge text-bg-warning" invisible="not is_stale">Stale</span>
+                        <span class="badge text-bg-warning" invisible="acc_pending_count == 0">Accounting Posting Pending</span>
+                    </div>
+                    <field name="follow_up_note" invisible="follow_up == 'none'" readonly="1" class="text-danger"/>
+                    <div class="alert alert-secondary" role="alert" invisible="not adv_closed">
+                        <strong>Advance balance closed: </strong><field name="adv_close_note" readonly="1" nolabel="1" class="d-inline"/>
+                        <span class="ms-2">(<field name="adv_closed_date" readonly="1" nolabel="1" class="d-inline"/>)</span>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not adv_pending">
+                        <strong>Pending posting on the cheque: </strong><field name="adv_note" readonly="1" nolabel="1" class="d-inline"/>
+                    </div>
+
+                    <!-- بطاقتان: الورقة كما هي مكتوبة، والأطراف والمواعيد.
+                         بعد الاعتماد لا تتكرر القيمة والطرف والاستحقاق (موجودة بالأرقام الأساسية) ولا تظهر الحقول الفارغة -->
+                    <group class="o_octa_panels">
+                        <group string="Cheque Data (as written)" name="paper">
+                            <field name="direction" readonly="state != 'draft'" invisible="state != 'draft'"/>
+                            <field name="purpose" readonly="state != 'draft'" invisible="state != 'draft'"/>
+                            <field name="payment_kind" readonly="state != 'draft'"
+                                   invisible="state != 'draft' or purpose != 'payment'"/>
+                            <div colspan="2" class="text-muted small"
+                                 invisible="state != 'draft' or payment_kind != 'advance'">
+                                Advance payment: it does not have to be allocated now. The unallocated part is booked in the advance payments account when collected / cashed, then allocated to the invoice when it exists with the "Allocate the Advance to an Invoice" button.
+                            </div>
+                            <div colspan="2" class="text-muted small"
+                                 invisible="state != 'draft' or payment_kind != 'cash_withdrawal'">
+                                Cash withdrawal: a cheque in the name of the bearer, who cashes it at the bank and hands the cash over to the safe. It is not allocated to obligations, and its amount stays "Cash in transit" on the bearer until the handover is recorded.
+                            </div>
+                            <div colspan="2" class="text-muted small"
+                                 invisible="state != 'draft' or payment_kind != 'direct'">
+                                Direct receipt / payment: a cheque that has no obligation and will not have one (expense, tax, loan installment, refund, capital, other income). It is not allocated and leaves no balance to follow up; with posting it is booked on the "Counterpart Account" when collected / cashed.
+                            </div>
+                            <field name="direct_label" invisible="payment_kind != 'direct'" readonly="state != 'draft'"
+                                   required="payment_kind == 'direct'" placeholder="Example: property tax 2026 / November loan installment"/>
+                            <field name="direct_account_id" invisible="payment_kind != 'direct'" readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                            <field name="guarantee_note" invisible="purpose != 'guarantee'" readonly="state != 'draft'"
+                                   required="purpose == 'guarantee'"/>
+                            <field name="cheque_number" readonly="state != 'draft'"/>
+                            <field name="cheque_date" readonly="state != 'draft'"/>
+                            <label for="amount" invisible="state != 'draft'"/>
+                            <div class="o_row" invisible="state != 'draft'">
+                                <field name="amount" readonly="state != 'draft'" class="oe_inline"/>
+                                <field name="currency_id" readonly="state != 'draft'" class="oe_inline"
+                                       groups="base.group_multi_currency"/>
+                            </div>
+                            <field name="drawee_bank_id" readonly="state != 'draft'"
+                                   invisible="state != 'draft' and not drawee_bank_id"/>
+                            <field name="drawee_branch" readonly="state != 'draft'"
+                                   invisible="state != 'draft' and not drawee_branch"/>
+                            <field name="drawer_account_no" readonly="state != 'draft'"
+                                   invisible="state != 'draft' and not drawer_account_no"
+                                   groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                            <field name="drawer_name" readonly="state != 'draft'"
+                                   invisible="direction != 'in' or (state != 'draft' and not drawer_name)"/>
+                            <field name="drawer_id" readonly="state != 'draft'"
+                                   invisible="direction != 'in' or (state != 'draft' and not drawer_id)"/>
+                            <field name="payee_name" readonly="state != 'draft' and (direction == 'in' or out_stage == 'delivered')"
+                                   invisible="state != 'draft' and not payee_name"/>
+                            <field name="payee_restricted" invisible="direction != 'in' or state != 'draft'"/>
+                        </group>
+                        <group string="Parties and Dates" name="parties">
+                            <field name="partner_id" string="Customer (debtor)"
+                                   invisible="direction != 'in' or state != 'draft' or payment_kind == 'direct'"
+                                   readonly="state != 'draft'" required="1"/>
+                            <field name="partner_id" string="Payer (cheque owner)"
+                                   invisible="direction != 'in' or state != 'draft' or payment_kind != 'direct'"
+                                   readonly="state != 'draft'" required="1"/>
+                            <field name="partner_id" string="Vendor (payee)"
+                                   invisible="direction != 'out' or state != 'draft' or payment_kind in ('cash_withdrawal', 'direct')"
+                                   readonly="state != 'draft'" required="1"/>
+                            <field name="partner_id" string="Payee"
+                                   invisible="direction != 'out' or state != 'draft' or payment_kind != 'direct'"
+                                   readonly="state != 'draft'" required="1"/>
+                            <field name="partner_id" string="Bearer (cash receiver)"
+                                   invisible="direction != 'out' or state != 'draft' or payment_kind != 'cash_withdrawal'"
+                                   readonly="state != 'draft'" required="1"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                            <field name="receipt_date" string="Receipt / Delivery Date"/>
+                            <field name="agreed_date" invisible="direction != 'in' or (state != 'draft' and not agreed_date)"/>
+                            <field name="due_date_eff" invisible="state != 'draft'"/>
+                            <field name="expected_collection_date" invisible="not expected_collection_date"/>
+                            <field name="collected_date" invisible="not collected_date"/>
+                            <field name="journal_id" string="Company Bank Account" readonly="state not in ('draft', 'open') or (direction == 'out' and state != 'draft')"/>
+                            <field name="collecting_bank_id" invisible="direction != 'in' or not collecting_bank_id" readonly="1"/>
+                            <field name="book_id" invisible="direction != 'out'" readonly="state != 'draft'"
+                                   domain="[('journal_id', '=', journal_id), ('state', '=', 'active')]"/>
+                            <field name="leaf_id" invisible="direction != 'out'" readonly="state != 'draft'"
+                                   domain="[('book_id', '=', book_id), ('state', '=', 'available')]"/>
+                            <field name="receipt_batch_id" invisible="not receipt_batch_id"/>
+                        </group>
+                    </group>
+                    <group invisible="duplicate_state != 'possible' or direction != 'in' or state != 'draft'">
+                        <div class="alert alert-warning" role="alert">
+                            There is an incoming cheque with the same number and missing bank or account details. Use "Review Duplicate" to confirm that it is a different cheque before approving.
+                        </div>
+                    </group>
+                    <field name="duplicate_state" invisible="1"/>
+                    <field name="duplicate_reviewed" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="acc_pending_count" invisible="1"/>
+                    <field name="adv_pending" invisible="1"/>
+                    <field name="adv_closed" invisible="1"/>
+                    <field name="cash_overdue" invisible="1"/>
+                    <field name="is_stale" invisible="1"/>
+                    <field name="is_due_soon" invisible="1"/>
+                    <field name="alt_count" invisible="1"/>
+                    <field name="endorsement_count" invisible="1"/>
+
+                    <notebook>
+                        <page string="Allocations" name="allocations" invisible="payment_kind in ('cash_withdrawal', 'direct')">
+                            <div class="o_octa_stats" invisible="state == 'draft'">
+                                <div class="o_octa_stat"><span class="o_octa_stat_label">Allocated</span><field name="allocated_amount"/></div>
+                                <div class="o_octa_stat"><span class="o_octa_stat_label">Unallocated</span><field name="unallocated_amount"/></div>
+                                <div class="o_octa_stat"><span class="o_octa_stat_label">Settled by Substitute</span><field name="alt_settled_total"/></div>
+                                <!-- الأحمر لما يستوجب إجراء فقط: المتبقي على شيك مرفوض. القائم يبقى بلون القيم العادية. -->
+                                <div class="o_octa_stat o_octa_stat_bad" invisible="state != 'rejected'"><span class="o_octa_stat_label">Economic Balance</span><field name="economic_remaining"/></div>
+                                <div class="o_octa_stat" invisible="state == 'rejected'"><span class="o_octa_stat_label">Economic Balance</span><field name="economic_remaining"/></div>
+                                <div class="o_octa_stat" invisible="endorsed_allocated == 0"><span class="o_octa_stat_label">Allocated to Vendor Payables (Endorsement)</span><field name="endorsed_allocated"/></div>
+                                <div class="o_octa_stat" invisible="excess_collected == 0"><span class="o_octa_stat_label">Over-collection after Substitute Settlement</span><field name="excess_collected"/></div>
+                                <div class="o_octa_stat" invisible="payment_kind != 'advance' or advance_posted_amount == 0"><span class="o_octa_stat_label">Booked as Advance</span><field name="advance_posted_amount"/></div>
+                                <div class="o_octa_stat" invisible="payment_kind != 'advance' or advance_posted_amount == 0"><span class="o_octa_stat_label">Advance Balance in Books</span><field name="advance_open_amount"/></div>
+                            </div>
+                            <field name="partner_commercial_id" invisible="1"/>
+                            <field name="allocation_ids" readonly="state != 'draft'" nolabel="1">
+                                <list editable="bottom" decoration-muted="state == 'released'">
+                                    <field name="obligation_id"
+                                           domain="[('state', '=', 'open'), ('direction', '=', parent.direction == 'in' and 'receivable' or 'payable'), ('company_id', '=', parent.company_id), ('currency_id', '=', parent.currency_id), ('partner_id.commercial_partner_id', '=', parent.partner_commercial_id)]"
+                                           options="{'no_create': True}"/>
+                                    <field name="due_date"/>
+                                    <field name="obligation_open"/>
+                                    <field name="amount" sum="Allocated"/>
+                                    <field name="alt_settled_amount" optional="show"/>
+                                    <field name="is_late" optional="show" column_invisible="parent.payment_kind != 'advance'"/>
+                                    <field name="acc_status" optional="hide"/>
+                                    <field name="acc_pending" optional="hide"/>
+                                    <field name="state" widget="badge" decoration-muted="state == 'released'"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="company_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <p class="text-muted small" invisible="state != 'draft'">
+                                The allocation is an internal split of the cheque amount over the installments, not a split of the cheque itself. One cheque can be allocated to several installments.
+                            </p>
+                        </page>
+                        <page string="Original and Custody" name="custody">
+                            <group>
+                                <group>
+                                    <field name="custody_type" readonly="1"
+                                           invisible="payment_kind == 'cash_withdrawal' and custody_type == 'supplier'"/>
+                                    <field name="place_text" string="Location of Original" readonly="1"
+                                           invisible="payment_kind != 'cash_withdrawal' or custody_type != 'supplier'"/>
+                                    <field name="location_id" readonly="state != 'draft' or direction != 'in'"/>
+                                    <field name="holder_id" readonly="state != 'draft' or direction != 'in'"/>
+                                    <field name="custody_bank_id" readonly="1"/>
+                                    <field name="custody_partner_id" readonly="1" invisible="payment_kind == 'cash_withdrawal'"/>
+                                    <field name="custody_partner_id" string="Holder (cheque bearer)" readonly="1"
+                                           invisible="payment_kind != 'cash_withdrawal'"/>
+                                    <field name="custody_since" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="bank_position" readonly="1"/>
+                                    <field name="withdrawal_state" readonly="1"/>
+                                    <field name="stop_state" readonly="1" invisible="direction != 'out'"/>
+                                    <field name="out_stage" readonly="1"
+                                           invisible="direction != 'out' or (payment_kind == 'cash_withdrawal' and out_stage == 'delivered')"/>
+                                    <label for="out_stage" invisible="payment_kind != 'cash_withdrawal' or out_stage != 'delivered'"/>
+                                    <div invisible="payment_kind != 'cash_withdrawal' or out_stage != 'delivered'">Delivered to Bearer</div>
+                                    <field name="endorsee_id" invisible="endorsement_state == 'none'"/>
+                                    <field name="approved_by_id"/>
+                                    <field name="approved_date"/>
+                                </group>
+                            </group>
+                            <group string="Cash withdrawal: hand the cash over to the safe" invisible="payment_kind != 'cash_withdrawal'">
+                                <group>
+                                    <field name="cash_state" readonly="1"/>
+                                    <field name="cash_received_date" readonly="1" invisible="not cash_received_date"/>
+                                    <field name="cash_journal_id" readonly="1" invisible="not cash_journal_id"/>
+                                </group>
+                                <group>
+                                    <field name="cash_received_amount" readonly="1" invisible="cash_state in ('none', 'pending')"/>
+                                    <field name="cash_shortage" readonly="1" invisible="cash_shortage == 0"/>
+                                    <field name="cash_receiver_id" readonly="1" invisible="not cash_receiver_id"/>
+                                </group>
+                            </group>
+                            <group string="Opening Balances" invisible="not is_opening">
+                                <field name="opening_note" readonly="1"/>
+                                <field name="acc_recorded_previously" readonly="1"/>
+                                <field name="prior_move_id" readonly="1" invisible="not prior_move_id"/>
+                            </group>
+                        </page>
+                        <page string="Collection Attempts" name="attempts" invisible="direction != 'in'">
+                            <field name="attempt_ids" nolabel="1" readonly="1">
+                                <list>
+                                    <field name="attempt_no"/>
+                                    <field name="collecting_bank_id"/>
+                                    <field name="presented_date"/>
+                                    <field name="expected_date"/>
+                                    <field name="result_date"/>
+                                    <field name="state" widget="badge"
+                                           decoration-success="state == 'collected'" decoration-danger="state == 'rejected'"
+                                           decoration-info="state == 'presented'" decoration-muted="state == 'withdrawn'"/>
+                                    <field name="bank_ref"/>
+                                    <field name="reject_text" optional="show"/>
+                                    <field name="fees" optional="hide"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Event Log" name="events">
+                            <field name="event_ids" nolabel="1" readonly="1">
+                                <list>
+                                    <field name="event_date"/>
+                                    <field name="event_type"/>
+                                    <field name="user_id"/>
+                                    <field name="from_state" optional="show"/>
+                                    <field name="to_state" optional="show"/>
+                                    <field name="from_place" optional="hide"/>
+                                    <field name="to_place" optional="show"/>
+                                    <field name="ref" optional="show"/>
+                                    <field name="reason"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Accounting Entry" name="entries" invisible="entry_count == 0 and acc_pending_count == 0">
+                            <field name="entry_ids" nolabel="1" readonly="1">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="kind"/>
+                                    <field name="move_id"/>
+                                    <field name="payment_id"/>
+                                    <field name="amount"/>
+                                    <field name="reversed"/>
+                                    <field name="note"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Images" name="images"
+                              groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian">
+                            <group>
+                                <field name="image_front" widget="image" options="{'size': [0, 320]}"/>
+                                <field name="image_back" widget="image" options="{'size': [0, 320]}"/>
+                            </group>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Internal notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════ تحليل ═══════════════════════════ -->
+    <record id="view_octa_cheque_pivot" model="ir.ui.view">
+        <field name="name">octa.cheque.pivot</field>
+        <field name="model">octa.cheque</field>
+        <field name="arch" type="xml">
+            <pivot string="Cheques Analysis" class="o_octa_cheque">
+                <field name="state" type="row"/>
+                <field name="due_date_eff" interval="month" type="col"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_octa_cheque_graph" model="ir.ui.view">
+        <field name="name">octa.cheque.graph</field>
+        <field name="model">octa.cheque</field>
+        <field name="arch" type="xml">
+            <graph string="Cheques" type="bar" class="o_octa_cheque">
+                <field name="due_date_eff" interval="month"/>
+                <field name="state"/>
+                <field name="amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_octa_cheque_calendar" model="ir.ui.view">
+        <field name="name">octa.cheque.calendar</field>
+        <field name="model">octa.cheque</field>
+        <field name="arch" type="xml">
+            <calendar string="Due Date Calendar" date_start="due_date_eff" color="partner_id" mode="month" quick_create="0">
+                <field name="cheque_number"/>
+                <field name="partner_id"/>
+                <field name="amount"/>
+            </calendar>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════ الإجراءات ═══════════════════════════ -->
+    <record id="action_octa_cheque_in" model="ir.actions.act_window">
+        <field name="name">Incoming Cheques</field>
+        <field name="res_model">octa.cheque</field>
+        <field name="view_mode">list,kanban,form,pivot,graph,calendar</field>
+        <field name="domain">[('direction', '=', 'in')]</field>
+        <field name="context">{'default_direction': 'in', 'search_default_f_open': 1}</field>
+        <field name="search_view_id" ref="view_octa_cheque_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No incoming cheques yet</p>
+            <p>Record the incoming cheque, or receive a batch of cheques from the customer in "Customer Receipts".</p>
+        </field>
+    </record>
+
+    <record id="action_octa_cheque_out" model="ir.actions.act_window">
+        <field name="name">Outgoing Cheques</field>
+        <field name="res_model">octa.cheque</field>
+        <field name="view_mode">list,kanban,form,pivot,graph,calendar</field>
+        <field name="domain">[('direction', '=', 'out')]</field>
+        <field name="context">{'default_direction': 'out', 'search_default_f_open': 1}</field>
+        <field name="search_view_id" ref="view_octa_cheque_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No outgoing cheques yet</p>
+            <p>Create an outgoing cheque to a vendor from the cheque book of the company.</p>
+        </field>
+    </record>
+
+    <record id="action_octa_cheque_at_company" model="ir.actions.act_window">
+        <field name="name">in the safe</field>
+        <field name="res_model">octa.cheque</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('direction', '=', 'in'), ('state', '=', 'open'), ('custody_type', '=', 'company')]</field>
+        <field name="context">{'default_direction': 'in', 'group_by': ['location_id']}</field>
+        <field name="search_view_id" ref="view_octa_cheque_search"/>
+    </record>
+
+    <record id="action_octa_cheque_bank_keep" model="ir.actions.act_window">
+        <field name="name">Kept at the Bank</field>
+        <field name="res_model">octa.cheque</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('direction', '=', 'in'), ('state', '=', 'open'), ('bank_position', '=', 'safekeeping')]</field>
+        <field name="context">{'default_direction': 'in', 'group_by': ['custody_bank_id']}</field>
+        <field name="search_view_id" ref="view_octa_cheque_search"/>
+    </record>
+
+    <record id="action_octa_cheque_presented" model="ir.actions.act_window">
+        <field name="name">Under Collection</field>
+        <field name="res_model">octa.cheque</field>
+        <field name="view_mode">list,kanban,form,calendar</field>
+        <field name="domain">[('direction', '=', 'in'), ('state', '=', 'open'), ('bank_position', '=', 'presented')]</field>
+        <field name="context">{'default_direction': 'in', 'group_by': ['collecting_bank_id']}</field>
+        <field name="search_view_id" ref="view_octa_cheque_search"/>
+    </record>
+
+    <record id="action_octa_cheque_due_soon" model="ir.actions.act_window">
+        <field name="name">Due Soon</field>
+        <field name="res_model">octa.cheque</field>
+        <field name="view_mode">list,calendar,kanban,form</field>
+        <field name="domain">[('state', '=', 'open')]</field>
+        <field name="context">{'search_default_f_due_soon': 1}</field>
+        <field name="search_view_id" ref="view_octa_cheque_search"/>
+    </record>
+
+    <record id="action_octa_cheque_rejected" model="ir.actions.act_window">
+        <field name="name">Rejected Cheques</field>
+        <field name="res_model">octa.cheque</field>
+        <field name="view_mode">list,kanban,form,pivot</field>
+        <field name="domain">[('state', '=', 'rejected')]</field>
+        <field name="context">{'create': False}</field>
+        <field name="search_view_id" ref="view_octa_cheque_search"/>
+    </record>
+
+    <record id="action_octa_cheque_follow" model="ir.actions.act_window">
+        <field name="name">Under Follow-up and Dispute</field>
+        <field name="res_model">octa.cheque</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">['|', ('follow_up', '!=', 'none'), ('state', '=', 'lost')]</field>
+        <field name="context">{'create': False}</field>
+        <field name="search_view_id" ref="view_octa_cheque_search"/>
+    </record>
+
+    <record id="action_octa_cheque_adv_in" model="ir.actions.act_window">
+        <field name="name">Advances from Customers</field>
+        <field name="res_model">octa.cheque</field>
+        <field name="view_mode">list,kanban,form,pivot</field>
+        <field name="domain">[('direction', '=', 'in'), ('payment_kind', '=', 'advance')]</field>
+        <field name="context">{'default_direction': 'in', 'default_payment_kind': 'advance'}</field>
+        <field name="search_view_id" ref="view_octa_cheque_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No advances from customers</p>
+            <p>A cheque received from the customer before there is an obligation (such as a booking deposit before the contract is confirmed). It is booked as an advance payment when collected and allocated to the invoice later.</p>
+        </field>
+    </record>
+
+    <record id="action_octa_cheque_adv_out" model="ir.actions.act_window">
+        <field name="name">Advances to Vendors</field>
+        <field name="res_model">octa.cheque</field>
+        <field name="view_mode">list,kanban,form,pivot</field>
+        <field name="domain">[('direction', '=', 'out'), ('payment_kind', '=', 'advance')]</field>
+        <field name="context">{'default_direction': 'out', 'default_payment_kind': 'advance'}</field>
+        <field name="search_view_id" ref="view_octa_cheque_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No advances to vendors</p>
+            <p>A cheque issued to the vendor before the vendor bill arrives. It is booked as an advance payment when cashed and allocated to the vendor bill later.</p>
+        </field>
+    </record>
+
+    <record id="action_octa_cheque_adv_open" model="ir.actions.act_window">
+        <field name="name">Unallocated Advance Payments</field>
+        <field name="res_model">octa.cheque</field>
+        <field name="view_mode">list,kanban,form,pivot</field>
+        <field name="domain">[('payment_kind', '=', 'advance'), ('adv_state', 'in', ('open', 'pending'))]</field>
+        <field name="context">{'create': False, 'group_by': ['direction']}</field>
+        <field name="search_view_id" ref="view_octa_cheque_search"/>
+    </record>
+
+    <record id="action_octa_cheque_cash_withdrawal" model="ir.actions.act_window">
+        <field name="name">Cash Withdrawal to Fund the Safe</field>
+        <field name="res_model">octa.cheque</field>
+        <field name="view_mode">list,kanban,form,pivot</field>
+        <field name="domain">[('direction', '=', 'out'), ('payment_kind', '=', 'cash_withdrawal')]</field>
+        <field name="context">{'default_direction': 'out', 'default_payment_kind': 'cash_withdrawal'}</field>
+        <field name="search_view_id" ref="view_octa_cheque_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No cash withdrawal cheques</p>
+            <p>A cheque in the name of a bearer (employee), who cashes it at the bank and hands the cash over to the company safe. Its amount stays "Cash in transit" on the bearer until the handover is recorded.</p>
+        </field>
+    </record>
+
+    <record id="action_octa_cheque_cash_transit" model="ir.actions.act_window">
+        <field name="name">Withdrawn cash not handed over to the safe</field>
+        <field name="res_model">octa.cheque</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('payment_kind', '=', 'cash_withdrawal'), ('cash_state', '=', 'pending')]</field>
+        <field name="context">{'create': False}</field>
+        <field name="search_view_id" ref="view_octa_cheque_search"/>
+    </record>
+
+    <record id="action_octa_cheque_acc_pending" model="ir.actions.act_window">
+        <field name="name">Cheques with Pending Accounting Posting</field>
+        <field name="res_model">octa.cheque</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('acc_pending_count', '&gt;', 0)]</field>
+        <field name="context">{'create': False}</field>
+        <field name="search_view_id" ref="view_octa_cheque_search"/>
+    </record>
+
+    <record id="action_octa_cheque_all" model="ir.actions.act_window">
+        <field name="name">All Cheques</field>
+        <field name="res_model">octa.cheque</field>
+        <field name="view_mode">list,kanban,form,pivot,graph,calendar</field>
+        <field name="search_view_id" ref="view_octa_cheque_search"/>
+    </record>
+
+    <record id="action_octa_cheque_forecast" model="ir.actions.act_window">
+        <field name="name">Expected Cash Flow of Cheques</field>
+        <field name="res_model">octa.cheque</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="domain">[('state', '=', 'open'), ('purpose', '=', 'payment')]</field>
+        <field name="context">{'pivot_measures': ['forecast_in', 'forecast_out'], 'pivot_row_groupby': ['expected_collection_date:month']}</field>
+        <field name="search_view_id" ref="view_octa_cheque_search"/>
+    </record>
+
+    <!-- ═════════ إجراءات ثانوية في قائمة «الإجراءات» داخل نموذج الشيك ═════════ -->
+    <record id="server_action_cheque_return_customer" model="ir.actions.server">
+        <field name="name">Return the cheque to the customer</field>
+        <field name="model_id" ref="model_octa_cheque"/>
+        <field name="binding_model_id" ref="model_octa_cheque"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code">action = record.with_context(wiz_key='return_customer').action_open_wizard()</field>
+        <field name="group_ids" eval="[Command.link(ref('octa_cheque_management.group_cheque_accountant')), Command.link(ref('octa_cheque_management.group_cheque_custodian'))]"/>
+    </record>
+    <record id="server_action_cheque_replace" model="ir.actions.server">
+        <field name="name">Replace with Another Cheque</field>
+        <field name="model_id" ref="model_octa_cheque"/>
+        <field name="binding_model_id" ref="model_octa_cheque"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code">action = record.action_new_replacement()</field>
+        <field name="group_ids" eval="[Command.link(ref('octa_cheque_management.group_cheque_accountant'))]"/>
+    </record>
+    <record id="server_action_cheque_follow_up" model="ir.actions.server">
+        <field name="name">Record Follow-up / Dispute</field>
+        <field name="model_id" ref="model_octa_cheque"/>
+        <field name="binding_model_id" ref="model_octa_cheque"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code">action = record.with_context(wiz_key='follow_up').action_open_wizard()</field>
+        <field name="group_ids" eval="[Command.link(ref('octa_cheque_management.group_cheque_accountant'))]"/>
+    </record>
+    <record id="server_action_cheque_lost" model="ir.actions.server">
+        <field name="name">Record Loss / Damage</field>
+        <field name="model_id" ref="model_octa_cheque"/>
+        <field name="binding_model_id" ref="model_octa_cheque"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code">action = record.with_context(wiz_key='lost').action_open_wizard()</field>
+        <field name="group_ids" eval="[Command.link(ref('octa_cheque_management.group_cheque_accountant'))]"/>
+    </record>
+    <record id="server_action_cheque_found" model="ir.actions.server">
+        <field name="name">Lost original found</field>
+        <field name="model_id" ref="model_octa_cheque"/>
+        <field name="binding_model_id" ref="model_octa_cheque"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code">action = record.with_context(wiz_key='found').action_open_wizard()</field>
+        <field name="group_ids" eval="[Command.link(ref('octa_cheque_management.group_cheque_accountant'))]"/>
+    </record>
+    <record id="server_action_cheque_correct" model="ir.actions.server">
+        <field name="name">Correct cheque data (approved)</field>
+        <field name="model_id" ref="model_octa_cheque"/>
+        <field name="binding_model_id" ref="model_octa_cheque"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code">action = record.with_context(wiz_key='correct').action_open_wizard()</field>
+        <field name="group_ids" eval="[Command.link(ref('octa_cheque_management.group_cheque_approver'))]"/>
+    </record>
+    <record id="server_action_cheque_correct_amount" model="ir.actions.server">
+        <field name="name">Correct the cheque amount (entry mistake)</field>
+        <field name="model_id" ref="model_octa_cheque"/>
+        <field name="binding_model_id" ref="model_octa_cheque"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code">action = record.with_context(wiz_key='correct_amount').action_open_wizard()</field>
+        <field name="group_ids" eval="[Command.link(ref('octa_cheque_management.group_cheque_approver'))]"/>
+    </record>
+    <record id="server_action_cheque_cash_receive_undo" model="ir.actions.server">
+        <field name="name">Undo withdrawn cash handover (correction)</field>
+        <field name="model_id" ref="model_octa_cheque"/>
+        <field name="binding_model_id" ref="model_octa_cheque"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code">action = record.with_context(wiz_key='cash_receive_undo').action_open_wizard()</field>
+        <field name="group_ids" eval="[Command.link(ref('octa_cheque_management.group_cheque_approver'))]"/>
+    </record>
+    <record id="server_action_cheque_alloc_release" model="ir.actions.server">
+        <field name="name">Stop an allocation of an open cheque (correction)</field>
+        <field name="model_id" ref="model_octa_cheque"/>
+        <field name="binding_model_id" ref="model_octa_cheque"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code">action = record.with_context(wiz_key='alloc_release').action_open_wizard()</field>
+        <field name="group_ids" eval="[Command.link(ref('octa_cheque_management.group_cheque_accountant'))]"/>
+    </record>
+    <record id="server_action_cheque_confirm_undo" model="ir.actions.server">
+        <field name="name">Undo collection / payment confirmation (correction)</field>
+        <field name="model_id" ref="model_octa_cheque"/>
+        <field name="binding_model_id" ref="model_octa_cheque"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code">action = record.with_context(wiz_key='confirm_undo').action_open_wizard()</field>
+        <field name="group_ids" eval="[Command.link(ref('octa_cheque_management.group_cheque_approver'))]"/>
+    </record>
+    <record id="server_action_cheque_direct_account" model="ir.actions.server">
+        <field name="name">Set the counterpart account (direct cheque)</field>
+        <field name="model_id" ref="model_octa_cheque"/>
+        <field name="binding_model_id" ref="model_octa_cheque"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code">action = record.with_context(wiz_key='direct_account').action_open_wizard()</field>
+        <field name="group_ids" eval="[Command.link(ref('octa_cheque_management.group_cheque_accountant'))]"/>
+    </record>
+    <record id="server_action_cheque_set_kind" model="ir.actions.server">
+        <field name="name">Change Cheque Type (obligations / advance payment)</field>
+        <field name="model_id" ref="model_octa_cheque"/>
+        <field name="binding_model_id" ref="model_octa_cheque"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code">action = record.with_context(wiz_key='set_kind').action_open_wizard()</field>
+        <field name="group_ids" eval="[Command.link(ref('octa_cheque_management.group_cheque_approver'))]"/>
+    </record>
+    <record id="server_action_cheque_adv_unapply" model="ir.actions.server">
+        <field name="name">Cancel an allocation from an advance balance</field>
+        <field name="model_id" ref="model_octa_cheque"/>
+        <field name="binding_model_id" ref="model_octa_cheque"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code">action = record.with_context(wiz_key='adv_unapply').action_open_wizard()</field>
+        <field name="group_ids" eval="[Command.link(ref('octa_cheque_management.group_cheque_accountant'))]"/>
+    </record>
+    <record id="server_action_cheque_adv_close" model="ir.actions.server">
+        <field name="name">Close an advance balance (refund / settlement)</field>
+        <field name="model_id" ref="model_octa_cheque"/>
+        <field name="binding_model_id" ref="model_octa_cheque"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code">action = record.with_context(wiz_key='adv_close').action_open_wizard()</field>
+        <field name="group_ids" eval="[Command.link(ref('octa_cheque_management.group_cheque_approver'))]"/>
+    </record>
+    <record id="server_action_cheque_adv_reopen" model="ir.actions.server">
+        <field name="name">Reopen an advance balance</field>
+        <field name="model_id" ref="model_octa_cheque"/>
+        <field name="binding_model_id" ref="model_octa_cheque"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code">action = record.with_context(wiz_key='adv_reopen').action_open_wizard()</field>
+        <field name="group_ids" eval="[Command.link(ref('octa_cheque_management.group_cheque_approver'))]"/>
+    </record>
+    <record id="server_action_cheque_guarantee_convert" model="ir.actions.server">
+        <field name="name">Convert a guarantee cheque to settlement</field>
+        <field name="model_id" ref="model_octa_cheque"/>
+        <field name="binding_model_id" ref="model_octa_cheque"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code">action = record.with_context(wiz_key='guarantee_convert').action_open_wizard()</field>
+        <field name="group_ids" eval="[Command.link(ref('octa_cheque_management.group_cheque_approver'))]"/>
+    </record>
+    <record id="server_action_cheque_guarantee_release" model="ir.actions.server">
+        <field name="name">Return the guarantee cheque</field>
+        <field name="model_id" ref="model_octa_cheque"/>
+        <field name="binding_model_id" ref="model_octa_cheque"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code">action = record.with_context(wiz_key='guarantee_release').action_open_wizard()</field>
+        <field name="group_ids" eval="[Command.link(ref('octa_cheque_management.group_cheque_accountant')), Command.link(ref('octa_cheque_management.group_cheque_custodian'))]"/>
+    </record>
+    <record id="server_action_cheque_cancel_draft" model="ir.actions.server">
+        <field name="name">Cancel Draft</field>
+        <field name="model_id" ref="model_octa_cheque"/>
+        <field name="binding_model_id" ref="model_octa_cheque"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code">action = record.with_context(wiz_key='cancel_draft').action_open_wizard()</field>
+        <field name="group_ids" eval="[Command.link(ref('octa_cheque_management.group_cheque_accountant'))]"/>
+    </record>
+</odoo>

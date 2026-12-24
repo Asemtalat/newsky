@@ -1,0 +1,7 @@
+id,name,model_id/id,group_id/id,perm_read,perm_write,perm_create,perm_unlink
+access_cancel_reason,access.cancel.reason,model_cancel_reason,base.group_user,1,1,1,1
+access_contract_give_away,access.contract_give_away,model_contract_give_away,base.group_user,1,1,1,1
+access_cancel_reason_wizard,access.cancel.reason.wizard,model_cancel_reason_wizard,base.group_user,1,1,1,1
+access_contract_reschedule,access.contract_reschedule,model_contract_reschedule,base.group_user,1,1,1,1
+access_contract_reschedule_line,access.contract_reschedule.line,model_contract_reschedule_line,base.group_user,1,1,1,1
+access_contract_due_date_line,access.contract_due_date.line,model_contract_due_date_line,base.group_user,1,1,1,1

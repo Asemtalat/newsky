@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_account_invoice_filter_inherit" model="ir.ui.view">
+            <field name="name">account.invoice.select.inherit</field>
+            <field name="model">account.move</field>
+            <field name="inherit_id" ref="account.view_account_invoice_filter"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='journal_id']" position="after">
+                    <field name="partner_categ_id"/>
+                </xpath>
+                <xpath expr="//filter[@name='groupy_by_journal']" position="after">
+                    <filter name="groupby_partner_category_id" string="Customer Tag" context="{'group_by': 'partner_categ_id'}"/>
+                </xpath>
+            </field>
+        </record>
+        <record id="view_paytype_invoice_tree" model="ir.ui.view">
+            <field name="name">account.paytype.invoice.tree</field>
+            <field name="model">account.move</field>
+            <field name="inherit_id" ref="account.view_invoice_tree"/>
+            <field name="arch" type="xml">
+            <xpath expr="//list//field[@name='name']" position="after">
+                <field name="partner_category_id" widget="many2many_tags"/>
+                <field name="pay_type"/>
+                <field name="sale_order"/>
+                <field name="unit_id"/>
+                </xpath>
+
+            </field>
+        </record>
+        
+
+        <record id="view_move_form_inherit" model="ir.ui.view">
+            <field name="name">view.move.form.inherit</field>
+            <field name="model">account.move</field>
+            <field name="inherit_id" ref="account.view_move_form"/>
+            <field name="arch" type="xml">
+                <!-- manual journal entries are posted only once approved; invoices keep the standard Confirm button -->
+                <xpath expr="//header//button[@name='action_post'][1]" position="attributes">
+                    <attribute name="invisible">move_type != 'entry' or state != 'approved'</attribute>
+                </xpath>
+                <xpath expr="//header//button[@name='action_post'][1]" position="after">
+                    <button name="send_cfo_approval" string="Send Approval" type="object" class="oe_highlight"
+                            invisible="not id or move_type != 'entry' or state != 'draft'"/>
+                    <button name="approve" string="Approve" type="object" class="oe_highlight"
+                            groups="real_estate.group_cfo_director"
+                            invisible="move_type != 'entry' or state != 'waiting_approval'"/>
+                    <button name="action_refuse_approval" string="Back to Draft" type="object"
+                            invisible="move_type != 'entry' or state not in ('waiting_approval', 'approved')"/>
+                </xpath>
+                <xpath expr="//sheet//group//field[@name='ref'][last()]" position="after">
+                    <field name="utility_invoice" invisible="move_type not in ('out_invoice', 'out_refund')"/>
+                    <field name="check" invisible="1"/>
+                    <field name="unit_id" readonly="state == 'posted'"
+                           invisible="move_type not in ('out_invoice', 'out_refund') and not unit_id"/>
+                    <field name="sale_order" readonly="1" invisible="not sale_order"/>
+                    <field name="pay_type" invisible="move_type not in ('out_invoice', 'out_refund')"/>
+                    <field name="install_seq" readonly="1" invisible="not install_seq"/>
+                    <field name="analytic_account_id" invisible="1"/>
+                </xpath>
+                <xpath expr="//field[@name='invoice_line_ids']/list//field[@name='product_id']" position="after">
+                    <field name="prod_tmpl_id" column_invisible="1"/>
+                    <field name="utility_id" column_invisible="not parent.utility_invoice"
+                           domain="[('product_id', '=', prod_tmpl_id)]"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_move_tree" model="ir.ui.view">
+            <field name="name">account.invoice</field>
+            <field name="model">account.move</field>
+            <field name="inherit_id" ref="account.view_move_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='state']" position="after">
+                    <field name="payment_state"/>
+                </xpath>
+                <xpath expr="//field[@name='partner_id']" position="after">
+                    <field name="invoice_date_due"/>
+                    <field name="pay_type"/>
+
+                </xpath>
+            </field>
+        </record>
+
+         <record id="mail_activity_for_account_move" model="mail.activity.type">
+            <field name="name">account_move</field>
+            <field name="icon">fa-check-circle</field>
+            <field name="res_model">account.move</field>
+        </record>
+
+    </data>
+</odoo>

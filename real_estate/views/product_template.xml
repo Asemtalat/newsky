@@ -1,0 +1,797 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="real_estate.reset_payment_plan_id" model="ir.actions.server">
+            <field name="name">Reset Payment Plans</field>
+            <field name="type">ir.actions.server</field>
+            <field name="state">code</field>
+            <field name="model_id" ref="product.model_product_template"/>
+            <field name="binding_model_id" ref="product.model_product_template"/>
+            <field name="code">
+                records.reset_payment_plan_id()
+            </field>
+        </record>
+        <record id="product_template_tree_view_inherit" model="ir.ui.view">
+            <field name="name">product.template.product.tree</field>
+            <field name="model">product.template</field>
+            <field name="priority">30</field>
+            <field name="arch" type="xml">
+                <list string="Units">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name" string="Code"/>
+                    <field name="unit_type_id"/>
+                    <field name="re_project_id"/>
+                    <field name="customer_id"/>
+                    <field name="total_Area"/>
+                    <field name="meter_price"/>
+                    <field name="car_spot_price"/>
+                    <field name="floor"/>
+                    <field name="attached_area_frist"/>
+                    <field name="attached_area_frist_price"/>
+                    <field name="total_utilities"/>
+                    <field name="room"/>
+                    <field name="bathrooms"/>
+                    <field name="block"/>
+                    <field name="terrace"/>
+                    <field name="maid_Bath"/>
+                    <field name="dining"/>
+                    <field name="living"/>
+                    <field name="privilege"/>
+                    <field name="dressing"/>
+
+                    <field name="state"/>
+                    <field name="price_before_discount" string="Before Discount" optional="hide"/>
+                    <field name="list_price" string="Price" sum="Total" width="300px"/>
+
+                    <field name="product_areas" string="Location" optional="hide"/>
+                    <field name="delivery_date" optional="hide"/>
+                    <field name="finishing_type_id" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        
+
+        <record model="ir.ui.view" id="product_real_estate_filter">
+            <field name="name">product.template.inherited.filter</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="product.product_template_search_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//filter[@name='filter_to_sell']" position="after">
+                    <filter string="Is Unit" name="is_residential"
+                            domain="[('is_residential','=',1)]"/>
+
+                </xpath>
+            </field>
+        </record>
+
+        <record model="ir.ui.view" id="product_template_form_view_real_estate">
+            <field name="name">product.template</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="account.product_template_form_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//group[@name='accounting']" position="after">
+                    <group>
+                        
+                        <field name="analytic_account_id" string="Analytic Account"/>
+
+                    </group>
+                </xpath>
+            </field>
+        </record>
+        <record model="ir.ui.view" id="product_real_estate">
+            <field name="name">product.template.inherited.form</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="product.product_template_only_form_view"/>
+            <field name="arch" type="xml">
+                
+                <div class="oe_button_box" name="button_box" position="inside">
+                    <field name="is_residential" invisible="1"/>
+                    <button name="action_view_hold_units" invisible="is_land == False and is_residential == False"
+                            type="object" class="oe_stat_button" string="Hold Requests"
+                            icon="fa-pencil-square-o">
+                    </button>
+                    <button name="action_view_entry" invisible="unit_deleivery == False"
+                            icon="fa-pencil-square-o"
+                            type="object" class="oe_stat_button" string="View Entries">
+                    </button>
+
+                </div>
+                <xpath expr="//field[@name='name']" position="attributes">
+                    <attribute name="readonly">is_land ==  True or is_residential == True
+                    </attribute>
+                    <attribute name="force_save">True</attribute>
+                </xpath>
+                <xpath expr="//div[@name='options']" position="inside">
+                    <field name="is_land" invisible="1"/>
+                    <span class="d-inline-flex" invisible="purchase_ok">
+                        <field name="is_residential" readonly="is_composite" force_save="1"/>
+                        <label for="is_residential"/>
+                    </span>
+                    <span class="d-inline-flex">
+                        <field name="is_composite"/>
+                        <label for="is_composite"/>
+                    </span>
+                    <span class="d-inline-flex" invisible="is_residential">
+                        <field name="is_interest"/>
+                        <label for="is_interest"/>
+                    </span>
+                    <span class="d-inline-flex" invisible="is_residential">
+                        <field name="is_penalty"/>
+                        <label for="is_penalty"/>
+                    </span>
+                    </xpath>
+                <xpath expr="//field[@name='purchase_ok']" position="attributes">
+                    <attribute name="invisible">is_land ==  True or  is_residential == True</attribute>
+                </xpath>
+                <xpath expr="//label[@for='purchase_ok']" position="attributes">
+                    <attribute name="invisible">is_land ==  True or  is_residential == True</attribute>
+                </xpath>
+                
+
+                <xpath expr="//sheet" position="before">
+                    <header invisible="is_land == False and is_residential == False" >
+                        <button name="action_hold_request" class="btn-primary"
+                                groups="real_estate.group_unit_hold_request"
+                                invisible="state != 'sale'"
+                                string="Hold Request" type="object"/>
+                        <button name="action_create_sale_order_inherited"
+                                class="btn-primary"
+                                string="Create Offer" groups="real_estate_security.group_manager"
+                                invisible="state not in ['hold','sale']"
+                                type="object"/>
+
+                        <button name="action_back_to_sale_product" groups="real_estate.sales_group_back_to_sale"
+                                class="btn-danger" invisible="state == 'sale'"
+                                string="Back To Sale" type="object"/>
+
+                        <button name="action_sold_product" class="btn-success"
+                                groups="real_estate.sales_group_change_state_product" invisible="state == 'sold'"        string="Sold"
+                                type="object"/>
+
+                        <button name="action_contract_product" class="btn-warning"
+                                groups="real_estate.sales_group_change_state_product"
+                                invisible="state == 'contract'"
+                                 string="Contract"
+                                type="object"/>
+                        <button name="action_book_product" class="btn-warning"
+                                groups="real_estate.sales_group_change_state_product"
+                                invisible="state == 'booked'"
+                                 string="Booked"
+                                type="object"/>
+
+                        <button name="action_block_product" class="btn-danger"
+                                invisible="state == 'blocked'"
+
+                                 string="Blocked" groups="real_estate.sales_group_change_state_product"
+                                type="object"/>
+
+                        <field name="state" widget="statusbar"
+                               statusbar_visible="sale,hold,booked,sold,blocked"/>
+                    </header>
+                </xpath>
+                <xpath expr="//page[@name='general_information']" position="attributes">
+                    <attribute name="invisible">is_land == True or is_residential == True</attribute>
+                </xpath>
+                <xpath expr="//label[@for='name']" position="attributes">
+                    <attribute name="string">Property Name</attribute>
+                    <attribute name="invisible">is_land == False and is_residential == False
+                    </attribute>
+                </xpath>
+                <xpath expr="//label[@for='name']" position="after">
+                    <label for="name" string="Product Name"
+                           invisible="is_land ==  True or is_residential == True"/>
+                </xpath>
+                <xpath expr="//field[@name='name']" position="attributes">
+                    <attribute name="placeholder">Name</attribute>
+                </xpath>
+                <xpath expr="//page[@name='general_information']" position="after">
+                    <page string="Details"
+                          invisible="is_composite == False"
+                          name="composite_information">
+                        <group>
+                            <group name="comp_project" string="Project">
+
+                                <field name="re_project_id" string="Project" />
+
+                                <field name="composite_unit_ids"
+                                       domain="[('is_composite','=',False),('re_project_id','=',re_project_id)]"
+                                       widget="many2many_tags" options="{'no_create':1}"
+                                required="is_composite == True"/>
+                            </group>
+                            <group name="group_general_prop" string="Other">
+                                <field name="list_price" string="Sales Price" widget='monetary'
+                                       options="{'currency_field': 'currency_id', 'field_digits': True}"/>
+                                <label for="standard_price" groups="base.group_user" invisible="1"/>
+                                <div name="standard_price_uom" groups="base.group_user"
+                                     invisible="1">
+                                    <field name="standard_price" widget='monetary' invisible="1"
+                                           options="{'currency_field': 'currency_id'}"/>
+                                </div>
+                                <field name="min_deposit_amount" string="Min Deposit Amount" widget='monetary'
+                                       options="{'currency_field': 'currency_id'}"
+                                       invisible="is_land == False and is_residential == False"/>
+                                <field name="remain_amount" string="Remaining Amount" invisible="1"/>
+                                <field name="remain_amount_with_interest" string="Remaining Amount With Interest "
+                                       invisible="1"/>
+                                <field name="type" invisible="1"/>
+                                <field name="categ_id" string="Product Category"
+                                       invisible="is_residential == True"
+                                       />
+                                <field name="payment_plan_id"
+                                       options="{'no_create_edit': True}" widget="many2many_tags"
+                                       invisible="is_land == False and is_residential == False"/>
+                                <field name="payment_plan_ids" invisible="1" widget="many2many_tags"/>
+                                <field name="floor_num" invisible="1"/>
+                                <field name="floor_number" invisible="1"/>
+                                <field name="confirm_date"/>
+                                <field name="building_license_no"/>
+                                <field name="delivery_date"/>
+                                <field name="can_user_edit" invisible="1"/>
+                                <label for="total_Area" string="Unit Area"/>
+                                <div class="o_row">
+                                    <field  readonly="not can_user_edit" force_save="1" name="total_Area" style="width:30%"
+                                           invisible="is_land == False and is_residential == False"/>
+
+                                </div>
+                                <field name="car_spot"/>
+                                <field name="car_spot_price" readonly="1" force_save="1"
+                                       invisible="car_spot == False"
+                                       required="car_spot == True"
+                                       />
+                                <field name="parking_code"
+                                       invisible="car_spot == False"
+                                       required="car_spot == True"
+                                       />
+                            </group>
+                            <group name="price">
+
+                                <label for="extra_land" string="Extra Land" invisible="1"/>
+                                <div class="o_row" invisible="1">
+                                    <field name="extra_land" style="width:30%"/>
+                                    <span>Price/Meter(Extra Land)</span>
+                                    <field name="extra_land_price" class="oe_inline"/>
+                                </div>
+                            </group>
+
+                            <group name="group_standard_price">
+                                <field name="project_unit_cost" widget='monetary' readonly="1"
+                                       invisible="unit_deleivery == False"/>
+                                <field name="move_ids" widget="many2many_tags" invisible="1"/>
+                                <field name="company_id" groups="base.group_multi_company"
+                                       options="{'no_create': True}"/>
+                                <field name="uom_id" invisible="1" groups="uom.group_uom"
+                                       options="{'no_create': True}"/>
+                                <field name="currency_id" invisible="1"/>
+                                <field name="product_variant_id" invisible="1"/>
+                                <field name="min_deposit_amount_temp" invisible="1"/>
+                            </group>
+                            <group name="property_owner" string="Property Owner">
+                                <field name="customer_id" readonly="1" string="Property Customer"/>
+                                <field name="vendor_id" string="Property Owner" invisible="1"/>
+                            </group>
+                        </group>
+
+                        <group string="Finishing Description">
+                            <field name="description" nolabel="1"
+                                   placeholder="This note is only for internal purposes."/>
+                        </group>
+                        <group string="Discount Info" invisible="is_composite == True">
+                            <field name="discount_type" widget="radio" options="{'horizontal': true}"/>
+                            <field name="discount_amount" invisible="discount_type != 'amount'"/>
+                            <field name="discount_percentage" invisible="discount_type != 'percentage'"/>
+                        </group>
+                    </page>
+                    <page string="Details"
+                          invisible="is_composite == True or is_residential == False"
+                          name="properity_information">
+                        <group>
+                            <group name="coding" string="Coding">
+                                <field name="unit_type_ids" invisible="1"/>
+                                <field name="unit_type_id"
+                                       options="{'no_create':True}"
+                                       required="is_composite == False or is_residential == True"/>
+
+                                <field name="re_project_id" string="Project" />
+
+                                <field name="phase_no" domain="[('project_id','=',re_project_id)]"/>
+
+                                <field name="building_code" string="Building"
+                                       required="is_composite == False or is_residential == True"
+                                       domain="[('project_id','=',re_project_id)]"/>
+                                <field name="floor" domain="[('building_id','=',building_code)]"
+                                       invisible="is_land == False and is_residential == False"/>
+                                <field name="unit_classification"/>
+                                <field name="unit_code"
+                                       required="is_composite == False or is_residential != False"
+                                       readonly="state ==  'hold'"/>
+                                <field name="default_code"
+                                       readonly="state ==  'hold'"/>
+                                <field name="product_areas" string="Area" invisible="1"/>
+                                <field name="product_project" string="Project" invisible="1"/>
+
+                                <field name="requset_id" invisible="1"/>
+                                <field name="total_amout" invisible="1"/>
+                                <field name="booked_date" invisible="1"/>
+                                <field name="is_unit_price_update" invisible="1"/>
+                                <field name="hold_date" invisible="1"/>
+
+                                <field name="project_utility_ids" widget="many2many_tags" invisible="1"/>
+                                <field name="filter_privilege_id" widget="many2many_tags" invisible="1"/>
+                                <field name="can_user_edit" invisible="1"/>
+                            </group>
+                            <group string="Price" name="price">
+
+                                <label for="total_Area" string="Unit Area"/>
+                                <div class="o_row">
+                                    <field name="total_Area" style="width:30%"
+                                           invisible="is_land == False and is_residential == False"
+                                           readonly="not can_user_edit"
+                                           required="is_unit_price_update == True"
+                                    />
+                                    <span>Price/Meter(Area)</span>
+                                    <field name="meter_price" class="oe_inline"
+                                           readonly="not can_user_edit"
+                                           required="is_unit_price_update == True"/>
+                                </div>
+                                <field name="total_attached_area"/>
+                                <field name="total_utilities" invisible="1"/>
+                                <field name="car_spot"/>
+                                <field name="car_spot_price"
+                                       invisible="car_spot == False"
+                                       required="car_spot == True"/>
+                                <field name="parking_code" invisible="car_spot == False"
+                                       required="car_spot == True"/>
+                                <label for="extra_land" string="Extra Land" invisible="1"/>
+                                <div class="o_row" invisible="1">
+                                    <field name="extra_land" style="width:30%"/>
+                                    <span>Price/Meter(Extra Land)</span>
+                                    <field name="extra_land_price" class="oe_inline"/>
+                                </div>
+                            </group>
+                            <group string="Design" name="design">
+                                <field name="room"
+                                       invisible="is_land == False and is_residential == False"/>
+                                <field name="unit_design_ref"/>
+                                <field name="finishing_type_id"/>
+
+                                <field name="bathrooms"/>
+                                <field name="block"/>
+                                <field name="terrace"/>
+                                <field name="maid_Bath"/>
+                                <field name="dining"/>
+                                <field name="living"/>
+                                <field name="privilege"/>
+                                <field name="dressing"/>
+
+                            </group>
+
+                            <group name="group_general_prop" string="Other">
+                                <field name="apply_discount" invisible="1"/>
+                                <field name="price_before_discount"
+                                       invisible="apply_discount == False"
+                                       force_save="1" readonly="1"
+                                       string="Sales Price Before Discount" widget='monetary'
+                                       options="{'currency_field': 'currency_id', 'field_digits': True}"/>
+                                <field name="list_price" string="Sales Price" widget='monetary' readonly="not can_user_edit"
+                                       options="{'currency_field': 'currency_id', 'field_digits': True}"/>
+
+                                <label for="standard_price" groups="base.group_user" invisible="1"/>
+                                <div name="standard_price_uom" groups="base.group_user"
+                                     invisible="1">
+                                    <field name="standard_price" widget='monetary' invisible="1"
+                                           options="{'currency_field': 'currency_id'}"/>
+                                </div>
+                                <field name="min_deposit_amount" string="Min Deposit Amount" widget='monetary'
+                                       options="{'currency_field': 'currency_id'}"
+                                       invisible="is_land == False and is_residential == False"/>
+                                <field name="remain_amount" string="Remaining Amount" invisible="1"/>
+                                <field name="remain_amount_with_interest" string="Remaining Amount With Interest "
+                                       invisible="1"/>
+                                <field name="type" invisible="1"/>
+                                <field name="categ_id" string="Product Category"
+                                       invisible="is_residential == True"
+                                       />
+                                <field name="payment_plan_id"
+                                       options="{'no_create_edit': True}" widget="many2many_tags"
+                                       invisible="is_land == False and is_residential == False"/>
+                                <field name="payment_plan_ids" invisible="1" widget="many2many_tags"/>
+                                <field name="reserve_days_no" readonly="0"/>
+                                <field name="floor_num" invisible="1"/>
+                                <field name="floor_number" invisible="1"/>
+                                <field name="confirm_date"/>
+                                <field name="building_license_no"/>
+                                <field name="delivery_date"/>
+                                <field name="actual_delivery_date"/>
+                                <field name="delivery_type"/>
+                            </group>
+
+                            <group name="group_standard_price">
+                                <field name="project_unit_cost" widget='monetary' readonly="1"
+                                       invisible="unit_deleivery == False"
+                                      />
+                                <field name="move_ids" widget="many2many_tags" invisible="1"/>
+                                <field name="company_id" groups="base.group_multi_company"
+                                       options="{'no_create': True}"/>
+                                <field name="uom_id" invisible="1" groups="uom.group_uom"
+                                       options="{'no_create': True}"/>
+                                <field name="currency_id" invisible="1"/>
+                                <field name="product_variant_id" invisible="1"/>
+                                <field name="min_deposit_amount_temp" invisible="1"/>
+                            </group>
+                            <group name="property_owner" string="Property Owner">
+                                <field name="customer_id" readonly="1" string="Property Customer"/>
+                                <field name="vendor_id" string="Property Owner" invisible="1"/>
+                            </group>
+                            <group string="Discount Info" groups="sales_team.group_sale_manager">
+
+                                <field name="apply_discount" groups="!sales_team.group_sale_manager"/>
+                                <field name="discount_type" widget="radio" options="{'horizontal': true}"
+                                       invisible="apply_discount == False" />
+                                <field name="discount_amount"
+                                       invisible="discount_type != 'amount' or apply_discount == False"/>
+                                <field name="discount_percentage"
+                                       invisible="discount_type != 'percentage' or apply_discount == False"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Advantages">
+                                <field name="privilege_ids" string="Advantages">
+                                    <list editable="bottom">
+                                        <field name="privilege_id" string="Advantage"
+                                               domain="[('id','in',parent.filter_privilege_id)]"/>
+                                        <field name="description" required="0" invisible="1"/>
+                                        <field name="percent" string="Price"/>
+                                    </list>
+                                </field>
+                                <group class="oe_subtotal_footer oe_right">
+                                    <field name="total_percent"/>
+                                    <field name="meter_cash_percent" invisible="1"/>
+                                </group>
+                                <div class="oe_clear"/>
+
+                            </page>
+                        </notebook>
+                        <group string="Finishing Description">
+                            <field name="description" nolabel="1"
+                                   placeholder="This note is only for internal purposes."/>
+                        </group>
+                    </page>
+
+                </xpath>
+                <xpath expr="//page[@name='sales']" position="attributes">
+                    <attribute name="invisible">is_land == False or is_residential == True
+                    </attribute>
+                </xpath>
+                <xpath expr="//page[@name='variants']" position="attributes">
+                    <attribute name="invisible">is_land == False or is_residential == True
+                    </attribute>
+                </xpath>
+                <xpath expr="//page[@name='properity_information']" position="after">
+                    <page name="utility_info"
+                          invisible="is_land == False and is_residential == False"
+                          string="Utilities">
+                        <field name="product_utility_ids">
+                            <list editable="bottom">
+                                <field name="name" domain="[('id','in',parent.project_utility_ids)]"/>
+                                <field name="percent"/>
+                                <field name="price"/>
+                                <field name="included_price"/>
+                                <field name="payment_plan_id" domain="[('id','in',parent.payment_plan_id)]"
+                                       readonly="included_price == True"
+                                       required="included_price != True"/>
+                            </list>
+                        </field>
+                    </page>
+                    <page name="rooms_info"
+                          invisible="is_land == False and is_residential == False"
+                          string="Rooms">
+                        <field name="product_room_ids">
+                            <list editable="bottom">
+                                <field name="name"/>
+                                <field name="length"/>
+                                <field name="width"/>
+                                <field name="area"/>
+                                <field name="notes"/>
+                            </list>
+                        </field>
+                    </page>
+                    <page string="Images"
+                          invisible="is_land == False and is_residential == False">
+                        <button name="action_image_preview" class="btn-success" string="Preview"
+                                type="object"/>
+                        <field name="image_ids" nolabel="1">
+                            <kanban options="{'no_open':True}" data-reload-on-close="true">
+                                <field name="id"/>
+                                <field name="image"/>
+                                <field name="name"/>
+                                <templates>
+                                    <t t-name="card">
+                                        <div style="width: 210px;">
+                                            <center>
+                                                <field name="image" widget="image" options="{'size': [210, 200]}"/>
+                                            </center>
+                                        </div>
+
+                                    </t>
+                                </templates>
+                            </kanban>
+                            <list string="Product Images">
+                                <field name="name"/>
+                                <field name="image" required="True"/>
+                            </list>
+                            <form string="Product Image">
+                                <group>
+                                    <group>
+                                        <field name="name"/>
+                                    </group>
+                                    <group>
+                                        <field name="image"/>
+                                    </group>
+                                </group>
+                            </form>
+                        </field>
+                    </page>
+                    <page string="Other Materials" name="other_materials">
+                        <group>
+                            <group>
+                                <field name="docs_ids" widget="many2many_binary"/>
+                            </group>
+                        </group>
+                    </page>
+                    <page string="Location" name="other_materials">
+                        <group>
+                            <group>
+                                <field name="map_url" widget="url"/>
+                            </group>
+                        </group>
+                    </page>
+                    <page name="history_info"
+                          invisible="is_land == False and is_residential == False"
+                          string="Unit Status ">
+                        <group>
+                            <group>
+                                <field name="maintenance_deposit"/>
+                                <field name="unit_deleivery" readonly="1"/>
+                                <field name="building_deleivery"/>
+                            </group>
+                            <group>
+                                <field name="key_deleivery"/>
+                                <field name="electricity_deleivery"/>
+                                <field name="planet"/>
+                                <field name="planet_date"
+                                       invisible="planet == False"
+                                       required="planet == False"
+                                      />
+                            </group>
+                        </group>
+
+                    </page>
+                    <page name="history_info"
+                          invisible="is_land == False and is_residential == False"
+                          string="Activity Log ">
+                        <field name="product_history_ids">
+                            <list editable="bottom" create="0" delete="0">
+                                <field name="state"/>
+                                <field name="confirm_date"/>
+                                <field name="hist_date"/>
+                                <field name="sales_person_id"/>
+                                <field name="attachment_id" widget="many2many_binary"/>
+                            </list>
+                        </field>
+                        <group>
+                            <field name="product_last_state_date"/>
+                        </group>
+                    </page>
+                    <page name="attached_areas"
+                          invisible="is_land == False and is_residential == False"
+                          string="Attached Areas">
+                        <field name="attached_area_ids">
+                            <list editable="bottom" create="1" delete="1">
+                                <field name="attached_area_id" domain="[('unit_type_id','=',parent.unit_type_id)]"
+                                       required="1"/>
+                                <field name="area" required="1"/>
+                                <field name="price" required="1"/>
+                                <field name="total" force_save="1" readonly="1" required="1" sum="Total"/>
+                            </list>
+                        </field>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="sale_hold_request_form" model="ir.ui.view">
+            <field name="name">product.request.form</field>
+            <field name="model">product.request</field>
+            <field name="arch" type="xml">
+                <form string="Hold Request">
+                    <header>
+                        <button name="action_approve_request" class="btn-primary" invisible="state != 'request'"
+                                groups="real_estate_security.group_manager"
+                                string="Approve" type="object"/>
+                        <button name="action_reject_request" class="btn-primary" invisible="state != 'request'" string="Reject"
+                                groups="real_estate_security.group_manager"
+                                type="object"/>
+                        <field name="state" widget="statusbar"
+                               statusbar_visible="request,approve,reject"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="toggle_active" type="object" groups="real_estate_security.group_manager"
+                                    class="oe_stat_button" icon="fa-archive">
+                                <field name="active" widget="boolean_button"
+                                       options='{"terminology": "archive"}'/>
+                            </button>
+
+                        </div>
+                        <div class="oe_title">
+                            <field name="hold_type"
+                                   readonly="state in ['approve','reject']"
+                                   style="color:teal;" options="{'horizontal': true}"
+                                   class="oe_edit_only" widget="radio"/>
+                            <h1>
+                                <field name="name" readonly="1"/>
+                            </h1>
+
+                        </div>
+                        <group>
+                            <group>
+                                <field name="product_id" readonly="state in ['approve','reject']"/>
+                                <field name="customer_id" readonly="state in ['approve','reject']"/>
+                            </group>
+                            <group>
+                                <field name="sales_person_id"
+                                       readonly="state in ['approve','reject']"/>
+                                <label for="hold_days" invisible="hold_type == 'manual'"/>
+
+                                <div class="o_row"
+                                     readonly="state in ['approve','reject']"
+                                     required="hold_type == 'manual'"
+                                     invisible="hold_type == 'manual'"
+                                     >
+                                    <field name="hold_days" string="Hold Days"/>
+                                    <font color="teal">Days</font>
+                                </div>
+
+                                <field name="header_inv" invisible="1"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Hold Reason">
+                                <field name="hold_reason" readonly="state in ['approve','reject']"/>
+
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="sale_hold_request_wizard" model="ir.ui.view">
+            <field name="name">product.request.wizard</field>
+            <field name="model">product.request</field>
+            <field name="arch" type="xml">
+                <form string="Hold Request">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="product_id"/>
+                                <field name="customer_id"/>
+                            </group>
+                            <group>
+                                <field name="sales_person_id"/>
+                                <field name="hold_reason"/>
+
+                            </group>
+                        </group>
+                    </sheet>
+                    <footer>
+                        <button string="Create" name="close_dialog" type="object" class="btn-primary"/>
+                        <button string="Discard" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record model="ir.ui.view" id="sale_hold_request_tree">
+            <field name="name">product.request.tree</field>
+            <field name="model">product.request</field>
+            <field name="arch" type="xml">
+                <list string="Hold Request">
+                    <field name="name"/>
+                    <field name="product_id"/>
+                    <field name="customer_id"/>
+                    <field name="sales_person_id"/>
+                    <field name="hold_reason"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_hold_request_all" model="ir.actions.act_window">
+            <field name="name">Hold Requests</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">product.request</field>
+            <field name="view_mode">list,form</field>
+            <field name="context">{'create': 0}</field>
+            <field name="view_id" ref="sale_hold_request_tree"/>
+        </record>
+        <record id="action_hold_request_approved" model="ir.actions.act_window">
+            <field name="name">Hold Requests</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">product.request</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">[('state', '=', 'approve')]</field>
+            <field name="context">{'create': 0}</field>
+            <field name="view_id" ref="sale_hold_request_tree"/>
+        </record>
+        <record id="product_template_kanban_view_inherit" model="ir.ui.view">
+            <field name="name">product.template.kanban.view.inherit</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="product.product_template_kanban_view"/>
+            <field name="arch" type="xml">
+
+                <xpath expr="//field[@name='product_properties']" position="before">
+
+                    <ul>
+                        <li>Project: <field name="re_project_id"/></li>
+                    </ul>
+                    <ul>
+                        <li>Area: <field name="total_Area"/></li>
+                    </ul>
+                    <ul>
+                        <li>Status: <field name="state"/></li>
+                    </ul>
+
+                </xpath>
+            </field>
+        </record>
+
+        <record id="unit_template_action" model="ir.actions.act_window">
+            <field name="name">Units</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">product.template</field>
+            <field name="domain">['|', '|', ('is_residential', '=', True), ('is_composite', '=', True), ('is_penalty', '=', False)]</field>
+            <field name="view_mode">list,form,kanban,activity</field>
+            <field name="view_ids"
+                   eval="[(5, 0, 0),
+                          (0, 0, {'view_mode': 'kanban', 'view_id': ref('product.product_template_kanban_view')}),
+                          (0, 0, {'view_mode': 'list', 'view_id': ref('real_estate.product_template_tree_view_inherit')})]"/>
+            <field name="search_view_id" ref="product.product_template_search_view"/>
+            <field name="context">{'default_is_residential': True, 'search_default_is_residential': 1,
+                                   'search_default_is_land': 1}</field>
+            
+        </record>
+        <menuitem id="property_menu_catalog"
+                  name="Properties"
+                  action="unit_template_action"
+                  parent="realestate_project.real_estate_root_menu"
+                  sequence="-99"
+                  groups="sales_team.group_sale_salesman"/>
+        <menuitem action="unit_template_action"
+                  name="Units"
+                  id="menu_real_estate_units"
+                  parent="property_menu_catalog"
+                  sequence="1"
+        />
+
+        <menuitem id="menu_hold_request"
+                  name="Hold Requests"
+                  parent="crm.crm_menu_root"
+                  sequence="7"
+                  active="False"
+        />
+        <menuitem id="menu_all_hold_request"
+                  name="All requests"
+                  parent="menu_hold_request"
+                  action="action_hold_request_all"
+                  sequence="1"/>
+        <menuitem id="menu_approved_hold_request"
+                  action="action_hold_request_approved"
+                  name="Approved requests"
+                  parent="menu_hold_request"
+                  sequence="2"/>
+
+    </data>
+</odoo>

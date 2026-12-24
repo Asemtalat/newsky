@@ -1,0 +1,547 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ═══════════════════════ دفاتر شيكات الشركة ═══════════════════════ -->
+    <record id="view_octa_book_list" model="ir.ui.view">
+        <field name="name">octa.cheque.book.list</field>
+        <field name="model">octa.cheque.book</field>
+        <field name="arch" type="xml">
+            <list string="Cheque Books" class="o_octa_cheque" decoration-muted="state == 'closed'">
+                <field name="name"/>
+                <field name="bank_id"/>
+                <field name="journal_id" optional="show"/>
+                <field name="currency_id" optional="hide"/>
+                <field name="number_from"/>
+                <field name="number_to"/>
+                <field name="responsible_id" optional="show"/>
+                <field name="leaf_count" optional="show"/>
+                <field name="available_count" optional="show"/>
+                <field name="used_count" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'active'"
+                       decoration-muted="state in ('draft', 'closed')"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_octa_book_form" model="ir.ui.view">
+        <field name="name">octa.cheque.book.form</field>
+        <field name="model">octa.cheque.book</field>
+        <field name="arch" type="xml">
+            <form string="Cheque Book" class="o_octa_cheque">
+                <header>
+                    <button name="action_activate" type="object" string="Activate the Cheque Book and Generate Leaves" class="btn-primary"
+                            invisible="state != 'draft'"
+                            confirm="The leaves of the cheque book will be generated from the first number to the last, and the range cannot be changed afterwards. Continue?"
+                            groups="octa_cheque_management.group_cheque_manager"/>
+                    <button name="action_close" type="object" string="Close Cheque Book" invisible="state != 'active'"
+                            groups="octa_cheque_management.group_cheque_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,closed"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Closed" bg_color="text-bg-secondary" invisible="state != 'closed'"/>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group class="o_octa_panels">
+                        <group string="Bank Account">
+                            <field name="journal_id" readonly="state != 'draft'"
+                                   domain="[('type', '=', 'bank'), ('company_id', '=', company_id)]"/>
+                            <field name="bank_id" readonly="state != 'draft'"/>
+                            <field name="account_no" readonly="state != 'draft'"/>
+                            <field name="currency_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Range and Custody">
+                            <field name="number_from" readonly="state != 'draft'"/>
+                            <field name="number_to" readonly="state != 'draft'"/>
+                            <field name="responsible_id"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <field name="company_id" invisible="1"/>
+                    <div class="o_octa_stats" invisible="state == 'draft'">
+                        <div class="o_octa_stat"><span class="o_octa_stat_label">Number of Cheques</span><field name="leaf_count"/></div>
+                        <div class="o_octa_stat o_octa_stat_good"><span class="o_octa_stat_label">Available</span><field name="available_count"/></div>
+                        <div class="o_octa_stat"><span class="o_octa_stat_label">Used</span><field name="used_count"/></div>
+                    </div>
+                    <notebook>
+                        <page string="Cheques" name="leaves" invisible="state == 'draft'">
+                            <field name="leaf_ids" nolabel="1" readonly="1">
+                                <list decoration-muted="state in ('damaged', 'cancelled')"
+                                      decoration-success="state == 'cashed'" decoration-warning="state == 'delivered'">
+                                    <field name="number"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'cashed'"
+                                           decoration-info="state in ('reserved', 'written', 'signed')"
+                                           decoration-warning="state == 'delivered'"
+                                           decoration-muted="state in ('damaged', 'cancelled')"/>
+                                    <field name="cheque_id"/>
+                                    <field name="state_reason"/>
+                                    <button name="action_mark_damaged" type="object" icon="fa-trash-o"
+                                            title="Record the leaf as damaged / cancelled"
+                                            invisible="state not in ('available', 'reserved', 'written', 'signed')"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                                </list>
+                            </field>
+                            <p class="text-muted small">
+                                A damaged or cancelled leaf is not used again; keeping it in the cheque book prevents an unexplained gap in the sequence.
+                            </p>
+                        </page>
+                        <page string="Notes" name="notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_octa_book_search" model="ir.ui.view">
+        <field name="name">octa.cheque.book.search</field>
+        <field name="model">octa.cheque.book</field>
+        <field name="arch" type="xml">
+            <search string="Search Cheque Books">
+                <field name="name"/>
+                <field name="bank_id"/>
+                <field name="journal_id"/>
+                <field name="responsible_id"/>
+                <filter name="f_active" string="Active" domain="[('state', '=', 'active')]"/>
+                <filter name="f_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="f_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
+                <group>
+                    <filter name="g_bank" string="Bank" context="{'group_by': 'bank_id'}"/>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_octa_book" model="ir.actions.act_window">
+        <field name="name">Company Cheque Books</field>
+        <field name="res_model">octa.cheque.book</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_octa_book_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No cheque books yet</p>
+            <p>Record each cheque book received from the bank with its number range, so that every number is tracked: available, written, signed, delivered, cashed, damaged.</p>
+        </field>
+    </record>
+
+    <!-- أوراق الدفاتر -->
+    <record id="view_octa_leaf_list" model="ir.ui.view">
+        <field name="name">octa.cheque.leaf.list</field>
+        <field name="model">octa.cheque.leaf</field>
+        <field name="arch" type="xml">
+            <list string="Cheque Book Leaves" class="o_octa_cheque" create="0" edit="0" delete="0"
+                  decoration-muted="state in ('damaged', 'cancelled')" decoration-success="state == 'cashed'">
+                <field name="book_id"/>
+                <field name="number"/>
+                <field name="state" widget="badge" decoration-success="state == 'cashed'"
+                       decoration-info="state in ('reserved', 'written', 'signed')"
+                       decoration-warning="state == 'delivered'"
+                       decoration-muted="state in ('damaged', 'cancelled')"/>
+                <field name="cheque_id"/>
+                <field name="state_reason"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_octa_leaf_form" model="ir.ui.view">
+        <field name="name">octa.cheque.leaf.form</field>
+        <field name="model">octa.cheque.leaf</field>
+        <field name="arch" type="xml">
+            <form string="Cheque Book Leaf" create="0" edit="0" delete="0" class="o_octa_cheque">
+                <header>
+                    <button name="action_mark_damaged" type="object" string="Record as Damaged / Cancelled"
+                            invisible="state not in ('available', 'reserved', 'written', 'signed')"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group class="o_octa_panels">
+                        <group string="Cheque Leaf">
+                            <field name="book_id"/>
+                            <field name="number"/>
+                        </group>
+                        <group string="Usage">
+                            <field name="cheque_id"/>
+                            <field name="state_reason"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_octa_leaf_search" model="ir.ui.view">
+        <field name="name">octa.cheque.leaf.search</field>
+        <field name="model">octa.cheque.leaf</field>
+        <field name="arch" type="xml">
+            <search string="Search Leaves">
+                <field name="number"/>
+                <field name="book_id"/>
+                <filter name="f_available" string="Available" domain="[('state', '=', 'available')]"/>
+                <filter name="f_used" string="Used" domain="[('state', 'in', ('reserved', 'written', 'signed', 'delivered', 'cashed'))]"/>
+                <filter name="f_void" string="Damaged / Cancelled" domain="[('state', 'in', ('damaged', 'cancelled'))]"/>
+                <group>
+                    <filter name="g_book" string="Cheque Book" context="{'group_by': 'book_id'}"/>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_octa_leaf" model="ir.actions.act_window">
+        <field name="name">Cheque Book Leaves</field>
+        <field name="res_model">octa.cheque.leaf</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_octa_leaf_search"/>
+    </record>
+
+    <record id="view_octa_leaf_wizard_form" model="ir.ui.view">
+        <field name="name">octa.cheque.leaf.wizard.form</field>
+        <field name="model">octa.cheque.leaf.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Damaged / Cancelled Leaf" class="o_octa_cheque o_octa_wizard">
+                <group>
+                    <field name="leaf_id" readonly="1" options="{'no_open': True}"/>
+                    <field name="kind" widget="radio"/>
+                    <field name="reason" placeholder="Example: typing mistake in the amount"/>
+                </group>
+                <p class="text-muted small">A leaf recorded as damaged or cancelled cannot become available again.</p>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════ استيراد نتائج البنك ═══════════════════════ -->
+    <record id="view_octa_bank_import_list" model="ir.ui.view">
+        <field name="name">octa.cheque.bank.import.list</field>
+        <field name="model">octa.cheque.bank.import</field>
+        <field name="arch" type="xml">
+            <list string="Import Bank Results" class="o_octa_cheque" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="bank_id"/>
+                <field name="source" optional="show"/>
+                <field name="filename" optional="show"/>
+                <field name="n_total"/>
+                <field name="n_matched"/>
+                <field name="n_problem"/>
+                <field name="n_applied"/>
+                <field name="n_duplicate" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'applied'"
+                       decoration-info="state == 'previewed'" decoration-muted="state in ('draft', 'cancelled')"/>
+                <field name="applied_date" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_octa_bank_import_form" model="ir.ui.view">
+        <field name="name">octa.cheque.bank.import.form</field>
+        <field name="model">octa.cheque.bank.import</field>
+        <field name="arch" type="xml">
+            <form string="Import Collection Results" class="o_octa_cheque">
+                <header>
+                    <button name="action_preview" type="object" string="Preview and Match" class="btn-primary"
+                            invisible="state not in ('draft', 'previewed')"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_apply" type="object" string="Approve Selected Rows" class="btn-primary"
+                            invisible="state != 'previewed' or n_matched == 0"
+                            confirm="The selected cheques will really be collected / rejected according to the file. Did you review the preview?"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_rematch" type="object" string="Match Again"
+                            invisible="state not in ('previewed', 'applied') or n_problem == 0"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_download_template" type="object" string="File Template" invisible="state != 'draft'"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_cancel" type="object" string="Cancel Import"
+                            invisible="state not in ('draft', 'previewed')"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,previewed,applied"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-secondary" invisible="state != 'cancelled'"/>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <div class="alert alert-info" role="alert" invisible="state != 'draft'">
+                        There is no automatic link with any bank: upload the file you receive from the bank (or paste its rows), then review the preview before approving. A cheque is never confirmed by its number alone: number + amount + an open presentation at the same bank are required.
+                    </div>
+                    <group class="o_octa_panels">
+                        <group string="Bank and Account">
+                            <field name="bank_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="journal_id" readonly="state != 'draft'"
+                                   domain="[('type', '=', 'bank'), ('company_id', '=', company_id)]"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Data Source">
+                            <field name="source" widget="radio" readonly="state != 'draft'"/>
+                            <field name="file" filename="filename" invisible="source != 'file'" readonly="state != 'draft'"/>
+                            <field name="filename" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="company_id" invisible="1"/>
+                    <field name="pasted_text" invisible="source != 'paste'" readonly="state != 'draft'"
+                           placeholder="Cheque number ⇥ amount ⇥ result (collected / bounced) ⇥ result date ⇥ bank reference ⇥ reason ⇥ drawer account ⇥ charges"/>
+                    <div class="o_octa_stats" invisible="state == 'draft'">
+                        <div class="o_octa_stat"><span class="o_octa_stat_label">Number of Rows</span><field name="n_total"/></div>
+                        <div class="o_octa_stat o_octa_stat_good"><span class="o_octa_stat_label">Matched</span><field name="n_matched"/></div>
+                        <div class="o_octa_stat o_octa_stat_bad"><span class="o_octa_stat_label">Unmatched / Ambiguous / Error</span><field name="n_problem"/></div>
+                        <div class="o_octa_stat o_octa_stat_good"><span class="o_octa_stat_label">Approved</span><field name="n_applied"/></div>
+                        <div class="o_octa_stat"><span class="o_octa_stat_label">Duplicate</span><field name="n_duplicate"/></div>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not summary or state == 'draft'">
+                        <field name="summary" nolabel="1" readonly="1"/>
+                    </div>
+                    <notebook>
+                        <page string="Rows" name="lines" invisible="state == 'draft'">
+                            <field name="line_ids" nolabel="1" readonly="state not in ('previewed',)">
+                                <list editable="bottom" create="0" delete="0"
+                                      decoration-success="status == 'applied'" decoration-danger="status in ('error', 'conflict')"
+                                      decoration-warning="status in ('ambiguous', 'unmatched')"
+                                      decoration-muted="status in ('duplicate', 'skipped')">
+                                    <field name="row_no" readonly="1"/>
+                                    <field name="cheque_number" readonly="1"/>
+                                    <field name="amount" readonly="1" sum="File Total"/>
+                                    <field name="result" readonly="1"/>
+                                    <field name="result_date" readonly="1"/>
+                                    <field name="bank_ref" readonly="1" optional="show"/>
+                                    <field name="reason" readonly="1" optional="hide"/>
+                                    <field name="account_no" readonly="1" optional="hide"/>
+                                    <field name="fees" readonly="1" optional="hide"/>
+                                    <field name="status" widget="badge" readonly="1"
+                                           decoration-success="status in ('matched', 'applied')"
+                                           decoration-danger="status in ('error', 'conflict')"
+                                           decoration-warning="status in ('ambiguous', 'unmatched')"
+                                           decoration-muted="status in ('duplicate', 'skipped')"/>
+                                    <field name="message" readonly="1"/>
+                                    <field name="cheque_id" readonly="status in ('applied', 'duplicate', 'skipped')"
+                                           domain="[('direction', '=', 'in'), ('state', '=', 'open'), ('bank_position', '=', 'presented'), ('company_id', '=', parent.company_id)]"
+                                           options="{'no_create': True}"/>
+                                    <field name="cheque_amount" optional="hide"/>
+                                    <field name="cheque_place" optional="hide"/>
+                                    <field name="match_kind" readonly="1" optional="hide"/>
+                                    <field name="selected" readonly="status != 'matched'"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_octa_bank_import_search" model="ir.ui.view">
+        <field name="name">octa.cheque.bank.import.search</field>
+        <field name="model">octa.cheque.bank.import</field>
+        <field name="arch" type="xml">
+            <search string="Search Imports">
+                <field name="name"/>
+                <field name="bank_id"/>
+                <field name="filename"/>
+                <filter name="f_previewed" string="Awaiting Approval" domain="[('state', '=', 'previewed')]"/>
+                <filter name="f_applied" string="Approved" domain="[('state', '=', 'applied')]"/>
+                <group>
+                    <filter name="g_bank" string="Bank" context="{'group_by': 'bank_id'}"/>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_octa_bank_import" model="ir.actions.act_window">
+        <field name="name">Import Bank Results</field>
+        <field name="res_model">octa.cheque.bank.import</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_octa_bank_import_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No imports yet</p>
+            <p>Upload the collection results statement received from the bank, review the matching, then approve the matched rows only.</p>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════ الإعدادات ═══════════════════════ -->
+    <record id="view_octa_settings_form" model="ir.ui.view">
+        <field name="name">octa.cheque.settings.form</field>
+        <field name="model">octa.cheque.settings</field>
+        <field name="arch" type="xml">
+            <form string="Cheque Settings" class="o_octa_cheque" create="0" delete="0">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Cheque Settings <span class="text-muted fs-5"><field name="company_id" readonly="1" options="{'no_open': True}"/></span></h1>
+                    </div>
+                    <field name="currency_id" invisible="1"/>
+                    <!-- السياسة السارية أولًا: هي أهم ما يُراجَع عند فتح الإعدادات -->
+                    <div class="alert alert-info" role="alert">
+                        <field name="config_status" nolabel="1" readonly="1"/>
+                    </div>
+                    <group class="o_octa_panels o_octa_panels_stack">
+                        <group string="Accounting Policy">
+                            <field name="accounting_mode" widget="radio"/>
+                            <field name="posting_enabled" invisible="accounting_mode == 'register'"/>
+                            <field name="effective_mode"/>
+                        </group>
+                        <group string="Approval and Access Rights">
+                            <field name="approval_threshold"/>
+                            <field name="segregation_of_duties"/>
+                            <field name="require_front_image"/>
+                            <field name="require_book_for_outgoing"/>
+                            <field name="require_sign_before_delivery"/>
+                        </group>
+                    </group>
+                    <group class="o_octa_panels o_octa_panels_stack" invisible="accounting_mode == 'register'">
+                        <group string="Accounts and Journal">
+                            <field name="journal_id" required="accounting_mode != 'register'"/>
+                            <field name="notes_receivable_account_id" required="accounting_mode == 'notes'"/>
+                            <field name="under_collection_account_id"/>
+                            <field name="notes_payable_account_id" required="accounting_mode == 'notes'"/>
+                        </group>
+                        <group string="Cheques open before activation">
+                            <field name="post_existing_live_cheques"/>
+                            <div colspan="2">
+                                <button name="action_mark_live_as_recorded" type="object" class="btn-secondary"
+                                        string="Mark the open cheques as already recorded"
+                                        confirm="No accounting entry will be created in the future for any cheque that is open now. Continue?"
+                                        groups="octa_cheque_management.group_cheque_manager"/>
+                            </div>
+                        </group>
+                    </group>
+                    <div class="alert alert-warning" role="alert" invisible="accounting_mode == 'register'">
+                        Do not enable posting on the live database before it is tried on a test database and the accountant approves the accounts and the resulting entries.
+                    </div>
+                    <group class="o_octa_panels o_octa_panels_stack">
+                        <group string="Advance payments (cheque without an open obligation)">
+                            <field name="advance_auto_unallocated"/>
+                            <div colspan="2" class="text-muted small">
+                                Enabled: the remainder of any "Obligation settlement" cheque that is collected or cashed with an unallocated amount is treated as an advance payment automatically and appears in "Unallocated Advance Payments", to be allocated to an invoice later. Disabled: the old behaviour (no effect for the unallocated part).
+                            </div>
+                            <field name="customer_advance_account_id" invisible="accounting_mode == 'register'"/>
+                            <field name="supplier_advance_account_id" invisible="accounting_mode == 'register'"/>
+                            <div colspan="2" class="text-muted small" invisible="accounting_mode == 'register'">
+                                The unallocated part of an "Advance payment" cheque is booked in these two accounts when collected / cashed, then moved to the customer / vendor account when it is allocated to the invoice. If you want the advance to appear in the partner statement and the aged balances, choose an account of type receivable / payable.
+                            </div>
+                        </group>
+                        <group string="Cash Withdrawal to Fund the Safe">
+                            <field name="cash_transit_account_id" invisible="accounting_mode == 'register'"/>
+                            <field name="cash_difference_account_id" invisible="accounting_mode == 'register'"/>
+                            <field name="cash_default_journal_id" options="{'no_create': True}"/>
+                            <field name="cash_carrier_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="cash_withdrawal_max"/>
+                            <field name="cash_withdrawal_auto_limit"/>
+                            <field name="cash_transit_alert_days"/>
+                        </group>
+                    </group>
+                    <group class="o_octa_panels o_octa_panels_stack">
+                        <group string="Dates and Collection">
+                            <field name="default_clearing_days"/>
+                            <field name="alert_days"/>
+                            <field name="validity_days"/>
+                        </group>
+                        <group string="Holidays and Defaults">
+                            <field name="weekend_day_1"/>
+                            <field name="weekend_day_2"/>
+                            <field name="default_location_id" options="{'no_create': True}"/>
+                            <field name="endorsement_excess_policy"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Public Holidays" name="holidays">
+                            <field name="holiday_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="date"/>
+                                    <field name="name"/>
+                                </list>
+                            </field>
+                            <p class="text-muted small">Weekly and public holidays are excluded when the expected collection date is computed. No cheque is collected automatically because its date has passed.</p>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- أسباب الرفض -->
+    <record id="view_octa_reject_reason_list" model="ir.ui.view">
+        <field name="name">octa.cheque.reject.reason.list</field>
+        <field name="model">octa.cheque.reject.reason</field>
+        <field name="arch" type="xml">
+            <list string="Rejection Categories" editable="bottom" class="o_octa_cheque">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="note"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_octa_reject_reason" model="ir.actions.act_window">
+        <field name="name">Rejection Categories</field>
+        <field name="res_model">octa.cheque.reject.reason</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- اتفاقيات البنوك -->
+    <record id="view_octa_bank_policy_list" model="ir.ui.view">
+        <field name="name">octa.cheque.bank.policy.list</field>
+        <field name="model">octa.cheque.bank.policy</field>
+        <field name="arch" type="xml">
+            <list string="Bank Agreements" class="o_octa_cheque">
+                <field name="bank_id"/>
+                <field name="journal_id" optional="show"/>
+                <field name="clearing_days"/>
+                <field name="withdrawal_notice_days"/>
+                <field name="collection_fee_pct" optional="show"/>
+                <field name="collection_fee_min" optional="hide"/>
+                <field name="reject_fee" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_octa_bank_policy_form" model="ir.ui.view">
+        <field name="name">octa.cheque.bank.policy.form</field>
+        <field name="model">octa.cheque.bank.policy</field>
+        <field name="arch" type="xml">
+            <form string="Bank Agreement" class="o_octa_cheque">
+                <sheet>
+                    <group class="o_octa_panels">
+                        <group string="Bank and Account">
+                            <field name="bank_id"/>
+                            <field name="journal_id" domain="[('type', '=', 'bank'), ('company_id', '=', company_id)]"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Agreed Periods and Charges">
+                            <field name="clearing_days"/>
+                            <field name="withdrawal_notice_days"/>
+                            <field name="collection_fee_pct"/>
+                            <field name="collection_fee_min"/>
+                            <field name="reject_fee"/>
+                        </group>
+                    </group>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <group string="Agreement Notes" class="o_octa_panel"><field name="note" nolabel="1" colspan="2"/></group>
+                    <p class="text-muted small">The values are estimates for follow-up and alerts only; the actual charges are recorded from the bank result.</p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_octa_bank_policy" model="ir.actions.act_window">
+        <field name="name">Bank Agreements</field>
+        <field name="res_model">octa.cheque.bank.policy</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- يفتح نموذج إعدادات الشركة الحالية مباشرة -->
+    <record id="action_octa_settings" model="ir.actions.server">
+        <field name="name">Cheque Settings</field>
+        <field name="model_id" ref="model_octa_cheque_settings"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_settings()</field>
+    </record>
+</odoo>

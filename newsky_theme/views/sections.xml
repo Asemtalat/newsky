@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The fields keep their own rules (readonly, required, groups): they are only moved into titled sections -->
+    <record id="sale_order_form" model="ir.ui.view">
+        <field name="name">sale_order_form</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="real_estate.sale_order_view_tree_inherit_crm"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+        <data>
+        <xpath expr="//group[@name='partner_details']" position="before">
+            <group name="ns_unit" string="Unit" class="ns-card ns-card-blue"/>
+        </xpath>
+        <xpath expr="//group[@name='ns_unit']" position="inside">
+                <xpath expr="//group[@name='partner_details']//field[@name='unit_id']" position="move"/>
+                <xpath expr="//group[@name='partner_details']//field[@name='total_area']" position="move"/>
+                <xpath expr="//group[@name='partner_details']//field[@name='total_attached_area']" position="move"/>
+                <xpath expr="//group[@name='partner_details']//field[@name='total_utilities']" position="move"/>
+        </xpath>
+        <xpath expr="//group[@name='partner_details']" position="attributes">
+            <attribute name="string">Customer</attribute>
+            <attribute name="class">ns-card ns-card-teal</attribute>
+        </xpath>
+        <xpath expr="//group[@name='contract_details']" position="before">
+            <group name="ns_price" string="Price &amp; Payment Plan" class="ns-card ns-card-green"/>
+        </xpath>
+        <xpath expr="//group[@name='ns_price']" position="inside">
+                <xpath expr="//group[@name='contract_details']//field[@name='payment_plan_id']" position="move"/>
+                <xpath expr="//group[@name='contract_details']//field[@name='price_before_discount']" position="move"/>
+                <xpath expr="//group[@name='contract_details']//field[@name='price_disc_percentage']" position="move"/>
+                <xpath expr="//group[@name='contract_details']//field[@name='price_disc']" position="move"/>
+                <xpath expr="//group[@name='contract_details']//field[@name='discount_request_id']" position="move"/>
+                <xpath expr="//group[@name='contract_details']//field[@name='discount_amount']" position="move"/>
+                <xpath expr="//group[@name='contract_details']//field[@name='total_amount']" position="move"/>
+        </xpath>
+        <xpath expr="//group[@name='contract_details']" position="attributes">
+            <attribute name="string">Dates</attribute>
+            <attribute name="class">ns-card ns-card-orange</attribute>
+        </xpath>
+        <xpath expr="//group[@name='contract_details']" position="after">
+            <group name="ns_sales" string="Sales &amp; Marketing" class="ns-card ns-card-violet"/>
+            <group name="ns_reservation" string="Reservation" class="ns-card ns-card-pink" invisible="not request_reserve and not reservation_date and not cancel_date"/>
+        </xpath>
+        <xpath expr="//group[@name='ns_sales']" position="inside">
+                <xpath expr="//group[@name='contract_details']//field[@name='user_id']" position="move"/>
+                <xpath expr="//group[@name='contract_details']//field[@name='sale_person2_id']" position="move"/>
+                <xpath expr="//group[@name='contract_details']//field[@name='sale_person3_id']" position="move"/>
+                <xpath expr="//group[@name='partner_details']//field[@name='source']" position="move"/>
+                <xpath expr="//group[@name='partner_details']//field[@name='local_overseas']" position="move"/>
+                <xpath expr="//group[@name='partner_details']//field[@name='country_id']" position="move"/>
+                <xpath expr="//group[@name='partner_details']//field[@name='broker_id']" position="move"/>
+                <xpath expr="//group[@name='partner_details']//field[@name='broker_manager_id']" position="move"/>
+                <xpath expr="//group[@name='partner_details']//field[@name='broker_sales_id']" position="move"/>
+        </xpath>
+        <xpath expr="//group[@name='ns_reservation']" position="inside">
+                <xpath expr="//group[@name='partner_details']//field[@name='hold_amount']" position="move"/>
+                <xpath expr="//group[@name='contract_details']//field[@name='reservation_date']" position="move"/>
+                <xpath expr="//group[@name='contract_details']//field[@name='unreserve_date']" position="move"/>
+                <xpath expr="//group[@name='contract_details']//field[@name='cancel_date']" position="move"/>
+        </xpath>
+        <xpath expr="//group[@name='contract_details']//field[@name='done_deal_date']" position="after">
+                <xpath expr="//group[@name='partner_details']//field[@name='sign_state']" position="move"/>
+        </xpath>
+        </data>
+        </field>
+    </record>
+    <record id="contract_form" model="ir.ui.view">
+        <field name="name">contract_form</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="customers_care.contract_form_view"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+        <data>
+        <xpath expr="//group[@name='ns_reservation']" position="after">
+            <group name="ns_cancel" string="Penalty, Upgrade &amp; Cancellation" class="ns-card ns-card-red"/>
+        </xpath>
+        <xpath expr="//group[@name='ns_cancel']" position="inside">
+                <xpath expr="//group[@name='sale_header']//field[@name='cancellation_reason_id']" position="move"/>
+                <xpath expr="//group[@name='sale_header']//field[@name='penalty_id']" position="move"/>
+                <xpath expr="//group[@name='sale_header']//field[@name='penalty_type']" position="move"/>
+                <xpath expr="//group[@name='sale_header']//field[@name='penalty_percentage']" position="move"/>
+                <xpath expr="//group[@name='sale_header']//field[@name='penalty_amount']" position="move"/>
+                <xpath expr="//group[@name='sale_header']//field[@name='total_penality']" position="move"/>
+                <xpath expr="//group[@name='sale_header']//field[@name='new_unit_id']" position="move"/>
+                <xpath expr="//group[@name='sale_header']//field[@name='cancellation_credit_note_id']" position="move"/>
+                <xpath expr="//group[@name='sale_header']//field[@name='cancellation_penalty_invoice_id']" position="move"/>
+        </xpath>
+        </data>
+        </field>
+    </record>
+    <record id="unit_form" model="ir.ui.view">
+        <field name="name">unit_form</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+        <data>
+        <xpath expr="//page[@name='properity_information']//group[@name='coding']" position="attributes">
+            <attribute name="string">Unit Data</attribute>
+            <attribute name="class">ns-card ns-card-blue</attribute>
+        </xpath>
+        <xpath expr="//page[@name='properity_information']//group[@name='price']" position="attributes">
+            <attribute name="string">Area &amp; Price</attribute>
+            <attribute name="class">ns-card ns-card-green</attribute>
+        </xpath>
+        <xpath expr="//page[@name='properity_information']//group[@name='price']//field[@name='total_Area']/following-sibling::span[1]" position="attributes">
+            <attribute name="invisible">1</attribute>
+        </xpath>
+        <xpath expr="//page[@name='properity_information']//group[@name='price']//field[@name='meter_price']" position="attributes">
+            <attribute name="class"/>
+            <attribute name="string">Price per Meter</attribute>
+        </xpath>
+        <xpath expr="//page[@name='properity_information']//group[@name='price']/field[@name='total_attached_area']" position="before">
+                <xpath expr="//page[@name='properity_information']//group[@name='price']//field[@name='meter_price']" position="move"/>
+        </xpath>
+        <xpath expr="//page[@name='properity_information']//group[@name='price']/field[@name='total_attached_area']" position="after">
+                <xpath expr="//page[@name='properity_information']//group[@name='group_general_prop']//field[@name='price_before_discount']" position="move"/>
+                <xpath expr="//page[@name='properity_information']//group[@name='group_general_prop']//field[@name='list_price']" position="move"/>
+                <xpath expr="//page[@name='properity_information']//group[@name='group_general_prop']//field[@name='min_deposit_amount']" position="move"/>
+                <xpath expr="//page[@name='properity_information']//group[@name='group_general_prop']//field[@name='payment_plan_id']" position="move"/>
+                <xpath expr="//page[@name='properity_information']//group[@name='group_standard_price']//field[@name='project_unit_cost']" position="move"/>
+        </xpath>
+        <xpath expr="//page[@name='properity_information']//group[@name='design']" position="attributes">
+            <attribute name="string">Design &amp; Rooms</attribute>
+            <attribute name="class">ns-card ns-card-violet</attribute>
+        </xpath>
+        <xpath expr="//page[@name='properity_information']//group[@name='group_general_prop']" position="attributes">
+            <attribute name="string">Delivery &amp; Licenses</attribute>
+            <attribute name="class">ns-card ns-card-orange</attribute>
+        </xpath>
+        <xpath expr="//page[@name='properity_information']//group[@name='group_standard_price']" position="attributes">
+            <attribute name="invisible">1</attribute>
+        </xpath>
+        <xpath expr="//page[@name='properity_information']//group[@name='property_owner']" position="attributes">
+            <attribute name="string">Property Owner</attribute>
+            <attribute name="class">ns-card ns-card-teal</attribute>
+        </xpath>
+        <xpath expr="//page[@name='properity_information']//field[@name='discount_type']/parent::group" position="attributes">
+            <attribute name="invisible">not apply_discount</attribute>
+            <attribute name="class">ns-card ns-card-pink</attribute>
+        </xpath>
+        <xpath expr="//page[@name='properity_information']//field[@name='description']/parent::group" position="attributes">
+            <attribute name="class">ns-card ns-card-slate</attribute>
+        </xpath>
+        </data>
+        </field>
+    </record>
+    <record id="project_form" model="ir.ui.view">
+        <field name="name">project_form</field>
+        <field name="model">real.estate.project</field>
+        <field name="inherit_id" ref="realestate_project.real_estate_project_view_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+        <data>
+        <xpath expr="//div[hasclass('oe_button_box')]" position="attributes">
+            <attribute name="name">button_box</attribute>
+        </xpath>
+        <xpath expr="//group[@name='project_info']" position="attributes">
+            <attribute name="string">Project Data</attribute>
+            <attribute name="class">ns-card ns-card-blue</attribute>
+        </xpath>
+        <xpath expr="//group[@name='project_info2']" position="attributes">
+            <attribute name="string">Areas &amp; Delivery</attribute>
+            <attribute name="class">ns-card ns-card-orange</attribute>
+        </xpath>
+        <xpath expr="//group[@name='project_info']/field[@name='analytic_account_id']" position="after">
+                <xpath expr="//group[@name='project_info2']//field[@name='company_id']" position="move"/>
+        </xpath>
+        <xpath expr="//group[@name='project_info2']" position="after">
+            <group name="ns_booking" string="Reservation &amp; Payment" class="ns-card ns-card-green"/>
+        </xpath>
+        <xpath expr="//group[@name='ns_booking']" position="inside">
+                <xpath expr="//group[@name='project_info']//field[@name='eoi_amount']" position="move"/>
+                <xpath expr="//group[@name='project_info']//field[@name='reserve_days_no']" position="move"/>
+                <xpath expr="//group[@name='project_info']//field[@name='payment_plan_ids']" position="move"/>
+        </xpath>
+        <xpath expr="//page[@name='accounting']//field[@name='journal_id']/parent::group" position="attributes">
+            <attribute name="class">ns-card ns-card-teal</attribute>
+        </xpath>
+        <xpath expr="//page[@name='accounting']//field[@name='cost_journal_id']/parent::group" position="attributes">
+            <attribute name="class">ns-card ns-card-violet</attribute>
+        </xpath>
+        <xpath expr="//page[@name='accounting']//field[@name='property_account_receivable_id']/parent::group" position="attributes">
+            <attribute name="class">ns-card ns-card-green</attribute>
+        </xpath>
+        </data>
+        </field>
+    </record>
+    <record id="penalty_form" model="ir.ui.view">
+        <field name="name">penalty_form</field>
+        <field name="model">installment.penalty</field>
+        <field name="inherit_id" ref="archer_installment_penalty.installment_penalty_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+        <data>
+        <xpath expr="//sheet/group/group[1]" position="attributes">
+            <attribute name="string">Penalty Rule</attribute>
+            <attribute name="class">ns-card ns-card-red</attribute>
+        </xpath>
+        <xpath expr="//sheet/group/group[2]" position="attributes">
+            <attribute name="string">Applied On</attribute>
+            <attribute name="class">ns-card ns-card-blue</attribute>
+        </xpath>
+        </data>
+        </field>
+    </record>
+    <record id="discount_form" model="ir.ui.view">
+        <field name="name">discount_form</field>
+        <field name="model">discount.request</field>
+        <field name="inherit_id" ref="real_estate.offer_discount_request_view"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+        <data>
+        <xpath expr="//sheet/group/group[1]" position="attributes">
+            <attribute name="string">Offer &amp; Unit</attribute>
+            <attribute name="class">ns-card ns-card-blue</attribute>
+        </xpath>
+        <xpath expr="//sheet/group/group[2]" position="attributes">
+            <attribute name="string">Discount</attribute>
+            <attribute name="class">ns-card ns-card-green</attribute>
+        </xpath>
+        </data>
+        </field>
+    </record>
+    <record id="payment_plan_form" model="ir.ui.view">
+        <field name="name">payment_plan_form</field>
+        <field name="model">payment.plan</field>
+        <field name="inherit_id" ref="real_estate.real_payment_plan_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+        <data>
+        <xpath expr="//sheet/group/group[1]" position="attributes">
+            <attribute name="string">Discount</attribute>
+            <attribute name="class">ns-card ns-card-green</attribute>
+        </xpath>
+        </data>
+        </field>
+    </record>
+    <record id="building_form" model="ir.ui.view">
+        <field name="name">building_form</field>
+        <field name="model">project.building</field>
+        <field name="inherit_id" ref="project_phase_building_floor.project_building_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+        <data>
+        <xpath expr="//sheet/group/group[1]" position="attributes">
+            <attribute name="string">Building Data</attribute>
+            <attribute name="class">ns-card ns-card-blue</attribute>
+        </xpath>
+        </data>
+        </field>
+    </record>
+    <record id="phase_form" model="ir.ui.view">
+        <field name="name">phase_form</field>
+        <field name="model">project.phase</field>
+        <field name="inherit_id" ref="project_phase_building_floor.project_phase_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+        <data>
+        <xpath expr="//sheet/group/group[1]" position="attributes">
+            <attribute name="string">Phase Data</attribute>
+            <attribute name="class">ns-card ns-card-blue</attribute>
+        </xpath>
+        </data>
+        </field>
+    </record>
+    <record id="eoi_form" model="ir.ui.view">
+        <field name="name">eoi_form</field>
+        <field name="model">arch.eoi.request</field>
+        <field name="inherit_id" ref="real_estate.view_arch_eoi_request_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+        <data>
+        <xpath expr="//sheet/group/group[1]" position="attributes">
+            <attribute name="string">Customer &amp; Project</attribute>
+            <attribute name="class">ns-card ns-card-teal</attribute>
+        </xpath>
+        <xpath expr="//sheet/group/group[2]" position="attributes">
+            <attribute name="string">Amounts</attribute>
+            <attribute name="class">ns-card ns-card-green</attribute>
+        </xpath>
+        </data>
+        </field>
+    </record>
+    <record id="hold_form" model="ir.ui.view">
+        <field name="name">hold_form</field>
+        <field name="model">product.request</field>
+        <field name="inherit_id" ref="real_estate.sale_hold_request_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+        <data>
+        <xpath expr="//sheet/group/group[1]" position="attributes">
+            <attribute name="string">Unit &amp; Customer</attribute>
+            <attribute name="class">ns-card ns-card-blue</attribute>
+        </xpath>
+        <xpath expr="//sheet/group/group[2]" position="attributes">
+            <attribute name="string">Hold Details</attribute>
+            <attribute name="class">ns-card ns-card-orange</attribute>
+        </xpath>
+        </data>
+        </field>
+    </record>
+</odoo>

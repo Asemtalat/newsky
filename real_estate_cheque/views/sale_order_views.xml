@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_order_form_cheques" model="ir.ui.view">
+        <field name="name">sale.order.form.unit.cheques</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="real_estate.sale_order_view_tree_inherit_crm"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="re_cheque_ready" invisible="1"/>
+                <button name="action_receive_cheques" type="object" string="Receive Contract Cheques"
+                        invisible="not re_cheque_ready"
+                        groups="octa_cheque_management.group_cheque_custodian,octa_cheque_management.group_cheque_accountant"/>
+                <button name="action_process_contract_cheques" type="object" string="Handle Contract Cheques"
+                        invisible="not re_cheque_ready or re_cheque_count == 0"
+                        groups="octa_cheque_management.group_cheque_reader"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_contract_cheques" type="object" class="oe_stat_button" icon="fa-money"
+                        invisible="re_cheque_count == 0" groups="octa_cheque_management.group_cheque_reader">
+                    <field name="re_cheque_count" widget="statinfo"/>
+                </button>
+                <button name="action_view_contract_cheques" type="object" class="oe_stat_button text-danger" icon="fa-times"
+                        context="{'rejected_cheques': True}"
+                        invisible="re_cheque_rejected_count == 0" groups="octa_cheque_management.group_cheque_reader">
+                    <field name="re_cheque_rejected_count" widget="statinfo"/>
+                </button>
+                <button name="action_view_contract_obligations" type="object" class="oe_stat_button" icon="fa-list-alt"
+                        invisible="not re_cheque_ready" groups="octa_cheque_management.group_cheque_reader">
+                    <div class="o_stat_info"><span class="o_stat_text">Installments Coverage</span></div>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='install_inv_id']" position="after">
+                <field name="cheque_status" widget="badge" optional="show"
+                       decoration-success="cheque_status in ('covered', 'paid')"
+                       decoration-warning="cheque_status == 'partial'"
+                       decoration-danger="cheque_status == 'rejected'"
+                       decoration-muted="cheque_status == 'none'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

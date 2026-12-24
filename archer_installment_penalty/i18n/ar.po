@@ -1,0 +1,242 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields.selection,name:archer_installment_penalty.selection__installment_penalty__penalty_start__month
+msgid "1st Of Month"
+msgstr "أول الشهر"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_installment_penalty__account_id
+msgid "Account"
+msgstr "الحساب"
+
+#. module: archer_installment_penalty
+#: model_terms:ir.ui.view,arch_db:archer_installment_penalty.account_invoice_groupby_inherit_sales
+msgid "Apply Penalty"
+msgstr "تطبيق الغرامة"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_installment_penalty__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_installment_penalty__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields.selection,name:archer_installment_penalty.selection__installment_penalty__penalty_type__daily
+msgid "Daily"
+msgstr "يومي"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_account_bank_statement_line__date_due_apply
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_account_move__date_due_apply
+msgid "Date Due Apply"
+msgstr "من تاريخ الاستحقاق"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields,help:archer_installment_penalty.field_installment_penalty__grace_period
+msgid "Days after the due date that are not charged."
+msgstr "عدد الأيام بعد تاريخ الاستحقاق التي لا تُحتسب عليها غرامة."
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_account_move__display_name
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_installment_penalty__display_name
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_product_template__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_installment_penalty__grace_period
+msgid "Grace Period"
+msgstr "فترة السماح"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_account_move__id
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_installment_penalty__id
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_product_template__id
+msgid "ID"
+msgstr "المُعرف"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields.selection,name:archer_installment_penalty.selection__installment_penalty__penalty_start__installment
+msgid "Installment Date"
+msgstr "تاريخ القسط"
+
+#. module: archer_installment_penalty
+#: model:ir.actions.act_window,name:archer_installment_penalty.installment_penalty_action
+#: model:ir.model,name:archer_installment_penalty.model_installment_penalty
+#: model:ir.ui.menu,name:archer_installment_penalty.installment_penalty_menu
+msgid "Installment Penalty"
+msgstr "غرامة تأخير القسط"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_account_bank_statement_line__is_penalty
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_account_move__is_penalty
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_product_product__is_penalty
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_product_template__is_penalty
+msgid "Is Penalty?"
+msgstr "غرامة؟"
+
+#. module: archer_installment_penalty
+#: model:ir.model,name:archer_installment_penalty.model_account_move
+msgid "Journal Entry"
+msgstr "قيد اليومية"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_installment_penalty__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_installment_penalty__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: archer_installment_penalty
+#. odoo-python
+#: code:addons/archer_installment_penalty/models/account_move.py:0
+msgid "Late penalty of %(invoice)s: %(quantity)s %(period)s on %(amount)s"
+msgstr "غرامة تأخير %(invoice)s: %(quantity)s %(period)s على مبلغ %(amount)s"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields,help:archer_installment_penalty.field_installment_penalty__phase_id
+msgid "Leave empty to apply it to every phase without its own penalty."
+msgstr "اتركه فارغًا لتطبيق القاعدة على كل المراحل التي ليس لها غرامة خاصة."
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields.selection,name:archer_installment_penalty.selection__installment_penalty__penalty_type__monthly
+msgid "Monthly"
+msgstr "شهري"
+
+#. module: archer_installment_penalty
+#. odoo-python
+#: code:addons/archer_installment_penalty/models/account_move.py:0
+msgid "No penalty configuration found for this project and phase!"
+msgstr "لا توجد قاعدة غرامة لهذا المشروع والمرحلة!"
+
+#. module: archer_installment_penalty
+#. odoo-python
+#: code:addons/archer_installment_penalty/models/account_move.py:0
+msgid "Only posted installments can be penalized!"
+msgstr "الغرامة تُطبَّق على الأقساط المرحَّلة فقط!"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_account_bank_statement_line__origin_move_id
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_account_move__origin_move_id
+msgid "Origin Move"
+msgstr "القسط الأصلي"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_account_bank_statement_line__penalty_move_ids
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_account_move__penalty_move_ids
+msgid "Penalties"
+msgstr "الغرامات"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_account_bank_statement_line__penalty_move_id
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_account_move__penalty_move_id
+msgid "Penalty Move"
+msgstr "فاتورة الغرامة"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_installment_penalty__penalty_percentage
+msgid "Penalty Percentage"
+msgstr "نسبة الغرامة"
+
+#. module: archer_installment_penalty
+#: model_terms:ir.ui.view,arch_db:archer_installment_penalty.installment_penalty_form
+msgid "Penalty Product"
+msgstr "منتج الغرامة"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_installment_penalty__penalty_start
+msgid "Penalty Start"
+msgstr "بداية الغرامة"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_installment_penalty__penalty_type
+msgid "Penalty Type"
+msgstr "نوع الغرامة"
+
+#. module: archer_installment_penalty
+#. odoo-python
+#: code:addons/archer_installment_penalty/models/models.py:0
+msgid "Penalty already exists for this project and phase!"
+msgstr "توجد غرامة بالفعل لهذا المشروع والمرحلة!"
+
+#. module: archer_installment_penalty
+#. odoo-python
+#: code:addons/archer_installment_penalty/models/account_move.py:0
+msgid "Penalty already invoiced"
+msgstr "صدرت فاتورة الغرامة بالفعل"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields.selection,name:archer_installment_penalty.selection__installment_penalty__percentage_period__month
+msgid "Per Month"
+msgstr "شهريًا"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields.selection,name:archer_installment_penalty.selection__installment_penalty__percentage_period__year
+msgid "Per Year"
+msgstr "سنويًا"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_installment_penalty__percentage_period
+msgid "Percentage Is"
+msgstr "النسبة محسوبة"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_installment_penalty__phase_id
+msgid "Phase"
+msgstr "المرحلة"
+
+#. module: archer_installment_penalty
+#: model:ir.model,name:archer_installment_penalty.model_product_template
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_installment_penalty__product_id
+msgid "Product"
+msgstr "المنتج"
+
+#. module: archer_installment_penalty
+#: model:ir.model.fields,field_description:archer_installment_penalty.field_installment_penalty__project_id
+msgid "Project"
+msgstr "المشروع"
+
+#. module: archer_installment_penalty
+#. odoo-python
+#: code:addons/archer_installment_penalty/models/models.py:0
+msgid "Project and Phase must be in the same project!"
+msgstr "يجب أن تكون المرحلة تابعة لنفس المشروع!"
+
+#. module: archer_installment_penalty
+#. odoo-python
+#: code:addons/archer_installment_penalty/models/models.py:0
+msgid "The percentage must be positive and the grace period cannot be negative."
+msgstr "يجب أن تكون النسبة أكبر من صفر، ولا يمكن أن تكون فترة السماح بالسالب."
+
+#. module: archer_installment_penalty
+#. odoo-python
+#: code:addons/archer_installment_penalty/models/account_move.py:0
+msgid "There is no penalty to charge on this installment today."
+msgstr "لا توجد غرامة مستحقة على هذا القسط اليوم."
+
+#. module: archer_installment_penalty
+#. odoo-python
+#: code:addons/archer_installment_penalty/models/account_move.py:0
+msgid "day(s)"
+msgstr "يوم"
+
+#. module: archer_installment_penalty
+#. odoo-python
+#: code:addons/archer_installment_penalty/models/account_move.py:0
+msgid "month(s)"
+msgstr "شهر"

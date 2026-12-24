@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ═════════ قياسات الورق: A4 رأسي وأفقي، هوامش صغيرة وبدون خطوط افتراضية ═════════ -->
+    <record id="paperformat_octa_portrait" model="report.paperformat">
+        <field name="name">Cheques — A4 Portrait</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">26</field>
+        <field name="margin_bottom">18</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">19</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="paperformat_octa_landscape" model="report.paperformat">
+        <field name="name">Cheques — A4 Landscape</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">26</field>
+        <field name="margin_bottom">18</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">19</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!-- ═════════ القالب المشترك: ترويسة الشركة + عنوان المستند + تذييل بالترقيم ═════════
+         الاتجاه يتبع لغة المستخدم. التخطيط بجداول لأن
+         محرك wkhtmltopdf القديم لا يدعم flex/grid. -->
+    <template id="octa_doc_layout">
+        <t t-set="rtl" t-value="(res_company.env.lang or '').startswith('ar')"/><t t-set="start" t-value="'right' if rtl else 'left'"/><t t-set="end" t-value="'left' if rtl else 'right'"/><t t-set="dir" t-value="'rtl' if rtl else 'ltr'"/>
+        <t t-set="company" t-value="(o and 'company_id' in o._fields and o.company_id) or res_company"/>
+        <div class="header">
+            <table t-attf-style="width:100%; direction:#{dir}; border:0; border-bottom:2px solid #166534; border-collapse:collapse;">
+                <tr>
+                    <td t-attf-style="text-align:#{start}; vertical-align:middle; padding:0 0 4px 0; border:0;">
+                        <div style="font-size:16px; font-weight:bold; color:#14532D;" t-out="company.name"/>
+                        <div style="font-size:10px; color:#6B7280;">
+                            <t t-out="', '.join(x for x in [company.street, company.city, company.country_id.name] if x)"/>
+                        </div>
+                    </td>
+                    <td t-attf-style="text-align:#{end}; vertical-align:middle; width:25%; padding:0 0 4px 0; border:0;">
+                        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" alt="Logo"
+                             style="max-height:42px; max-width:140px;"/>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div class="article octa-doc" t-att-dir="dir"
+             t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
+             t-attf-style="direction:{{ dir }}; text-align:{{ start }}; {{ '' if o_last else 'page-break-after:always;' }}">
+            <style>
+                .octa-doc { font-family: 'Cairo', 'Noto Naskh Arabic', 'Noto Sans Arabic', 'DejaVu Sans', Tahoma, Arial, sans-serif; color:#1F2937; font-size:12px; direction:<t t-out="dir"/>; text-align:<t t-out="start"/>; }
+                .octa-title { background:#14532D; color:#FFFFFF; padding:7px 12px; font-size:18px; font-weight:bold; margin-bottom:8px; }
+                .octa-title .octa-ref { font-size:14px; font-weight:normal; color:#DCFCE7; }
+                .octa-badge { display:inline-block; padding:1px 8px; border:1px solid #15803D; color:#14532D; background:#DCFCE7; font-size:11px; font-weight:bold; }
+                .octa-badge-red { border-color:#B91C1C; color:#7F1D1D; background:#FEE2E2; }
+                .octa-badge-warn { border-color:#B45309; color:#78350F; background:#FEF3C7; }
+                .octa-badge-draft { border-color:#9CA3AF; color:#374151; background:#F3F4F6; }
+                .octa-h { color:#14532D; font-size:14px; font-weight:bold; border-bottom:1px solid #15803D; margin:12px 0 4px 0; padding-bottom:2px; page-break-after:avoid; }
+                table.octa-meta { width:100%; border-collapse:collapse; border:0; margin-bottom:4px; }
+                table.octa-meta td { padding:3px 6px; border-width:0 0 1px 0; border-style:solid; border-color:#D1D5DB; vertical-align:top; }
+                table.octa-meta td.k { color:#6B7280; width:14%; white-space:nowrap; }
+                table.octa-meta td.v { width:36%; font-weight:bold; }
+                table.octa-tbl { width:100%; border-collapse:collapse; margin-top:6px; }
+                table.octa-tbl th { background:#DCFCE7; color:#14532D; border:1px solid #9CA3AF; padding:4px 5px; font-weight:bold; text-align:center; font-size:11px; }
+                table.octa-tbl td { border:1px solid #D1D5DB; padding:4px 5px; vertical-align:top; font-size:11px; }
+                table.octa-tbl tr { page-break-inside:avoid; }
+                table.octa-tbl tr.octa-total td { background:#F0FDF4; font-weight:bold; border-top:2px solid #15803D; }
+                table.octa-tbl tr.octa-red td { background:#FEF2F2; }
+                .octa-num { direction:ltr; text-align:<t t-out="end"/>; white-space:nowrap; unicode-bidi:embed; }
+                table.octa-meta td.octa-num { text-align:<t t-out="start"/>; }
+                .octa-c { text-align:center; }
+                .octa-note { border:1px solid #D1D5DB; background:#F0FDF4; padding:6px 9px; margin-top:8px; font-size:11px; line-height:1.6; }
+                .octa-warn { border:1px solid #B45309; background:#FFFBEB; padding:6px 9px; margin-top:8px; font-size:11px; line-height:1.6; color:#78350F; }
+                .octa-words { margin-top:6px; font-weight:bold; color:#14532D; }
+                table.octa-sign { width:100%; border-collapse:collapse; border:0; margin-top:34px; page-break-inside:avoid; }
+                table.octa-sign td { width:33%; text-align:center; padding:0 12px; vertical-align:bottom; border:0; }
+                table.octa-sign td div.line { border-top:1px solid #1F2937; margin-top:34px; padding-top:3px; font-size:11px; }
+                .octa-muted { color:#6B7280; }
+                .octa-red-txt { color:#B91C1C; font-weight:bold; }
+            </style>
+            <div class="octa-title">
+                <span t-out="doc_title"/>
+                <t t-if="doc_ref"> — <span class="octa-ref octa-num" t-out="doc_ref"/></t>
+            </div>
+            <t t-out="0"/>
+        </div>
+        <div class="footer">
+            <table t-attf-style="width:100%; direction:#{dir}; border:0; border-top:1px solid #D1D5DB; border-collapse:collapse; font-size:9px; color:#6B7280;">
+                <tr>
+                    <td t-attf-style="text-align:#{start}; padding-top:3px; border:0;">
+                        Printed by <span t-out="printed_by"/> — <span t-out="printed_at"/>
+                    </td>
+                    <td t-attf-style="text-align:#{end}; padding-top:3px; direction:ltr; border:0;">
+                        <span class="page"/> / <span class="topage"/>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </template>
+</odoo>

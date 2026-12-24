@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+        <record id="crm_stage_form_inherite" model="ir.ui.view">
+            <field name="name">crm.stage.form.inherited</field>
+            <field name="model">crm.stage</field>
+            <field name="inherit_id" ref="crm.crm_stage_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='is_won']" position="after">
+                    <field name="is_refreshed"/>
+                    <field name="is_pending_reservation"/>
+                    <field name="is_reserved"/>
+                    <field name="is_downpayment"/>
+                    <field name="is_pending_contract"/>
+                    <field name="is_sold"/>
+                </xpath>
+            </field>
+        </record>
+</odoo>

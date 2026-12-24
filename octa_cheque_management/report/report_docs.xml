@@ -1,0 +1,813 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ═══════════════════════════ 1) محضر استلام شيكات ═══════════════════════════ -->
+    <template id="report_receipt_batch_doc">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="paper_lines" t-value="o.line_ids.filtered(lambda l: l.state in ('received', 'entered')).sorted(lambda l: (l.sequence, l.id))"/>
+                <t t-set="pending_lines" t-value="o.line_ids.filtered(lambda l: l.state == 'suggested').sorted(lambda l: (l.sequence, l.id))"/>
+                <t t-set="got_lines" t-value="paper_lines.filtered(lambda l: l.state == 'received')"/>
+                <t t-set="has_third" t-value="any(l.is_third_party for l in paper_lines)"/>
+                <t t-set="has_guarantee" t-value="any(l.purpose == 'guarantee' for l in paper_lines)"/>
+                <t t-call="octa_cheque_management.octa_doc_layout">
+                    <t t-set="doc_title">Cheque Receipt</t>
+                    <t t-set="doc_ref" t-value="o.name if o.name != '/' else ''"/>
+
+                    <div t-if="o.state in ('draft', 'partial')" class="octa-warn">
+                        <t t-if="o.state == 'draft'">This receipt is a <b>Draft</b>: no cheque is confirmed as received yet, and it is not an approved receipt.</t>
+                        <t t-else="">Receipt is <b>partial</b>: lines marked "Entered" are not confirmed as received yet, and the cheques of "Suggested" lines have not arrived.</t>
+                    </div>
+                    <div t-if="o.state == 'cancelled'" class="octa-warn"><b>Cancelled receipt</b> — not valid as proof of receipt.</div>
+
+                    <table class="octa-meta">
+                        <tr>
+                            <td class="k">Customer (debtor)</td><td class="v" t-out="o.partner_id.name"/>
+                            <td class="k">Receipt Date</td><td class="v octa-num" t-out="fdate(o.date)"/>
+                        </tr>
+                        <tr>
+                            <td class="k">Deliverer</td><td class="v" t-out="o.delivered_by or '—'"/>
+                            <td class="k">Receiver</td><td class="v" t-out="o.received_by_id.name or '—'"/>
+                        </tr>
+                        <tr>
+                            <td class="k">Originals Location</td><td class="v" t-out="o.location_id.name or '—'"/>
+                            <td class="k">Status</td>
+                            <td class="v"><span t-attf-class="octa-badge #{'octa-badge-draft' if o.state == 'draft' else ('octa-badge-warn' if o.state == 'partial' else ('octa-badge-red' if o.state == 'cancelled' else ''))}" t-out="sel(o, 'state')"/></td>
+                        </tr>
+                        <tr>
+                            <td class="k">Currency</td><td class="v" t-out="o.currency_id.name"/>
+                            <td class="k">Number of Cheques</td><td class="v"><span class="octa-num" t-out="len(got_lines)"/> received out of <span class="octa-num" t-out="len(paper_lines)"/></td>
+                        </tr>
+                    </table>
+
+                    <div class="octa-h">Cheques</div>
+                    <table class="octa-tbl">
+                        <thead>
+                            <tr>
+                                <th style="width:3%;">No.</th>
+                                <th>Cheque Number</th>
+                                <th>Bank / Branch</th>
+                                <th>Cheque Date</th>
+                                <th>Agreed Presentation Date</th>
+                                <th>Amount</th>
+                                <th>Drawer</th>
+                                <th>Purpose</th>
+                                <th>Covered Installments</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="paper_lines" t-as="l">
+                                <tr>
+                                    <td class="octa-c octa-num" t-out="l_index + 1"/>
+                                    <td class="octa-num" t-out="l.cheque_number"/>
+                                    <td>
+                                        <span t-out="l.drawee_bank_id.name or '—'"/>
+                                        <div t-if="l.drawee_branch" class="octa-muted" t-out="l.drawee_branch"/>
+                                    </td>
+                                    <td class="octa-num" t-out="fdate(l.cheque_date)"/>
+                                    <td class="octa-num" t-out="fdate(l.agreed_date)"/>
+                                    <td class="octa-num" t-out="fmt(l.amount, o.currency_id)"/>
+                                    <td>
+                                        <span t-out="l.drawer_id.name or l.drawer_name or o.partner_id.name"/>
+                                        <div t-if="l.is_third_party" class="octa-red-txt">Third Party</div>
+                                    </td>
+                                    <td class="octa-c" t-out="sel(l, 'purpose')"/>
+                                    <td>
+                                        <t t-foreach="l.alloc_ids" t-as="a">
+                                            <div><span t-out="a.obligation_id.name"/> — <span class="octa-num" t-out="fmt(a.amount, o.currency_id)"/></div>
+                                        </t>
+                                        <span t-if="not l.alloc_ids" class="octa-muted">Unallocated</span>
+                                    </td>
+                                    <td class="octa-c" t-out="sel(l, 'state')"/>
+                                </tr>
+                            </t>
+                            <tr class="octa-total">
+                                <td colspan="5">Total actually received (<span class="octa-num" t-out="len(got_lines)"/> cheques)</td>
+                                <td class="octa-num" t-out="fmt(sum(got_lines.mapped('amount')), o.currency_id)"/>
+                                <td colspan="4"><span t-out="o.currency_id.name"/></td>
+                            </tr>
+                            <tr t-if="len(paper_lines) != len(got_lines)" class="octa-total">
+                                <td colspan="5">Entered, awaiting receipt confirmation</td>
+                                <td class="octa-num" t-out="fmt(sum((paper_lines - got_lines).mapped('amount')), o.currency_id)"/>
+                                <td colspan="4"><span t-out="o.currency_id.name"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div t-if="got_lines and words(sum(got_lines.mapped('amount')), o.currency_id)" class="octa-words">
+                        Total received in words: <span t-out="words(sum(got_lines.mapped('amount')), o.currency_id)"/>
+                    </div>
+
+                    <t t-if="pending_lines">
+                        <div class="octa-h">Suggested installments whose cheques have not arrived yet</div>
+                        <table class="octa-tbl">
+                            <thead>
+                                <tr><th>No.</th><th>Obligation</th><th>Due Date</th><th>Remaining</th></tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="pending_lines" t-as="l">
+                                    <tr>
+                                        <td class="octa-c octa-num" t-out="l_index + 1"/>
+                                        <td><t t-foreach="l.alloc_ids" t-as="a"><div t-out="a.obligation_id.name"/></t></td>
+                                        <td class="octa-num"><t t-foreach="l.alloc_ids" t-as="a"><div t-out="fdate(a.due_date)"/></t></td>
+                                        <td class="octa-num"><t t-foreach="l.alloc_ids" t-as="a"><div t-out="fmt(a.obligation_open, o.currency_id)"/></t></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </t>
+
+                    <div t-if="has_third" class="octa-warn">
+                        <b>Third-party drawer:</b> Cheques marked "third party" are issued by a drawer other than the debtor above. Delivered by: <b t-out="o.delivered_by or '—'"/> — Delivery details: <b t-out="o.delivery_note or '—'"/>.
+                    </div>
+                    <div t-if="has_guarantee" class="octa-note">
+                        Cheques classified as "Guarantee" do not settle obligations and are presented for collection only by an approved decision.
+                    </div>
+                    <div class="octa-note">
+                        This document proves <b>the receipt of the cheques</b> listed only. Receiving a cheque is neither a payment nor a collection, and the collection is recorded only after the bank really pays the cheque. The date written on a cheque does not mean that it is collected automatically.
+                    </div>
+                    <div t-if="o.note" class="octa-note"><b>Notes:</b> <span t-out="o.note"/></div>
+
+                    <table class="octa-sign">
+                        <tr>
+                            <td><div class="line">Delivered by: <span t-out="o.delivered_by or ''"/></div></td>
+                            <td><div class="line">Receiver: <span t-out="o.received_by_id.name or ''"/></div></td>
+                            <td><div class="line">Accounting Review</div></td>
+                        </tr>
+                    </table>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ═══════════════════════════ 2) تسليم ونقل عهدة ═══════════════════════════ -->
+    <template id="report_custody_transfer_doc">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="octa_cheque_management.octa_doc_layout">
+                    <t t-set="doc_title">Cheque Delivery and Custody Transfer Order</t>
+                    <t t-set="doc_ref" t-value="o.name if o.name != '/' else ''"/>
+
+                    <div t-if="o.state == 'draft'" class="octa-warn">Draft: the transfer is not sent yet, and the custody of no cheque has changed.</div>
+                    <div t-if="o.state == 'cancelled'" class="octa-warn"><b>Cancelled transfer</b> — not valid.</div>
+
+                    <table class="octa-meta">
+                        <tr>
+                            <td class="k">From Location</td><td class="v" t-out="o.from_location_id.name"/>
+                            <td class="k">To Location</td><td class="v" t-out="o.to_location_id.name"/>
+                        </tr>
+                        <tr>
+                            <td class="k">Sender</td><td class="v" t-out="o.from_holder_id.name or '—'"/>
+                            <td class="k">Assigned Receiver</td><td class="v" t-out="o.to_holder_id.name or '—'"/>
+                        </tr>
+                        <tr>
+                            <td class="k">Transfer Date</td><td class="v octa-num" t-out="fdate(o.date)"/>
+                            <td class="k">Status</td>
+                            <td class="v"><span t-attf-class="octa-badge #{'octa-badge-draft' if o.state == 'draft' else ('octa-badge-warn' if o.state in ('sent', 'partial') else ('octa-badge-red' if o.state == 'cancelled' else ''))}" t-out="sel(o, 'state')"/></td>
+                        </tr>
+                        <tr>
+                            <td class="k">Sending Time</td><td class="v octa-num" t-out="fdt(o.sent_date) or '—'"/>
+                            <td class="k">Receipt Time</td><td class="v octa-num" t-out="fdt(o.received_date) or '—'"/>
+                        </tr>
+                        <tr t-if="o.received_by_id">
+                            <td class="k">Received by</td><td class="v" t-out="o.received_by_id.name"/>
+                            <td class="k"></td><td class="v"></td>
+                        </tr>
+                    </table>
+
+                    <div class="octa-h">Transferred Cheques</div>
+                    <table class="octa-tbl">
+                        <thead>
+                            <tr>
+                                <th style="width:4%;">No.</th>
+                                <th>Cheque</th>
+                                <th>Cheque Number</th>
+                                <th>Party</th>
+                                <th>Cheque Date</th>
+                                <th>Amount</th>
+                                <th>Line Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="o.line_ids" t-as="l">
+                                <tr t-attf-class="#{'octa-red' if l.state == 'missing' else ''}">
+                                    <td class="octa-c octa-num" t-out="l_index + 1"/>
+                                    <td class="octa-num" t-out="l.cheque_id.name"/>
+                                    <td class="octa-num" t-out="l.cheque_number"/>
+                                    <td t-out="l.partner_id.name"/>
+                                    <td class="octa-num" t-out="fdate(l.cheque_date)"/>
+                                    <td class="octa-num" t-out="fmt(l.amount, l.currency_id)"/>
+                                    <td class="octa-c" t-out="sel(l, 'state')"/>
+                                </tr>
+                            </t>
+                            <tr class="octa-total">
+                                <td colspan="5">Total (<span class="octa-num" t-out="o.line_count"/> cheques)</td>
+                                <td class="octa-num" t-out="fmt(o.total_amount, o.currency_id)"/>
+                                <td><span t-out="o.currency_id.name"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="octa-note">
+                        This order proves the transfer of <b>the paper originals</b> and their custody only, with no accounting effect and no change in the status of the cheques. Any cheque not received at the receiving location is recorded as "Not received" and followed up as a dispute until it is found.
+                    </div>
+                    <div t-if="o.note" class="octa-note"><b>Notes:</b> <span t-out="o.note"/></div>
+
+                    <table class="octa-sign">
+                        <tr>
+                            <td><div class="line">Sender: <span t-out="o.from_holder_id.name or ''"/></div></td>
+                            <td><div class="line">Receiver: <span t-out="o.received_by_id.name or o.to_holder_id.name or ''"/></div></td>
+                            <td><div class="line">Review</div></td>
+                        </tr>
+                    </table>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ═══════════════════════════ 3) حافظة حفظ / تحصيل ═══════════════════════════ -->
+    <template id="report_portfolio_doc">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="octa_cheque_management.octa_doc_layout">
+                    <t t-set="doc_title"><t t-if="o.kind == 'collection'">Bank Slip for Collection</t><t t-else="">Bank Slip for Safekeeping</t></t>
+                    <t t-set="doc_ref" t-value="o.name if o.name != '/' else ''"/>
+
+                    <div t-if="o.state == 'draft'" class="octa-warn">Draft: not delivered to the bank yet.</div>
+                    <div t-if="o.state == 'cancelled'" class="octa-warn"><b>Cancelled slip</b> — not valid.</div>
+
+                    <table class="octa-meta">
+                        <tr>
+                            <td class="k">Bank</td><td class="v" t-out="o.bank_id.name"/>
+                            <td class="k">Company Bank Account</td><td class="v" t-out="o.journal_id.display_name"/>
+                        </tr>
+                        <tr>
+                            <td class="k">Delivery Date to the Bank</td><td class="v octa-num" t-out="fdate(o.date)"/>
+                            <td class="k">Bank Receipt / Document No.</td><td class="v octa-num" t-out="o.bank_ref or '—'"/>
+                        </tr>
+                        <tr>
+                            <td class="k">Slip Type</td><td class="v" t-out="sel(o, 'kind')"/>
+                            <td class="k">Status</td>
+                            <td class="v"><span t-attf-class="octa-badge #{'octa-badge-draft' if o.state == 'draft' else ('octa-badge-red' if o.state == 'cancelled' else '')}" t-out="sel(o, 'state')"/></td>
+                        </tr>
+                    </table>
+
+                    <div class="octa-h">Cheques</div>
+                    <table class="octa-tbl">
+                        <thead>
+                            <tr>
+                                <th style="width:3%;">No.</th>
+                                <th>Cheque</th>
+                                <th>Cheque Number</th>
+                                <th>Customer</th>
+                                <th>Cheque Date</th>
+                                <th>Amount</th>
+                                <th>Status / Line Result</th>
+                                <th>Result Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="o.line_ids.sorted(lambda l: (l.sequence, l.id))" t-as="l">
+                                <tr t-attf-class="#{'octa-red' if l.state == 'rejected' else ''}">
+                                    <td class="octa-c octa-num" t-out="l_index + 1"/>
+                                    <td class="octa-num" t-out="l.cheque_id.name"/>
+                                    <td class="octa-num" t-out="l.cheque_number"/>
+                                    <td t-out="l.partner_id.name"/>
+                                    <td class="octa-num" t-out="fdate(l.cheque_date)"/>
+                                    <td class="octa-num" t-out="fmt(l.amount, l.currency_id)"/>
+                                    <td class="octa-c" t-out="sel(l, 'state')"/>
+                                    <td class="octa-num" t-out="fdate(l.result_date) or '—'"/>
+                                </tr>
+                            </t>
+                            <tr class="octa-total">
+                                <td colspan="5">Total (<span class="octa-num" t-out="o.line_count"/> cheques)</td>
+                                <td class="octa-num" t-out="fmt(o.total_amount, o.currency_id)"/>
+                                <td colspan="2"><span t-out="o.currency_id.name"/></td>
+                            </tr>
+                            <tr class="octa-total">
+                                <td colspan="5">Collected</td>
+                                <td class="octa-num" t-out="fmt(o.collected_amount, o.currency_id)"/>
+                                <td colspan="2">Awaiting result: <span class="octa-num" t-out="o.pending_count"/> Cheque</td>
+                            </tr>
+                            <tr class="octa-total" t-if="o.rejected_amount">
+                                <td colspan="5">Rejected</td>
+                                <td class="octa-num octa-red-txt" t-out="fmt(o.rejected_amount, o.currency_id)"/>
+                                <td colspan="2"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div t-if="words(o.total_amount, o.currency_id)" class="octa-words">
+                        Slip total in words: <span t-out="words(o.total_amount, o.currency_id)"/>
+                    </div>
+
+                    <div class="octa-note">
+                        <t t-if="o.kind == 'safekeeping'">
+                            The cheques listed are delivered to the bank <b>For Safekeeping Only</b> and are not presented for collection; handing them to the bank is not a collection.
+                        </t>
+                        <t t-else="">
+                            The cheques listed are delivered to the bank <b>For Collection</b>. Handing the slip to the bank is not a collection; the result of each cheque is recorded when the bank notice arrives, and a collection is not approved on the cheque number alone without a document from the bank.
+                        </t>
+                    </div>
+                    <div t-if="o.note" class="octa-note"><b>Notes:</b> <span t-out="o.note"/></div>
+
+                    <table class="octa-sign">
+                        <tr>
+                            <td><div class="line">Delivered to the bank by</div></td>
+                            <td><div class="line">Received by the bank (name, signature and stamp)</div></td>
+                            <td><div class="line">Review</div></td>
+                        </tr>
+                    </table>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ═══════════════════════════ 4) تظهير وتسليم لمورد ═══════════════════════════ -->
+    <template id="report_endorsement_doc">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="octa_cheque_management.octa_doc_layout">
+                    <t t-set="doc_title">Cheque Endorsement and Delivery to a Vendor</t>
+                    <t t-set="doc_ref" t-value="o.name if o.name != '/' else ''"/>
+
+                    <div t-if="o.state == 'draft'" class="octa-warn">Draft: the original is not delivered to the vendor yet, and this document is not proof of delivery.</div>
+                    <div t-if="o.state == 'cancelled'" class="octa-warn"><b>Cancelled endorsement</b> — not valid.</div>
+                    <div t-if="o.state == 'bounced'" class="octa-warn"><b>The cheque was rejected after the endorsement</b> and the original came back to the company<t t-if="o.reject_text">: <span t-out="o.reject_text"/></t>.</div>
+
+                    <div class="octa-h">Cheque Data</div>
+                    <table class="octa-meta">
+                        <tr>
+                            <td class="k">Cheque Number</td><td class="v octa-num" t-out="o.cheque_number"/>
+                            <td class="k">Amount</td><td class="v octa-num" t-out="fmt(o.cheque_amount, o.currency_id)"/>
+                        </tr>
+                        <tr>
+                            <td class="k">Written Cheque Date</td><td class="v octa-num" t-out="fdate(o.cheque_date)"/>
+                            <td class="k">Expected Presentation Date</td><td class="v octa-num" t-out="fdate(o.due_date_eff)"/>
+                        </tr>
+                        <tr>
+                            <td class="k">Drawer (customer)</td><td class="v" t-out="o.drawer_partner_id.name"/>
+                            <td class="k">Drawee Bank</td><td class="v" t-out="o.cheque_id.drawee_bank_id.name or '—'"/>
+                        </tr>
+                        <tr t-if="o.cheque_id.payee_name or o.cheque_id.payee_restricted">
+                            <td class="k">Written Payee</td><td class="v" t-out="o.cheque_id.payee_name or '—'"/>
+                            <td class="k">Cheque Circulation</td><td class="v"><span t-if="o.cheque_id.payee_restricted" class="octa-red-txt">Restricted (approved review)</span><span t-else="">Can Be Endorsed</span></td>
+                        </tr>
+                    </table>
+                    <div t-if="words(o.cheque_amount, o.currency_id)" class="octa-words">
+                        Amount in words: <span t-out="words(o.cheque_amount, o.currency_id)"/>
+                    </div>
+
+                    <div class="octa-h">Endorsed to Vendor</div>
+                    <table class="octa-meta">
+                        <tr>
+                            <td class="k">Vendor</td><td class="v" t-out="o.supplier_id.name"/>
+                            <td class="k">Delivery Date to the Vendor</td><td class="v octa-num" t-out="fdate(o.date)"/>
+                        </tr>
+                        <tr>
+                            <td class="k">Status</td><td class="v" t-out="sel(o, 'state')"/>
+                            <td class="k">Vendor Confirmation Reference</td><td class="v" t-out="o.supplier_ref or '—'"/>
+                        </tr>
+                    </table>
+
+                    <div class="octa-h">Covered Vendor Payables</div>
+                    <table class="octa-tbl">
+                        <thead>
+                            <tr>
+                                <th style="width:4%;">No.</th>
+                                <th>Due</th>
+                                <th>Due Date</th>
+                                <th>Covered Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="o.line_ids" t-as="l">
+                                <tr>
+                                    <td class="octa-c octa-num" t-out="l_index + 1"/>
+                                    <td t-out="l.obligation_id.name"/>
+                                    <td class="octa-num" t-out="fdate(l.due_date)"/>
+                                    <td class="octa-num" t-out="fmt(l.amount, o.currency_id)"/>
+                                </tr>
+                            </t>
+                            <tr class="octa-total">
+                                <td colspan="3">Total Covered of Vendor Payables</td>
+                                <td class="octa-num" t-out="fmt(o.covered_amount, o.currency_id)"/>
+                            </tr>
+                            <tr t-if="o.excess_amount" class="octa-total">
+                                <td colspan="3">Cheque amount above the vendor due</td>
+                                <td class="octa-num octa-red-txt" t-out="fmt(o.excess_amount, o.currency_id)"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div t-if="o.excess_amount and o.excess_note" class="octa-warn"><b>Decision on the excess amount:</b> <span t-out="o.excess_note"/></div>
+                    <div t-if="o.restricted_note" class="octa-warn"><b>Review decision for the restricted cheque:</b> <span t-out="o.restricted_note"/></div>
+
+                    <div class="octa-note">
+                        The paper original of the cheque above was delivered to the vendor mentioned on <b class="octa-num" t-out="fdate(o.date)"/>
+                        to settle the dues below, and the vendor presents it for collection on its due date. <b>The due is not considered actually settled until the payment of the cheque is confirmed</b>; if it is rejected after the endorsement, the original comes back to the company and the due is reviewed. It is the same cheque and is not counted again in any other collection.
+                    </div>
+                    <div t-if="o.note" class="octa-note"><b>Notes:</b> <span t-out="o.note"/></div>
+
+                    <table class="octa-sign">
+                        <tr>
+                            <td><div class="line">Deliverer (company)</div></td>
+                            <td><div class="line">Receiving vendor (name, signature and stamp)</div></td>
+                            <td><div class="line">Accounting Review</div></td>
+                        </tr>
+                    </table>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ═══════════════════════════ 5) رد واستبدال ═══════════════════════════ -->
+    <template id="report_replacement_doc">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="octa_cheque_management.octa_doc_layout">
+                    <t t-set="doc_title">Cheque Return and Replacement</t>
+                    <t t-set="doc_ref" t-value="o.name if o.name != '/' else ''"/>
+
+                    <div t-if="o.state == 'draft'" class="octa-warn">Draft: the replacement is not carried out yet, and the old cheques are unchanged.</div>
+                    <div t-if="o.state == 'cancelled'" class="octa-warn"><b>Cancelled replacement</b> — not valid.</div>
+
+                    <table class="octa-meta">
+                        <tr>
+                            <td class="k">Type</td><td class="v" t-out="sel(o, 'direction')"/>
+                            <td class="k">Party</td><td class="v" t-out="o.partner_id.name"/>
+                        </tr>
+                        <tr>
+                            <td class="k">Replacement Date</td><td class="v octa-num" t-out="fdate(o.date)"/>
+                            <td class="k">Status</td><td class="v" t-out="sel(o, 'state')"/>
+                        </tr>
+                        <tr>
+                            <td class="k">Reason</td><td class="v" colspan="3" t-out="o.reason"/>
+                        </tr>
+                    </table>
+
+                    <div class="octa-h">Returned (Old) Cheques</div>
+                    <table class="octa-tbl">
+                        <thead>
+                            <tr>
+                                <th style="width:4%;">No.</th>
+                                <th>Cheque</th>
+                                <th>Cheque Number</th>
+                                <th>Cheque Date</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="o.old_cheque_ids" t-as="c">
+                                <tr>
+                                    <td class="octa-c octa-num" t-out="c_index + 1"/>
+                                    <td class="octa-num" t-out="c.name"/>
+                                    <td class="octa-num" t-out="c.cheque_number"/>
+                                    <td class="octa-num" t-out="fdate(c.cheque_date)"/>
+                                    <td class="octa-num" t-out="fmt(c.amount, c.currency_id)"/>
+                                    <td class="octa-c" t-out="sel(c, 'state')"/>
+                                </tr>
+                            </t>
+                            <tr class="octa-total">
+                                <td colspan="4">Total Old</td>
+                                <td class="octa-num" t-out="fmt(o.old_amount_total, o.currency_id)"/>
+                                <td><span t-out="o.currency_id.name"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="octa-h">New Cheques</div>
+                    <table class="octa-tbl">
+                        <thead>
+                            <tr>
+                                <th style="width:4%;">No.</th>
+                                <th>Cheque Number</th>
+                                <th>Cheque Date</th>
+                                <th>Bank</th>
+                                <th>Amount</th>
+                                <th>Allocated Obligations</th>
+                                <th>Resulting Cheque</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="o.new_line_ids.sorted(lambda n: (n.sequence, n.id))" t-as="n">
+                                <tr>
+                                    <td class="octa-c octa-num" t-out="n_index + 1"/>
+                                    <td class="octa-num" t-out="n.cheque_id.cheque_number or n.cheque_number"/>
+                                    <td class="octa-num" t-out="fdate(n.cheque_id.cheque_date or n.cheque_date)"/>
+                                    <td t-out="(n.cheque_id.drawee_bank_id or n.drawee_bank_id).name or '—'"/>
+                                    <td class="octa-num" t-out="fmt(n.cheque_id.amount or n.amount, o.currency_id)"/>
+                                    <td>
+                                        <t t-foreach="n.alloc_ids" t-as="a">
+                                            <div><span t-out="a.obligation_id.name"/> — <span class="octa-num" t-out="fmt(a.amount, o.currency_id)"/></div>
+                                        </t>
+                                    </td>
+                                    <td class="octa-num" t-out="n.created_cheque_id.name or '—'"/>
+                                </tr>
+                            </t>
+                            <tr class="octa-total">
+                                <td colspan="4">Total New</td>
+                                <td class="octa-num" t-out="fmt(o.new_total, o.currency_id)"/>
+                                <td colspan="2"><span t-out="o.currency_id.name"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="octa-h">Balance Check</div>
+                    <table class="octa-meta">
+                        <tr>
+                            <td class="k">Old Amount</td><td class="v octa-num" t-out="fmt(o.old_amount_total, o.currency_id)"/>
+                            <td class="k">Previously Settled by Substitute</td><td class="v octa-num" t-out="fmt(o.old_alt_total, o.currency_id)"/>
+                        </tr>
+                        <tr>
+                            <td class="k">Moved to the New</td><td class="v octa-num" t-out="fmt(o.old_moved_total, o.currency_id)"/>
+                            <td class="k">New Amount</td><td class="v octa-num" t-out="fmt(o.new_total, o.currency_id)"/>
+                        </tr>
+                        <tr>
+                            <td class="k">Difference (new − moved)</td><td class="v octa-num" t-out="fmt(o.difference, o.currency_id)"/>
+                            <td class="k">Difference Decision</td><td class="v" t-out="o.difference_note or '—'"/>
+                        </tr>
+                    </table>
+
+                    <div class="octa-note">
+                        The old cheques were returned and stay in the company records with their history (they are not deleted and do not count in the active coverage), and the coverage not settled by substitute moved to the new cheques. This document is not a collection of any cheque.
+                    </div>
+
+                    <table class="octa-sign">
+                        <tr>
+                            <td><div class="line"><span><t t-if="o.direction == 'in'">Customer</t><t t-else="">Vendor</t></span>: <span t-out="o.partner_id.name"/></div></td>
+                            <td><div class="line">Company (receiver / deliverer)</div></td>
+                            <td><div class="line">Review</div></td>
+                        </tr>
+                    </table>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ═══════════════════════════ 6) جرد عهدة ═══════════════════════════ -->
+    <template id="report_inventory_doc">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="octa_cheque_management.octa_doc_layout">
+                    <t t-set="doc_title">Cheque Custody Count Statement</t>
+                    <t t-set="doc_ref" t-value="o.name if o.name != '/' else ''"/>
+
+                    <div t-if="o.state != 'closed'" class="octa-warn">The count is not closed yet; the results can still change and are not final.</div>
+
+                    <table class="octa-meta">
+                        <tr>
+                            <td class="k">Location</td><td class="v" t-out="o.location_id.name"/>
+                            <td class="k">Count Date</td><td class="v octa-num" t-out="fdate(o.date)"/>
+                        </tr>
+                        <tr>
+                            <td class="k">Counted by</td><td class="v" t-out="o.user_id.name or '—'"/>
+                            <td class="k">Status</td><td class="v" t-out="sel(o, 'state')"/>
+                        </tr>
+                        <tr>
+                            <td class="k">Expected in the System</td><td class="v octa-num" t-out="o.expected_count"/>
+                            <td class="k">Found</td><td class="v octa-num" t-out="o.found_count"/>
+                        </tr>
+                        <tr>
+                            <td class="k">Missing</td><td class="v octa-num octa-red-txt" t-out="o.missing_count"/>
+                            <td class="k">Extra (recorded elsewhere)</td><td class="v octa-num" t-out="o.extra_count"/>
+                        </tr>
+                    </table>
+
+                    <div class="octa-h">Count Details</div>
+                    <table class="octa-tbl">
+                        <thead>
+                            <tr>
+                                <th style="width:4%;">No.</th>
+                                <th>Cheque</th>
+                                <th>Cheque Number</th>
+                                <th>Party</th>
+                                <th>Amount</th>
+                                <th>Recorded Location</th>
+                                <th>Result</th>
+                                <th>Note</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="o.line_ids.sorted(lambda l: (l.state, l.id))" t-as="l">
+                                <tr t-attf-class="#{'octa-red' if l.state in ('missing', 'extra') else ''}">
+                                    <td class="octa-c octa-num" t-out="l_index + 1"/>
+                                    <td class="octa-num" t-out="l.cheque_id.name"/>
+                                    <td class="octa-num" t-out="l.cheque_number"/>
+                                    <td t-out="l.partner_id.name"/>
+                                    <td class="octa-num" t-out="fmt(l.amount, l.currency_id)"/>
+                                    <td t-out="l.place_text or '—'"/>
+                                    <td class="octa-c" t-out="sel(l, 'state')"/>
+                                    <td t-out="l.note or ''"/>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+
+                    <div class="octa-note">
+                        This statement compares what is recorded in the system with what was actually found. The count differences (missing / extra) <b>do not change the location of any cheque automatically</b>; they are handled by an approved decision and a linked event.
+                    </div>
+                    <div t-if="o.note" class="octa-note"><b>Notes:</b> <span t-out="o.note"/></div>
+
+                    <table class="octa-sign">
+                        <tr>
+                            <td><div class="line">Counted by: <span t-out="o.user_id.name or ''"/></div></td>
+                            <td><div class="line">Custodian</div></td>
+                            <td><div class="line">Reviewer / Approver</div></td>
+                        </tr>
+                    </table>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ═══════════════════════════ 7) كشف دورة حياة الشيك ═══════════════════════════ -->
+    <template id="report_cheque_lifecycle_doc">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="lc" t-value="lifecycle[o.id]"/>
+                <t t-call="octa_cheque_management.octa_doc_layout">
+                    <t t-set="doc_title">Cheque Life Cycle Statement (<t t-out="sel(o, 'direction')"/>)</t>
+                    <t t-set="doc_ref" t-value="o.name"/>
+
+                    <div class="octa-h">Cheque Identity</div>
+                    <table class="octa-meta">
+                        <tr>
+                            <td class="k">Cheque Number</td><td class="v octa-num" t-out="o.cheque_number or '—'"/>
+                            <td class="k">Amount</td><td class="v octa-num"><span t-out="fmt(o.amount, o.currency_id)"/> <span t-out="o.currency_id.name"/></td>
+                        </tr>
+                        <tr>
+                            <td class="k">Written Cheque Date</td><td class="v octa-num" t-out="fdate(o.cheque_date)"/>
+                            <td class="k">Actual Presentation Date</td><td class="v octa-num" t-out="fdate(o.due_date_eff)"/>
+                        </tr>
+                        <tr>
+                            <td class="k"><span><t t-if="o.direction == 'in'">Customer</t><t t-else="">Vendor</t></span></td><td class="v" t-out="o.partner_id.name"/>
+                            <td class="k">Actual Drawer</td><td class="v" t-out="o.drawer_id.name or o.drawer_name or o.partner_id.name"/>
+                        </tr>
+                        <tr>
+                            <td class="k">Drawee Bank</td><td class="v" t-out="o.drawee_bank_id.name or '—'"/>
+                            <td class="k">Purpose</td><td class="v" t-out="sel(o, 'purpose')"/>
+                        </tr>
+                        <tr t-if="o.payment_kind != 'obligation'">
+                            <td class="k">Cheque Type</td><td class="v" t-out="sel(o, 'payment_kind')"/>
+                            <td class="k"><span><t t-if="o.payment_kind == 'advance'">Advance Payment Position</t><t t-else="">Withdrawn Cash Position</t></span></td>
+                            <td class="v" t-out="sel(o, 'adv_state') if o.payment_kind == 'advance' else sel(o, 'cash_state')"/>
+                        </tr>
+                        <tr t-if="o.receipt_batch_id">
+                            <td class="k">Receipt</td><td class="v" t-out="o.receipt_batch_id.name"/>
+                            <td class="k">Receipt / Delivery Date</td><td class="v octa-num" t-out="fdate(o.receipt_date)"/>
+                        </tr>
+                    </table>
+
+                    <div class="octa-h">Current Position</div>
+                    <table class="octa-meta">
+                        <tr>
+                            <td class="k">Status</td>
+                            <td class="v"><span t-attf-class="octa-badge #{'octa-badge-red' if o.state == 'rejected' else ('octa-badge-draft' if o.state == 'draft' else '')}" t-out="sel(o, 'state')"/></td>
+                            <td class="k">Location of Original (custody)</td><td class="v" t-out="o.place_text or '—'"/>
+                        </tr>
+                        <tr>
+                            <td class="k">Bank Position</td><td class="v" t-out="sel(o, 'bank_position')"/>
+                            <td class="k">Follow-up</td><td class="v" t-out="sel(o, 'follow_up')"/>
+                        </tr>
+                        <tr>
+                            <td class="k">Withdrawal Request</td><td class="v" t-out="sel(o, 'withdrawal_state')"/>
+                            <td class="k">Stop Request</td><td class="v" t-out="sel(o, 'stop_state')"/>
+                        </tr>
+                        <tr>
+                            <td class="k">Allocated</td><td class="v octa-num" t-out="fmt(o.allocated_amount, o.currency_id)"/>
+                            <td class="k">Unallocated</td><td class="v octa-num" t-out="fmt(o.unallocated_amount, o.currency_id)"/>
+                        </tr>
+                        <tr t-if="o.alt_settled_total or o.economic_remaining">
+                            <td class="k">Settled by Substitute</td><td class="v octa-num" t-out="fmt(o.alt_settled_total, o.currency_id)"/>
+                            <td class="k">Economic Balance</td><td class="v octa-num" t-out="fmt(o.economic_remaining, o.currency_id)"/>
+                        </tr>
+                    </table>
+
+                    <t t-if="lc['allocations']">
+                        <div class="octa-h">Allocations (internal split of the cheque amount)</div>
+                        <table class="octa-tbl">
+                            <thead><tr><th>Obligation</th><th>Party</th><th>Amount</th><th>Status</th><th>Accounting Status</th></tr></thead>
+                            <tbody>
+                                <t t-foreach="lc['allocations']" t-as="a">
+                                    <tr>
+                                        <td t-out="a.obligation_id.name"/>
+                                        <td class="octa-c" t-out="sel(a, 'direction')"/>
+                                        <td class="octa-num" t-out="fmt(a.amount, o.currency_id)"/>
+                                        <td class="octa-c" t-out="sel(a, 'state')"/>
+                                        <td class="octa-c" t-out="sel(a, 'acc_status')"/>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </t>
+
+                    <t t-if="lc['attempts']">
+                        <div class="octa-h">Collection Attempts</div>
+                        <table class="octa-tbl">
+                            <thead><tr><th>#</th><th>Party</th><th>Bank</th><th>Presentation Date</th><th>Result Date</th><th>Result</th><th>Bank Reference</th><th>Rejection Reason</th><th>Charges</th></tr></thead>
+                            <tbody>
+                                <t t-foreach="lc['attempts']" t-as="t">
+                                    <tr t-attf-class="#{'octa-red' if t.state == 'rejected' else ''}">
+                                        <td class="octa-c octa-num" t-out="t.attempt_no"/>
+                                        <td class="octa-c" t-out="sel(t, 'kind')"/>
+                                        <td t-out="t.collecting_bank_id.name or '—'"/>
+                                        <td class="octa-num" t-out="fdate(t.presented_date)"/>
+                                        <td class="octa-num" t-out="fdate(t.result_date)"/>
+                                        <td class="octa-c" t-out="sel(t, 'state')"/>
+                                        <td class="octa-num" t-out="t.bank_ref or ''"/>
+                                        <td t-out="t.reject_reason_id.name or t.reject_text or ''"/>
+                                        <td class="octa-num" t-out="fmt(t.fees, o.currency_id) if t.fees else ''"/>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </t>
+
+                    <t t-if="lc['endorsements']">
+                        <div class="octa-h">Endorsement</div>
+                        <table class="octa-tbl">
+                            <thead><tr><th>Reference</th><th>Vendor</th><th>Delivery Date</th><th>Status</th><th>Covered</th></tr></thead>
+                            <tbody>
+                                <t t-foreach="lc['endorsements']" t-as="e">
+                                    <tr>
+                                        <td class="octa-num" t-out="e.name"/>
+                                        <td t-out="e.supplier_id.name"/>
+                                        <td class="octa-num" t-out="fdate(e.date)"/>
+                                        <td class="octa-c" t-out="sel(e, 'state')"/>
+                                        <td class="octa-num" t-out="fmt(e.covered_amount, o.currency_id)"/>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </t>
+
+                    <t t-if="lc['alt']">
+                        <div class="octa-h">Substitute Settlement</div>
+                        <table class="octa-tbl">
+                            <thead><tr><th>Reference</th><th>Date</th><th>Type</th><th>Total</th><th>Status</th></tr></thead>
+                            <tbody>
+                                <t t-foreach="lc['alt']" t-as="s">
+                                    <tr>
+                                        <td class="octa-num" t-out="s.name"/>
+                                        <td class="octa-num" t-out="fdate(s.date)"/>
+                                        <td class="octa-c" t-out="sel(s, 'kind')"/>
+                                        <td class="octa-num" t-out="fmt(s.amount, o.currency_id)"/>
+                                        <td class="octa-c" t-out="sel(s, 'state')"/>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </t>
+
+                    <div class="octa-h">Event Log (oldest first)</div>
+                    <table class="octa-tbl">
+                        <thead>
+                            <tr><th>Timing</th><th>Action</th><th>Done by</th><th>From → To</th><th>Location</th><th>Reference</th><th>Details</th></tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="lc['events']" t-as="ev">
+                                <tr>
+                                    <td class="octa-num" t-out="fdt(ev.event_date)"/>
+                                    <td t-out="event_label.get(ev.event_type, ev.event_type)"/>
+                                    <td t-out="ev.user_id.name"/>
+                                    <td>
+                                        <t t-if="ev.from_state or ev.to_state">
+                                            <span t-out="state_label.get(ev.from_state, ev.from_state or '—')"/> <t t-out="arrow"/> <span t-out="state_label.get(ev.to_state, ev.to_state or '—')"/>
+                                        </t>
+                                    </td>
+                                    <td><span t-if="ev.from_place or ev.to_place"><span t-out="ev.from_place or '—'"/> <t t-out="arrow"/> <span t-out="ev.to_place or '—'"/></span></td>
+                                    <td class="octa-num" t-out="ev.ref or ''"/>
+                                    <td><span t-out="ev.reason or ''"/><div t-if="ev.note" class="octa-muted" t-out="ev.note"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+
+                    <t t-if="is_accountant">
+                        <div class="octa-h">Accounting Entry</div>
+                        <table class="octa-tbl">
+                            <thead><tr><th>Type</th><th>Date</th><th>Entry</th><th>Payment</th><th>Amount</th><th>Reversed</th><th>Note</th></tr></thead>
+                            <tbody>
+                                <t t-foreach="lc['entries']" t-as="en">
+                                    <tr>
+                                        <td t-out="sel(en, 'kind')"/>
+                                        <td class="octa-num" t-out="fdate(en.date)"/>
+                                        <td class="octa-num" t-out="en.move_id.name or ''"/>
+                                        <td class="octa-num" t-out="en.payment_id.name or ''"/>
+                                        <td class="octa-num" t-out="fmt(en.amount, o.currency_id)"/>
+                                        <td class="octa-c"><span t-if="en.reversed">Yes</span></td>
+                                        <td t-out="en.note or ''"/>
+                                    </tr>
+                                </t>
+                                <tr t-if="not lc['entries']"><td colspan="7" class="octa-c octa-muted">There are no accounting entries recorded for this cheque.</td></tr>
+                            </tbody>
+                        </table>
+                    </t>
+
+                    <div class="octa-note">
+                        This statement only shows the history of the cheque. The event log cannot be changed or deleted; a correction is a new event that refers to the original one.
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

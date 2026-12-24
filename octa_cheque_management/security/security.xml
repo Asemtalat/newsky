@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_octa_cheque" model="ir.module.category">
+        <field name="name">Cheque Management</field>
+        <field name="description">Life cycle of incoming and outgoing cheques, endorsement and custody.</field>
+        <field name="sequence">57</field>
+    </record>
+
+    <record id="privilege_octa_cheque" model="res.groups.privilege">
+        <field name="name">Cheques</field>
+        <field name="category_id" ref="module_category_octa_cheque"/>
+        <field name="sequence">10</field>
+    </record>
+
+    <record id="privilege_octa_cheque_custody" model="res.groups.privilege">
+        <field name="name">Cheque Custody</field>
+        <field name="category_id" ref="module_category_octa_cheque"/>
+        <field name="sequence">20</field>
+    </record>
+
+    <!-- قراءة وتقارير: لا تنفيذ لأي إجراء -->
+    <record id="group_cheque_reader" model="res.groups">
+        <field name="name">View and Reports</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_octa_cheque"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Can see the cheques and the reports and changes nothing. Cannot see the cheque images or the account numbers.</field>
+    </record>
+
+    <!-- محاسب الشيكات: استلام، تخصيص، تحصيل، رفض، تظهير، سداد بديل ... -->
+    <record id="group_cheque_accountant" model="res.groups">
+        <field name="name">Cheque Accountant</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="privilege_octa_cheque"/>
+        <field name="implied_ids" eval="[(4, ref('group_cheque_reader'))]"/>
+        <field name="comment">Carries out the full cheque cycle except what needs a financial approval.</field>
+    </record>
+
+    <!-- المعتمد المالي: تصحيح بيانات، تحويل ضمان، متابعة قانونية، الشيكات فوق حد الاعتماد، الأرصدة الافتتاحية -->
+    <record id="group_cheque_approver" model="res.groups">
+        <field name="name">Financial Approver</field>
+        <field name="sequence">30</field>
+        <field name="privilege_id" ref="privilege_octa_cheque"/>
+        <field name="implied_ids" eval="[(4, ref('group_cheque_accountant'))]"/>
+    </record>
+
+    <!-- أمين العهدة: استلام ونقل وجرد الأصول الورقية، بدون صلاحيات محاسبية -->
+    <record id="group_cheque_custodian" model="res.groups">
+        <field name="name">Custodian</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_octa_cheque_custody"/>
+        <field name="implied_ids" eval="[(4, ref('group_cheque_reader'))]"/>
+        <field name="comment">Keeps, transfers and counts the paper originals, and can see the cheque images.</field>
+    </record>
+
+    <!-- مدير إعدادات الشيكات: دفاتر الشيكات، السياسة المحاسبية، المواقع، سياسات البنوك -->
+    <record id="group_cheque_manager" model="res.groups">
+        <field name="name">Settings Manager</field>
+        <field name="sequence">40</field>
+        <field name="privilege_id" ref="privilege_octa_cheque"/>
+        <field name="implied_ids" eval="[(4, ref('group_cheque_approver')), (4, ref('group_cheque_custodian'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

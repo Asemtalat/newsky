@@ -1,0 +1,57 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: property_coding
+#: model:ir.model.fields,field_description:property_coding.field_product_template__active
+msgid "Active"
+msgstr "نشط"
+
+#. module: property_coding
+#: model:ir.model,name:property_coding.model_account_analytic_account
+msgid "Analytic Account"
+msgstr "الحساب التحليلي"
+
+#. module: property_coding
+#: model:ir.model.fields,field_description:property_coding.field_account_analytic_account__display_name
+#: model:ir.model.fields,field_description:property_coding.field_product_template__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: property_coding
+#: model:ir.model.fields,field_description:property_coding.field_account_analytic_account__id
+#: model:ir.model.fields,field_description:property_coding.field_product_template__id
+msgid "ID"
+msgstr "المُعرف"
+
+#. module: property_coding
+#: model:ir.model.fields,help:property_coding.field_product_template__active
+msgid "If unchecked, it will allow you to hide the product without removing it."
+msgstr "إذا أُلغي التحديد يمكنك إخفاء المنتج دون حذفه."
+
+#. module: property_coding
+#: model:ir.model.fields,field_description:property_coding.field_product_product__manual_creation_name
+#: model:ir.model.fields,field_description:property_coding.field_product_template__manual_creation_name
+msgid "Name Manual Creation"
+msgstr "إدخال الاسم يدويًا"
+
+#. module: property_coding
+#: model:ir.model.fields,field_description:property_coding.field_account_analytic_account__plan_id
+msgid "Plan"
+msgstr "الخطة"
+
+#. module: property_coding
+#: model:ir.model,name:property_coding.model_product_template
+msgid "Product"
+msgstr "المنتج"
+
+#. module: property_coding
+#. odoo-python
+#: code:addons/property_coding/models/product.py:0
+msgid "There's another unit with the same code: %s"
+msgstr "توجد وحدة أخرى بنفس الكود: %s"

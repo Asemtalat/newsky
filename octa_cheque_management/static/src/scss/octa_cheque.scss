@@ -1,0 +1,1347 @@
+// ═══════════════════════════════════════════════════════════════════════
+// إدارة الشيكات — نظام الواجهة (RTL أصلي)
+//
+// المبدأ: لون واحد للعلامة (أخضر) للأزرار الأساسية والروابط والعناوين، ورمادي هادئ للخلفيات والخطوط، وألوان دلالية
+// ثابتة لا تتغير من شاشة لأخرى:
+//     رمادي = مسودة/منتهٍ/ملغى     أزرق = قائم/جارٍ        كهرماني = بانتظار نتيجة/تنبيه
+//     أخضر = تم/محصّل            أحمر = مرفوض/يحتاج إجراء   بنفسجي = مظهَّر لمورد
+// كل حالة تظهر بنفس اللون في القائمة والنموذج والكانبان واللوحة، وبأيقونة ونص (اللون وحده لا يحمل المعنى).
+//
+// الحركة: دخول خفيف متتابع للبطاقات والأقسام عند الظهور، ورفع بسيط عند المرور، وعدّاد أرقام اللوحة. كلها
+// تتحول إلى ظهور فوري عند تفعيل «تقليل الحركة» في النظام (القسم 11). لا حركة على القوائم الطويلة ولا على
+// الجداول، ولا تُستعمل مؤثرات مكلفة (طمس الخلفية، ظلال متحركة على عشرات العناصر).
+//
+// القواعد محصورة تحت .o_octa_cheque (جذر كل view خاص بالمديول) وما يتبعه من لوحة التحكم ونوافذ الإجراءات،
+// فلا تتأثر بقية تطبيقات النظام. خصائص منطقية (inline-start/end) فلا يلزم قلب RTL آليًا.
+// ═══════════════════════════════════════════════════════════════════════
+
+// ── ألوان العلامة ─────────────────────────────────────────────────────
+$oc-brand-950: #0B3D20;
+$oc-brand-900: #14532D;
+$oc-brand-800: #166534;
+$oc-brand-700: #15803D;
+$oc-brand-600: #16A34A;    // زخرفة وحدود فقط (3.3:1 على الأبيض): لا يصلح لنص
+$oc-brand-100: #DCFCE7;
+$oc-brand-50: #F0FDF4;
+
+// ── المحايدات ─────────────────────────────────────────────────────────
+$oc-ink: #111827;          // نص القيم
+$oc-ink-2: #374151;        // نص ثانوي داكن
+$oc-muted: #4B5563;        // العناوين والتلميحات (≥ 7:1 على الأبيض)
+$oc-line: #E5E7EB;
+$oc-line-strong: #CBD5E1;
+$oc-control: #788498;      // حدّ حقول الإدخال التي تصنعها لوحة المتابعة (3.8:1 على الأبيض؛ حدّ العنصر غير النصي ≥ 3:1)
+$oc-bg: #F8FAFC;           // خلفية رأس الجدول والأقسام
+$oc-page: #F3F5F8;         // خلفية لوحة المتابعة
+$oc-wash: #E4F0E8;         // لمسة خضراء خلف رأس الصفحة
+
+// ── العمق والحركة ────────────────────────────────────────────────────
+$oc-shadow-sm: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .06);
+$oc-shadow-md: 0 4px 14px rgba(16, 24, 40, .08);
+$oc-shadow-lg: 0 14px 30px rgba(16, 24, 40, .16);
+$oc-ease: cubic-bezier(.22, 1, .36, 1);
+$oc-hero: linear-gradient(135deg, #0B3D20 0%, #14532D 48%, #166534 100%);   // أفتح لون فيه #166534: أبيض عليه 7:1
+
+// ── الألوان الدلالية: solid للأشرطة والشرائط، وsoft للشارات ───────────
+$oc-tones: (
+    'neutral': (solid: #475569, bg: #F1F5F9, text: #334155, border: #CBD5E1),
+    'info':    (solid: #1D4ED8, bg: #DBEAFE, text: #1E3A8A, border: #93C5FD),
+    'warning': (solid: #B45309, bg: #FEF3C7, text: #78350F, border: #FCD34D),
+    'success': (solid: #15803D, bg: #DCFCE7, text: #14532D, border: #86EFAC),
+    'danger':  (solid: #B91C1C, bg: #FEE2E2, text: #7F1D1D, border: #FCA5A5),
+    'violet':  (solid: #6D28D9, bg: #EDE9FE, text: #4C1D95, border: #C4B5FD),
+);
+
+// أيقونة أمام نص الشارة (FontAwesome 4): نفس المعنى للون ولكن بشكل
+$oc-tone-icons: (
+    'neutral': '',
+    'info': '\f111',        // نقطة
+    'warning': '\f017',     // ساعة: بانتظار نتيجة
+    'success': '\f058',     // علامة صح
+    'danger': '\f06a',      // علامة تعجب
+    'violet': '\f0ec',      // تبادل: عند مورد
+);
+
+// قيمة الحالة (selection) → اللون. تُستعمل لشريط الحالة ولخط الكانبان ولأي عرض يعتمد على قيمة الحالة.
+$oc-state-tone: (
+    'draft': 'neutral', 'cancelled': 'neutral', 'replaced': 'neutral', 'returned': 'neutral',
+    'released': 'neutral', 'withdrawn': 'neutral', 'damaged': 'neutral', 'void': 'neutral',
+    'open': 'info', 'active': 'info', 'presented': 'info', 'previewed': 'info', 'submitted': 'info',
+    'counting': 'info', 'entered': 'info', 'written': 'info', 'signed': 'info',
+    'pending': 'info', 'reserved': 'info', 'suggested': 'info', 'available': 'info',
+    'partial': 'warning', 'delivered': 'warning', 'lost': 'warning', 'requested': 'warning', 'sent': 'warning',
+    'collected': 'success', 'cashed': 'success', 'done': 'success', 'received': 'success', 'closed': 'success',
+    'applied': 'success', 'found': 'success', 'matched': 'success',
+    'rejected': 'danger', 'bounced': 'danger', 'missing': 'danger', 'error': 'danger',
+    'endorsed': 'violet',
+);
+
+@function oc-tone($name, $key) {
+    @return map-get(map-get($oc-tones, $name), $key);
+}
+
+// ── دخول متتابع: العنصر يرتفع ويظهر بعد تأخير يتبع ترتيبه (--oc-i). backwards فلا يبقى أثر بعد انتهاء الحركة ──
+@mixin oc-enter($name: oc-rise, $duration: .45s, $step: 60ms) {
+    animation: $name $duration $oc-ease backwards;
+    animation-delay: calc(var(--oc-i, 0) * #{$step});
+}
+// ترتيب العناصر الأشقاء تلقائيًا (بلا متغير في الـ XML)
+@mixin oc-stagger($count: 8) {
+    @for $i from 1 through $count {
+        &:nth-child(#{$i}) { --oc-i: #{$i - 1}; }
+    }
+}
+
+// ── بطاقة قسم: مجموعة حقول (عنوان + قيمة) داخل إطار أبيض ────────────
+@mixin oc-panel {
+    position: relative;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0 1.25rem 1rem;
+    background: #fff;
+    border: 1px solid $oc-line;
+    border-radius: 1rem;
+    box-shadow: $oc-shadow-sm;
+    align-content: start;
+    grid-template-columns: fit-content(13rem) minmax(0, 1fr);
+    // الجوال: عنوان الحقل فوق قيمته (عمود واحد). عمودان هنا يُزحزحان العناوين عن قيمها لأن خلية عنوان القسم
+    // لا تمتد على العمودين تحت نقطة sm في بوتستراب.
+    @media (max-width: 575.98px) { grid-template-columns: minmax(0, 1fr); }
+}
+
+// ── شارة ناعمة: خلفية فاتحة + نص داكن + إطار رفيع ────────────────────
+@mixin oc-soft($name) {
+    background-color: oc-tone($name, 'bg') !important;
+    color: oc-tone($name, 'text') !important;
+    box-shadow: inset 0 0 0 1px oc-tone($name, 'border');
+}
+
+// ── نطاقات التطبيق: جذر الـ view، ولوحة التحكم التي تقع خارجه، ونوافذ الإجراءات ──
+$oc-scope: '.o_octa_cheque';
+
+// ═══════════════════════════════════════════════════════════════════════
+// 1) الأساس: الخط واللون والروابط
+// ═══════════════════════════════════════════════════════════════════════
+.o_octa_cheque {
+    color: $oc-ink;
+
+    .oe_title h1, h3 { color: $oc-brand-900; }
+
+    a:not(.btn):not(.dropdown-item):not(.nav-link):not(.page-link), .o_form_uri, .o_field_widget a:not(.btn) {
+        color: $oc-brand-800;
+        text-decoration: none;
+        &:hover { color: $oc-brand-900; text-decoration: underline; }
+    }
+    .form-check-input:checked, .form-check-input[type="checkbox"]:indeterminate, .o-checkbox input:checked {
+        background-color: $oc-brand-800;
+        border-color: $oc-brand-800;
+    }
+    .form-check-input:focus { border-color: $oc-brand-700; box-shadow: 0 0 0 .2rem rgba(22, 101, 52, .25); }
+    .o_input:focus, .o_field_widget .o_input:focus-within { border-color: $oc-brand-700; }
+
+    // علامات التبويب: كل تبويب بأيقونته، والنشط بخلفية خضراء خفيفة وخط سفلي سميك
+    .o_notebook .nav-tabs {
+        gap: .25rem;
+        border-bottom: 1px solid $oc-line;
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            padding: .625rem 1rem;
+            color: $oc-muted;
+            font-weight: 600;
+            border: 0;
+            border-bottom: 3px solid transparent;
+            border-start-start-radius: .625rem;
+            border-start-end-radius: .625rem;
+            transition: color .15s, background-color .15s, border-color .15s;
+            &::before {
+                font-family: FontAwesome;
+                font-weight: normal;
+                font-size: .95em;
+                color: $oc-brand-700;
+                content: '\f0c9';
+            }
+            &[name="allocations"]::before { content: '\f0c1'; }   // رابط
+            &[name="custody"]::before { content: '\f0a0'; }       // عهدة
+            &[name="attempts"]::before { content: '\f19c'; }      // بنك
+            &[name="events"]::before { content: '\f1da'; }        // سجل
+            &[name="entries"]::before { content: '\f02d'; }       // قيود
+            &[name="images"]::before { content: '\f03e'; }        // صور
+            &[name="notes"]::before { content: '\f249'; }         // ملاحظات
+            &:hover:not(.active) { color: $oc-brand-800; background: $oc-bg; }
+            &.active { color: $oc-brand-900; background: $oc-brand-50; border-bottom-color: $oc-brand-700; }
+        }
+    }
+
+    // تنبيهات: أخضر معلومة، كهرماني تحذير، أحمر رفض
+    .alert {
+        border-radius: .75rem;
+        border-inline-start-width: 4px;
+        box-shadow: $oc-shadow-sm;
+        &.alert-info { background: $oc-brand-50; border-color: $oc-brand-100; border-inline-start-color: $oc-brand-700; color: $oc-brand-900; }
+        &.alert-warning { background: oc-tone('warning', 'bg'); border-color: oc-tone('warning', 'border'); border-inline-start-color: oc-tone('warning', 'solid'); color: oc-tone('warning', 'text'); }
+        &.alert-danger { background: oc-tone('danger', 'bg'); border-color: oc-tone('danger', 'border'); border-inline-start-color: oc-tone('danger', 'solid'); color: oc-tone('danger', 'text'); }
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// 2) الأزرار: أخضر واحد للإجراء الأساسي، رمادي للثانوي، أحمر للرفض/الإلغاء، كهرماني للتنبيه
+// ═══════════════════════════════════════════════════════════════════════
+@mixin oc-btn($bg, $border, $color, $hover-bg, $hover-border, $hover-color: $color) {
+    --btn-color: #{$color};
+    --btn-bg: #{$bg};
+    --btn-border-color: #{$border};
+    --btn-hover-color: #{$hover-color};
+    --btn-hover-bg: #{$hover-bg};
+    --btn-hover-border-color: #{$hover-border};
+    --btn-active-color: #{$hover-color};
+    --btn-active-bg: #{$hover-bg};
+    --btn-active-border-color: #{$hover-border};
+    --btn-disabled-color: #{$color};
+    --btn-disabled-bg: #{$bg};
+    --btn-disabled-border-color: #{$border};
+    color: $color;
+    background-color: $bg;
+    border-color: $border;
+    &:hover, &:focus-visible, &:active { color: $hover-color; background-color: $hover-bg; border-color: $hover-border; }
+}
+
+// أزرار الإجراءات في رأس النموذج، وتذييل نوافذ الإجراءات، وأزرار لوحة التحكم
+@mixin oc-action-buttons {
+    .btn {
+        font-weight: 600;
+        border-radius: .625rem;
+        transition: background-color .15s, border-color .15s, color .15s, box-shadow .2s $oc-ease, transform .2s $oc-ease;
+    }
+    .btn-primary {
+        @include oc-btn($oc-brand-800, $oc-brand-800, #fff, $oc-brand-900, $oc-brand-900);
+        background-image: linear-gradient(180deg, $oc-brand-700, $oc-brand-800);
+        box-shadow: 0 1px 2px rgba(20, 83, 45, .35);
+        &:hover:not(:disabled), &:focus-visible {
+            background-image: linear-gradient(180deg, $oc-brand-800, $oc-brand-900);
+            box-shadow: 0 6px 14px -4px rgba(20, 83, 45, .55);
+            transform: translateY(-1px);
+        }
+        &:active:not(:disabled) { transform: translateY(0); box-shadow: 0 1px 2px rgba(20, 83, 45, .35); }
+    }
+    .btn-outline-primary { @include oc-btn(#fff, $oc-brand-800, $oc-brand-800, $oc-brand-50, $oc-brand-900, $oc-brand-900); }
+    .btn-secondary:not(.o_arrow_button) {
+        @include oc-btn(#fff, $oc-line-strong, $oc-ink-2, $oc-bg, #94A3B8, $oc-ink);
+        &:hover:not(:disabled) { box-shadow: $oc-shadow-sm; }
+    }
+    .btn-danger {
+        @include oc-btn(#fff, oc-tone('danger', 'border'), oc-tone('danger', 'solid'), oc-tone('danger', 'bg'), oc-tone('danger', 'solid'), oc-tone('danger', 'text'));
+    }
+    .btn-warning {
+        @include oc-btn(oc-tone('warning', 'bg'), oc-tone('warning', 'border'), oc-tone('warning', 'text'), #FDE68A, oc-tone('warning', 'solid'));
+    }
+    .btn-link { color: $oc-brand-800; &:hover { color: $oc-brand-900; } }
+}
+
+.o_octa_cheque .o_form_statusbar .o_statusbar_buttons { @include oc-action-buttons; gap: .5rem !important; }
+.o_octa_cheque.o_octa_dashboard { @include oc-action-buttons; }
+.o_octa_cheque .o_control_panel { @include oc-action-buttons; }
+.o_octa_cheque.o_list_view, .o_octa_cheque.o_kanban_view { @include oc-action-buttons; }
+// نوافذ الإجراءات: رأس أخضر بنفس هوية الرأس في لوحة المتابعة، وشريط التذييل هادئ
+.modal-content:has(.o_octa_cheque) {
+    @include oc-action-buttons;
+    overflow: hidden;
+    border: 0;
+    border-radius: 1rem;
+    box-shadow: $oc-shadow-lg;
+    .modal-header {
+        background-color: $oc-brand-800;
+        background-image: $oc-hero;
+        border-bottom: 0;
+        padding-block: 1rem;
+    }
+    .modal-title { color: #fff; font-weight: 700; }
+    .modal-header .btn-close { filter: invert(1) grayscale(1) brightness(2); opacity: .9; &:hover { opacity: 1; } }
+    .modal-footer { gap: .5rem; border-top-color: $oc-line; background: $oc-bg; }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// 3) شريط الحالة: الخطوة الحالية بلون حالتها (أحمر للمرفوض، أخضر للمحصّل…)
+//    أودو 19 يلوّنها من متغيرات --o-statusbar-*، لا من background-color مباشرة.
+// ═══════════════════════════════════════════════════════════════════════
+.o_octa_cheque .o_field_statusbar > .o_statusbar_status {
+    --o-statusbar-background-active: #{oc-tone('info', 'solid')};
+    --o-statusbar-border-active: #{oc-tone('info', 'solid')};
+    --o-statusbar-background-hover: #{$oc-line};
+
+    > .o_arrow_button:not(.d-none) {
+        font-size: .875rem;
+        font-weight: 500;
+        &:disabled:not(.o_arrow_button_current) { color: $oc-muted; }
+        &.o_arrow_button_current:disabled { color: #fff; font-weight: 700; }
+    }
+    @each $value, $tone in $oc-state-tone {
+        > .o_arrow_button.o_arrow_button_current[data-value="#{$value}"] {
+            --o-statusbar-background-active: #{oc-tone($tone, 'solid')};
+            --o-statusbar-border-active: #{oc-tone($tone, 'solid')};
+        }
+    }
+}
+
+// عند ضيق رأس النموذج يطوي أودو الشريط في زر منسدل يعرض الحالة الحالية؛ نصه الافتراضي رمادي باهت (3.8:1)
+.o_octa_cheque .o_field_statusbar .btn.o-dropdown {
+    --btn-disabled-color: #{$oc-ink-2};
+    --btn-disabled-opacity: 1;
+    color: $oc-ink-2;
+    opacity: 1;
+    font-weight: 600;
+}
+
+// النص الخافت في أودو (#757a7f) أقل من 4.5:1 على الأبيض؛ نستعمل الرمادي المعتمد في المديول (7.5:1)
+.o_octa_cheque .text-muted, .o_octa_cheque .o_search_panel_counter { color: $oc-muted !important; }
+
+// ═══════════════════════════════════════════════════════════════════════
+// 4) الشارات: نفس اللون = نفس المعنى في كل الشاشات
+//    muted→رمادي، info→أزرق، warning→كهرماني، success→أخضر، danger→أحمر، primary→بنفسجي (مظهَّر)
+// ═══════════════════════════════════════════════════════════════════════
+@mixin oc-badges {
+    .badge {
+        font-weight: 600;
+        font-size: .75rem;
+        letter-spacing: 0;
+        padding: .35em .8em;
+        border-radius: 999px;
+        &.text-bg-300, &.text-bg-secondary, &.text-bg-light { @include oc-soft('neutral'); }
+        &.text-bg-info { @include oc-soft('info'); }
+        &.text-bg-warning { @include oc-soft('warning'); }
+        &.text-bg-success { @include oc-soft('success'); }
+        &.text-bg-danger { @include oc-soft('danger'); }
+        &.text-bg-primary { @include oc-soft('violet'); }
+        // أيقونة أمام النص تكرّر معنى اللون
+        &.text-bg-info::before, &.text-bg-warning::before, &.text-bg-success::before,
+        &.text-bg-danger::before, &.text-bg-primary::before {
+            font-family: FontAwesome;
+            font-weight: normal;
+            font-size: .85em;
+            margin-inline-end: .4em;
+        }
+        &.text-bg-info::before { content: '\f111'; font-size: .55em; vertical-align: .15em; }
+        &.text-bg-warning::before { content: '\f017'; }
+        &.text-bg-success::before { content: '\f058'; }
+        &.text-bg-danger::before { content: '\f06a'; }
+        &.text-bg-primary::before { content: '\f0ec'; }
+    }
+    // الاتجاه (وارد/صادر) ليس حالة: شارة محايدة بحدّ، والسهم يحمل المعنى
+    [name="direction"] .badge {
+        background-color: #fff !important;
+        color: $oc-ink-2 !important;
+        box-shadow: inset 0 0 0 1px $oc-line-strong;
+        &::before { font-family: FontAwesome; font-weight: normal; font-size: .85em; margin-inline-end: .4em; vertical-align: baseline; }
+        &.text-bg-info::before { content: '\f063'; color: #0F766E; }      // وارد: سهم لأسفل (يدخل الشركة)
+        &.text-bg-warning::before { content: '\f062'; color: #C2410C; }   // صادر: سهم لأعلى (يخرج من الشركة)
+    }
+    // الغرض: «ضمان» بلون معلومة مع درع، و«سداد» رمادي
+    [name="purpose"] .badge.text-bg-info::before { content: '\f132'; font-size: .85em; vertical-align: baseline; }
+}
+.o_octa_cheque { @include oc-badges; }
+// شارات نص ثابت داخل النموذج (ليست حقول)
+.o_octa_cheque .o_octa_chips .badge, .o_octa_cheque .o_octa_k .badge { font-size: .75rem; }
+
+// الشرائط (ribbon): ألوان صلبة من نفس اللوحة
+.o_octa_cheque .ribbon { --Ribbon-wrapper-width: 6.5rem; --Ribbon-font-size: .8125rem; }
+.o_octa_cheque .ribbon span {
+    font-weight: 700;
+    &.text-bg-success { background-color: oc-tone('success', 'solid') !important; }
+    &.text-bg-danger { background-color: oc-tone('danger', 'solid') !important; }
+    &.text-bg-warning { background-color: oc-tone('warning', 'solid') !important; color: #fff !important; }
+    &.text-bg-info { background-color: oc-tone('info', 'solid') !important; }
+    &.text-bg-secondary { background-color: oc-tone('neutral', 'solid') !important; }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// 5) النموذج: الورقة، العنوان، الأوضاع، الأرقام الأساسية، الأقسام، الحقول
+// ═══════════════════════════════════════════════════════════════════════
+// الصفحة خلف الورقة بلمسة خضراء تتلاشى، والورقة نفسها بإطار وظل وشريط علوي بلون العلامة
+.o_octa_cheque.o_form_view {
+    .o_form_sheet_bg { background: linear-gradient(180deg, $oc-wash 0, $oc-page 16rem); }
+    .o_form_sheet {
+        border: 1px solid $oc-line;
+        border-radius: 1rem;
+        box-shadow: $oc-shadow-md;
+        background-image: linear-gradient(90deg, $oc-brand-800, $oc-brand-600);
+        background-size: 100% 4px;
+        background-repeat: no-repeat;
+        background-position: top;
+    }
+    .o_form_statusbar { background: #fff; border-bottom: 1px solid $oc-line; }
+}
+
+.o_octa_cheque {
+    // العنوان
+    .oe_title {
+        label { color: $oc-muted; font-size: .8125rem; font-weight: 500; margin-bottom: 0; }
+        // عنوان طويل (اسم التزام مثلًا) يلتف في سطرين بحجم معقول بدل أن يملأ نصف الشاشة
+        h1 { font-size: 1.625rem; font-weight: 800; letter-spacing: 0; margin-bottom: .25rem; line-height: 1.35; overflow-wrap: anywhere; }
+    }
+    .o_octa_title_meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .25rem; min-height: 1.5rem; }
+
+    // الأوضاع: صف شارات تحت العنوان
+    .o_octa_chips {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .5rem;
+        margin-bottom: 1rem;
+        &:empty { display: none; }
+        .o_field_widget { width: auto; }
+    }
+
+    // الأرقام الأساسية: القيمة والاستحقاق والطرف والمكان في لمحة واحدة، كل رقم ببطاقة بأيقونة بلون معناه
+    .o_octa_facts {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.4fr);
+        gap: .875rem;
+        margin-bottom: 1.25rem;
+        @media (max-width: 991.98px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        @media (max-width: 575.98px) { grid-template-columns: 1fr; }
+
+        .o_octa_fact {
+            --oc-fact-bg: #{$oc-bg};
+            --oc-fact-ink: #{$oc-ink-2};
+            position: relative;
+            // صف علوي: الأيقونة + العنوان، وتحتهما القيمة بعرض البطاقة كله (فلا يتزاحم المبلغ الكبير مع الأيقونة)
+            display: grid;
+            grid-template-columns: 2rem minmax(0, 1fr);
+            grid-template-areas: 'icon label' 'value value';
+            align-items: center;
+            column-gap: .625rem;
+            row-gap: .5rem;
+            min-width: 0;
+            padding: .875rem 1rem;
+            background: #fff;
+            border: 1px solid $oc-line;
+            border-radius: 1rem;
+            box-shadow: $oc-shadow-sm;
+            @include oc-enter(oc-rise, .5s, 70ms);
+            @include oc-stagger(4);
+            // أيقونة البطاقة: مربع ملوّن عند بداية السطر
+            &::before {
+                content: '\f111';
+                grid-area: icon;
+                display: grid;
+                place-items: center;
+                width: 2rem;
+                height: 2rem;
+                border-radius: .625rem;
+                font-family: FontAwesome;
+                font-size: 1rem;
+                color: var(--oc-fact-ink);
+                background: var(--oc-fact-bg);
+            }
+            &.o_octa_fact_amount { &::before { content: '\f0d6'; } }
+            &.o_octa_fact_date { --oc-fact-bg: #{oc-tone('info', 'bg')}; --oc-fact-ink: #{oc-tone('info', 'text')}; &::before { content: '\f073'; } }
+            &.o_octa_fact_party { --oc-fact-bg: #{oc-tone('violet', 'bg')}; --oc-fact-ink: #{oc-tone('violet', 'text')}; &::before { content: '\f007'; } }
+            &.o_octa_fact_place { --oc-fact-bg: #{oc-tone('warning', 'bg')}; --oc-fact-ink: #{oc-tone('warning', 'text')}; &::before { content: '\f041'; } }
+
+            .o_octa_fact_label { grid-area: label; font-size: .8125rem; font-weight: 600; color: $oc-muted; line-height: 1.3; }
+            .o_field_widget { grid-area: value; width: auto; max-width: 100%; min-width: 0; font-size: 1rem; font-weight: 600; color: $oc-ink; }
+            .o_field_widget a, .o_field_widget .o_many2one { font-weight: 600; }
+            // اسم الطرف ومكان الأصل قد يطولان: سطران كحد أقصى بدل قص الاسم بنقاط
+            &.o_octa_fact_party .o_field_widget, &.o_octa_fact_place .o_field_widget {
+                white-space: normal;
+                overflow-wrap: anywhere;
+                line-height: 1.45;
+                .o_input, .o_field_many2one_selection, input { white-space: normal; text-overflow: clip; }
+            }
+            &.o_octa_fact_main {
+                --oc-fact-bg: #{$oc-brand-800};
+                --oc-fact-ink: #fff;
+                background: linear-gradient(135deg, $oc-brand-50, $oc-brand-100);
+                border-color: #BBF7D0;
+                .o_octa_fact_label { color: $oc-brand-900; }
+                .o_field_widget { font-size: 1.5rem; font-weight: 800; color: $oc-brand-900; line-height: 1.2; font-variant-numeric: tabular-nums; }
+            }
+            &.o_octa_fact_alert { background: oc-tone('warning', 'bg'); border-color: oc-tone('warning', 'border'); .o_octa_fact_label { color: oc-tone('warning', 'text'); } }
+        }
+    }
+
+    // عنوان فقرة داخل النموذج خارج الأقسام (مثل «لقطة الأرقام» فوق بطاقات الأرقام)
+    .o_octa_section_title { font-size: .9375rem; font-weight: 700; margin: .25rem 0 .625rem; }
+
+    // ملخص أرقام داخل التبويب (المخصّص/غير المخصّص…): بطاقات صغيرة بدل أعمدة تتمدد على كل العرض
+    .o_octa_stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+        gap: .75rem;
+        margin-bottom: 1rem;
+        .o_octa_stat {
+            --oc-stat-accent: #94A3B8;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: .125rem;
+            min-width: 0;
+            padding: .75rem 1rem;
+            padding-inline-start: 1.25rem;
+            background: #fff;
+            border: 1px solid $oc-line;
+            border-radius: .75rem;
+            box-shadow: $oc-shadow-sm;
+            @include oc-enter(oc-rise, .45s, 50ms);
+            @include oc-stagger(8);
+            // شريط اللون عند بداية البطاقة (مستقيم، لا هلال): لون المعنى — محايد / جيد / سيّئ
+            &::before {
+                content: '';
+                position: absolute;
+                inset-block: 0;
+                inset-inline-start: 0;
+                width: 4px;
+                background: var(--oc-stat-accent);
+            }
+            .o_octa_stat_label { font-size: .75rem; font-weight: 600; color: $oc-muted; }
+            .o_field_widget, .o_octa_stat_value { width: auto; font-size: 1.125rem; font-weight: 800; color: $oc-ink; font-variant-numeric: tabular-nums; }
+            .o_octa_stat_sub { font-size: .75rem; color: $oc-muted; font-variant-numeric: tabular-nums; }
+            &.o_octa_stat_good { --oc-stat-accent: #{$oc-brand-700}; }
+            &.o_octa_stat_bad { --oc-stat-accent: #{oc-tone('danger', 'solid')}; }
+            &.o_octa_stat_good .o_field_widget, &.o_octa_stat_good .o_octa_stat_value { color: $oc-brand-800; }
+            &.o_octa_stat_bad .o_field_widget, &.o_octa_stat_bad .o_octa_stat_value { color: oc-tone('danger', 'solid'); }
+        }
+    }
+    // أرقام ومبالغ داخل نصوص HTML مولَّدة (ملخص المعالجات): تبقى بترتيبها «$ 1,200,000.00» في الصفحة العربية
+    // (rtlcss يقلب direction تلقائيًا؛ التعليق يمنعه كما في قاعدة المبلغ أعلاه)
+    .o_octa_num {
+        /*rtl:ignore*/
+        direction: ltr;
+        unicode-bidi: isolate;
+        display: inline-block;
+    }
+    .o_octa_summary_note { margin: 0 0 .5rem; font-size: .875rem; color: $oc-ink; }
+    .o_octa_summary_note .o_octa_stat_label { margin-inline-end: .5rem; }
+
+    // الأقسام: بطاقات بعنوان واضح تتجاور حين يتسع المكان وتتراص حين يضيق.
+    // على النماذج: <group class="o_octa_panels"> خارجية بداخلها مجموعات بعناوين؛ وفي نوافذ الإجراءات كل مجموعة خارجية.
+    .o_group.o_octa_panels, &.o_octa_wizard .o_group {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+        gap: 1rem;
+        margin: 0 0 1rem;
+        > .o_inner_group { @include oc-panel; @include oc-enter(oc-rise, .5s, 90ms); @include oc-stagger(4); }
+        // مجموعة خارجية كل أقسامها فارغة (حقولها مخفية في هذا الإجراء): لا تترك فراغًا
+        &:not(:has(> .o_inner_group:not(:has(> .g-col-sm-2:only-child > .o_horizontal_separator)))) { display: none; }
+    }
+    .o_group.o_octa_panels.o_octa_panels_stack {
+        grid-template-columns: minmax(0, 1fr);
+        // لوحة الإعدادات بعرض الصفحة كلها: لا نمدّ الحقل على كل العرض (قائمة منسدلة بعرض 1000px صعبة القراءة)
+        .o_wrap_input .o_field_widget:not(.o_field_boolean):not(.o_field_boolean_toggle):not(.o_field_radio):not(.o_field_text) {
+            max-width: 28rem;
+        }
+    }
+    // مجموعة حقولها مباشرة في النافذة (بلا مجموعة خارجية): بطاقة وحدها
+    &.o_octa_wizard .o_form_renderer > .o_inner_group { @include oc-panel; margin-bottom: 1rem; }
+    // قسم مفرد بعنوان داخل النموذج (<group string="…" class="o_octa_panel">): بطاقة بعرض الصفحة بنفس شكل الأقسام
+    .o_inner_group.o_octa_panel { @include oc-panel; margin-bottom: 1rem; }
+    // قسم بعنوان بلا أي حقل ظاهر: لا يُرسم
+    .o_inner_group:has(> .g-col-sm-2:only-child > .o_horizontal_separator), .o_inner_group:empty { display: none !important; }
+
+    .o_horizontal_separator {
+        text-transform: none;
+        letter-spacing: 0;
+        box-shadow: none !important;
+        color: $oc-brand-900;
+        font-size: .875rem !important;
+        font-weight: 700;
+    }
+    // عنوان القسم شريط ملتصق بحافة البطاقة العلوية (الهوامش السالبة تلغي حشوة البطاقة)
+    .o_octa_panels .o_horizontal_separator, .o_octa_panel .o_horizontal_separator,
+    &.o_octa_wizard .o_inner_group .o_horizontal_separator {
+        margin: 0 -1.25rem .5rem !important;
+        padding: .75rem 1.25rem .625rem;
+        background: linear-gradient(180deg, $oc-brand-50, #fff);
+        border-bottom: 1px solid $oc-line;
+        border-start-start-radius: 1rem;
+        border-start-end-radius: 1rem;
+        &::before {
+            content: '';
+            display: inline-block;
+            width: .25rem;
+            height: 1em;
+            margin-inline-end: .5rem;
+            vertical-align: -.15em;
+            border-radius: 2px;
+            background: $oc-brand-700;
+        }
+    }
+
+    // الحقول: عنوان رمادي واضح، وقيمة داكنة. لا نخفّف العنوان بشفافية (تضعف التباين)
+    .o_form_label, .o_form_label.o_form_label_readonly { color: $oc-muted; font-weight: 500; opacity: 1; }
+    .o_wrap_label .o_form_label { font-weight: 500; }
+    .o_field_widget { color: $oc-ink; }
+    .o_field_widget.o_readonly_modifier { font-weight: 500; }
+    .o_field_empty { color: $oc-muted; }
+
+    // في عرض القراءة لا نعرض سطرًا فارغًا لحقل فارغ ومقفول (شبكة العنوان/القيمة تتراص تلقائيًا)
+    .o_inner_group {
+        .o_cell.o_wrap_label:has(> .o_form_label_empty.o_form_label_readonly),
+        .o_cell.o_wrap_input:has(> .o_field_empty.o_readonly_modifier) { display: none; }
+    }
+    // نماذج القراءة فقط (edit="0": الحدث ومحاولة التحصيل والتخصيص): الحقول لا تحمل قيد readonly فرديًا، فالنموذج
+    // نفسه بلا .o_form_editable. أي حقل فارغ فيها يُخفى هو وعنوانه.
+    &.o_form_view:not(.o_form_editable) .o_inner_group {
+        .o_cell.o_wrap_label:has(> .o_form_label_empty),
+        .o_cell.o_wrap_input:has(> .o_field_empty) { display: none; }
+    }
+
+    // الأرقام والمبالغ بخانات متساوية العرض
+    .o_field_monetary, .o_field_integer, .o_field_float { font-variant-numeric: tabular-nums; }
+    // المبلغ بجوار عنوانه: أودو يفرض direction:ltr على جذر حقل المبلغ فيلتصق بأقصى يسار الخلية في الصفحة العربية
+    // بعيدًا عن عنوانه وعن باقي القيم. الجذر هنا يتبع اتجاه الصفحة، ويبقى المحتوى (الرمز + الرقم) من اليسار لليمين
+    // ليظهر «$ 1,000.00» بترتيبه المعتاد في أي لغة.
+    .o_inner_group {
+        .o_field_monetary {
+            direction: inherit;
+            // rtlcss يقلب direction تلقائيًا؛ التعليق يمنعه (كما يفعل أودو في قاعدته)
+            > span, > div {
+                /*rtl:ignore*/
+                direction: ltr;
+            }
+        }
+        .o_field_monetary.o_readonly_modifier, .o_field_integer.o_readonly_modifier, .o_field_float.o_readonly_modifier {
+            justify-content: flex-start;
+            text-align: start;
+        }
+    }
+    // حقول الإدخال: خط سفلي خفيف دائمًا ليظهر أنها قابلة للكتابة (في أودو 19 لا يظهر الخط إلا عند التحويم)
+    .o_form_editable .o_field_widget:not(.o_readonly_modifier):not(.o_field_boolean):not(.o_field_boolean_toggle):not(.o_field_radio):not(.o_field_many2many_binary) {
+        input.o_input, select.o_input, textarea.o_input { border-bottom-color: $oc-line-strong; }
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// 6) القوائم (بلا حركة دخول: قد تضم مئات الصفوف)
+// ═══════════════════════════════════════════════════════════════════════
+.o_octa_cheque {
+    .o_list_table {
+        thead th {
+            background: #F1F6F3;
+            color: $oc-ink-2;
+            font-size: .8125rem;
+            font-weight: 700;
+            border-bottom: 1px solid $oc-line-strong;
+            white-space: nowrap;
+        }
+        tbody tr.o_data_row {
+            transition: background-color .12s;
+            &:hover { background-color: #F4FAF6; }
+            > td { vertical-align: middle; }
+            &.text-danger { color: oc-tone('danger', 'solid') !important; }
+            &.text-muted { color: $oc-muted !important; }
+        }
+        .o_data_cell.text-warning, .o_data_cell.text-danger { font-weight: 700; }
+        .o_data_cell.text-warning { color: oc-tone('warning', 'solid') !important; }
+        .o_data_cell[name="name"] { font-weight: 600; color: $oc-brand-900; }
+        tfoot td, tfoot th { font-weight: 700; color: $oc-ink; background: #F1F6F3; border-top: 1px solid $oc-line-strong; }
+        .o_list_number { font-variant-numeric: tabular-nums; }
+    }
+    .o_list_table .o_data_row.o_data_row_selected, .o_list_table .o_data_row.o_selected_row { background-color: $oc-brand-50; }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// 7) الكانبان: بطاقة بخط جانبي بلون حالتها
+// ═══════════════════════════════════════════════════════════════════════
+.o_octa_cheque {
+    &.o_kanban_view .o_kanban_record {
+        border-radius: .875rem;
+        margin-bottom: .5rem;
+        box-shadow: $oc-shadow-sm;
+        transition: box-shadow .2s $oc-ease, border-color .2s;
+        &:hover { box-shadow: $oc-shadow-md; border-color: $oc-line-strong; }
+    }
+    .o_octa_k {
+        --octa-k-color: #{oc-tone('neutral', 'solid')};
+        border-inline-start: 4px solid var(--octa-k-color);
+        border-start-start-radius: .5rem;
+        border-end-start-radius: .5rem;
+        padding-inline-start: .75rem;
+        display: flex;
+        flex-direction: column;
+        gap: .375rem;
+        @each $value, $tone in $oc-state-tone {
+            &.o_octa_k_#{$value} { --octa-k-color: #{oc-tone($tone, 'solid')}; }
+        }
+        &.o_octa_k_warn { --octa-k-color: #{oc-tone('warning', 'solid')}; }
+        .o_octa_k_title { font-size: 1rem; color: $oc-ink; }
+        .o_octa_k_amount { font-weight: 800; color: $oc-brand-900; font-variant-numeric: tabular-nums; }
+        .o_octa_k_partner { color: $oc-ink-2; font-weight: 500; }
+        .o_octa_k_meta { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .75rem; font-size: .8125rem; color: $oc-muted; }
+        .o_octa_k_foot { display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-size: .75rem; color: $oc-muted; }
+    }
+    .o_octa_place { color: $oc-brand-900; font-weight: 600; }
+    .o_octa_k_place { color: $oc-muted; }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// 8) لوحة التحكم ولوحة البحث الجانبية وأزرار العدّاد (خارج جذر النموذج)
+// ═══════════════════════════════════════════════════════════════════════
+.o_octa_cheque {
+    .o_cp_switch_buttons .btn.active, .o_cp_switch_buttons .btn:active {
+        background-color: $oc-brand-100;
+        border-color: $oc-brand-700;
+        color: $oc-brand-900;
+    }
+    .o_search_panel {
+        .o_search_panel_category_value header.active, .o_search_panel_filter_value .active, .list-group-item.active {
+            background-color: $oc-brand-100;
+            color: $oc-brand-900;
+            font-weight: 600;
+        }
+        .o_search_panel_section_header { color: $oc-brand-900; font-weight: 700; }
+        .o_search_panel_section_icon { color: $oc-brand-700 !important; }
+        .o_search_panel_counter { color: $oc-muted; }
+    }
+    // أزرار الإحصاء (التخصيصات، محاولات التحصيل…): أيقونة وعدّاد بلون التطبيق، وترتفع قليلًا عند المرور
+    .o-form-buttonbox {
+        --o-stat-button-color: #{$oc-brand-700};
+        --o-stat-text-color: #{$oc-brand-900};
+        .oe_stat_button {
+            border-color: $oc-line-strong;
+            background: #fff;
+            transition: background-color .15s, box-shadow .2s $oc-ease, transform .2s $oc-ease;
+            &:hover { background: $oc-brand-50; box-shadow: $oc-shadow-md; transform: translateY(-1px); }
+        }
+        .o_stat_value { font-variant-numeric: tabular-nums; font-weight: 800; }
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// 9) لوحة المتابعة
+// ═══════════════════════════════════════════════════════════════════════
+.o_octa_dashboard {
+    background-color: $oc-page;
+    background-image: linear-gradient(180deg, $oc-wash 0, rgba(243, 245, 248, 0) 100%);
+    background-size: 100% 22rem;
+    background-repeat: no-repeat;
+    padding: 1.5rem 1.75rem 2.5rem;
+    min-height: 100%;
+    overflow-y: auto;
+
+    > .o_octa_dash_inner { max-width: 1480px; margin-inline: auto; }
+
+    // ── الرأس (الهيرو): تدرّج أخضر بزخرفة هادئة، وفيه التحية وأرقام اللمحة السريعة ──
+    .o_octa_dash_head { margin-bottom: 1.25rem; }
+    .o_octa_hero {
+        position: relative;
+        isolation: isolate;
+        padding: 1.5rem 1.75rem;
+        color: #fff;
+        border-radius: 1.25rem;
+        // لون الخلفية الاحتياطي = أفتح لون في التدرج؛ كل ما فوقه من طبقات شفافة سوداء (لا بيضاء) فلا ينخفض التباين
+        background-color: $oc-brand-800;
+        background-image: $oc-hero;
+        box-shadow: 0 16px 32px -14px rgba(20, 83, 45, .6), 0 2px 6px rgba(20, 83, 45, .25);
+        @include oc-enter(oc-drop, .6s, 0ms);
+    }
+    // طبقة الزخرفة تقصّ دوائرها بنفسها (الرأس نفسه لا يمتد بمحتوى خارج حدوده)
+    .o_octa_hero_bg {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        border-radius: inherit;
+        pointer-events: none;
+        &::before, &::after { content: ''; position: absolute; border-radius: 50%; }
+        &::before {
+            inset-block-start: -9rem;
+            inset-inline-end: -5rem;
+            width: 24rem;
+            height: 24rem;
+            background: radial-gradient(circle, rgba(255, 255, 255, .14) 0, rgba(255, 255, 255, 0) 68%);
+            animation: oc-drift 14s ease-in-out infinite alternate;
+        }
+        &::after {
+            inset-block-end: -11rem;
+            inset-inline-start: -3rem;
+            width: 21rem;
+            height: 21rem;
+            background: radial-gradient(circle, rgba(134, 239, 172, .14) 0, rgba(134, 239, 172, 0) 68%);
+            animation: oc-drift 18s ease-in-out infinite alternate-reverse;
+        }
+    }
+    .o_octa_hero_top {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .75rem 1.5rem;
+        align-items: flex-start;
+        justify-content: space-between;
+    }
+    .o_octa_hero_kicker {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .25rem .5rem;
+        margin-bottom: .75rem;
+        padding: .25rem .875rem;
+        font-size: .8125rem;
+        font-weight: 600;
+        color: #fff;
+        background: rgba(0, 0, 0, .2);
+        border-radius: 999px;
+    }
+    .o_octa_hero_dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .75; }
+    .o_octa_dash_title { color: #fff; font-weight: 800; font-size: 1.875rem; margin: 0 0 .25rem; letter-spacing: 0; }
+    .o_octa_dash_sub { color: rgba(255, 255, 255, .9); margin: 0; font-size: .9375rem; max-width: 46rem; }
+
+    // زر التحديث على خلفية خضراء: زجاجي، أبيض النص
+    .o_octa_dash_refresh.btn.btn-secondary {
+        --btn-color: #fff;
+        --btn-bg: rgba(0, 0, 0, .2);
+        --btn-border-color: rgba(255, 255, 255, .5);
+        --btn-hover-color: #fff;
+        --btn-hover-bg: rgba(0, 0, 0, .34);
+        --btn-hover-border-color: #fff;
+        --btn-active-color: #fff;
+        --btn-active-bg: rgba(0, 0, 0, .4);
+        --btn-active-border-color: #fff;
+        --btn-disabled-color: #fff;
+        --btn-disabled-bg: rgba(0, 0, 0, .2);
+        --btn-disabled-border-color: rgba(255, 255, 255, .5);
+        color: #fff;
+        background-color: rgba(0, 0, 0, .2);
+        border-color: rgba(255, 255, 255, .5);
+        white-space: nowrap;
+        &:hover:not(:disabled), &:focus-visible, &:active { color: #fff; background-color: rgba(0, 0, 0, .34); border-color: #fff; box-shadow: none; }
+        &:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    }
+
+    // شرائح الأرقام: كبيرة وواضحة، والشريحتان الجانبيتان أزرار تفتح قائمتها
+    .o_octa_hero_stats {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+        gap: .875rem;
+        margin-top: 1.375rem;
+    }
+    .o_octa_hero_stat {
+        appearance: none;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: .375rem;
+        min-width: 0;
+        padding: 1rem 1.125rem;
+        font: inherit;
+        text-align: start;
+        color: #fff;
+        background: rgba(0, 0, 0, .18);
+        border: 1px solid rgba(255, 255, 255, .22);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+        border-radius: 1rem;
+        @include oc-enter(oc-rise, .55s, 90ms);
+        @include oc-stagger(3);
+        &.o_octa_hero_stat_main { background: rgba(0, 0, 0, .1); border-color: rgba(255, 255, 255, .42); }
+        &.o_octa_hero_zero { background: rgba(0, 0, 0, .1); }
+    }
+    .o_octa_hero_stat_btn {
+        cursor: pointer;
+        transition: background-color .2s, transform .2s $oc-ease, box-shadow .2s $oc-ease, border-color .2s;
+        &:hover { background: rgba(0, 0, 0, .08); border-color: rgba(255, 255, 255, .6); transform: translateY(-3px); box-shadow: 0 10px 20px -8px rgba(0, 0, 0, .45); }
+        &:active { transform: translateY(-1px); }
+        &:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    }
+    .o_octa_hero_stat_label {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        font-size: .8125rem;
+        font-weight: 700;
+        color: #fff;
+        i {
+            display: inline-grid;
+            place-items: center;
+            flex: 0 0 auto;
+            width: 1.75rem;
+            height: 1.75rem;
+            border-radius: .5rem;
+            font-size: .9375rem;
+            color: #fff;
+            background: rgba(255, 255, 255, .18);
+        }
+    }
+    // لون الشريحة يخرج في الأيقونة فقط (فاتح بنص داكن)، وبجواره اسم الشريحة نصًا
+    .o_octa_hero_amber:not(.o_octa_hero_zero) .o_octa_hero_stat_label i { color: oc-tone('warning', 'text'); background: #FDE68A; }
+    .o_octa_hero_red:not(.o_octa_hero_zero) .o_octa_hero_stat_label i { color: oc-tone('danger', 'text'); background: #FECACA; }
+    .o_octa_hero_figure {
+        font-size: 2.5rem;
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: 0;
+        font-variant-numeric: tabular-nums;
+    }
+    .o_octa_hero_stat_main .o_octa_hero_figure { font-size: 3rem; }
+    .o_octa_hero_amounts { display: flex; flex-wrap: wrap; gap: .125rem .875rem; min-height: 1.25rem; font-size: .875rem; font-weight: 600; color: rgba(255, 255, 255, .95); }
+    .o_octa_hero_amount { font-variant-numeric: tabular-nums; }
+    .o_octa_hero_more { font-weight: 500; opacity: .9; }
+    .o_octa_hero_skel .o_octa_hero_stat { min-height: 7.25rem; }
+
+    // ── المرشحات: شريط واحد أبيض بحقول مسمّاة ──
+    .o_octa_dash_filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .75rem 1.25rem;
+        align-items: flex-end;
+        padding: .875rem 1.125rem;
+        margin-bottom: 1.5rem;
+        background: #fff;
+        border: 1px solid $oc-line;
+        border-radius: 1rem;
+        box-shadow: $oc-shadow-sm;
+
+        .o_octa_filter {
+            display: flex;
+            flex-direction: column;
+            gap: .25rem;
+            margin: 0;
+            font-size: .75rem;
+            font-weight: 600;
+            color: $oc-muted;
+            .o_input, input, select {
+                min-width: 9rem;
+                min-height: 2.125rem;
+                padding: .25rem .625rem;
+                font-size: .875rem;
+                font-weight: 500;
+                color: $oc-ink;
+                background-color: #fff;
+                border: 1px solid $oc-control;
+                border-radius: .5rem;
+                transition: border-color .15s, box-shadow .15s;
+                &:focus { border-color: $oc-brand-700; box-shadow: 0 0 0 .2rem rgba(22, 101, 52, .18); outline: 0; }
+            }
+        }
+        .o_octa_seg {
+            display: inline-flex;
+            align-self: flex-end;
+            border: 1px solid $oc-control;
+            border-radius: .5rem;
+            overflow: hidden;
+            background: #fff;
+            .o_octa_seg_btn {
+                min-height: 2.125rem;
+                padding: .25rem .875rem;
+                border: 0;
+                border-radius: 0;
+                background: transparent;
+                color: $oc-ink-2;
+                font-size: .8125rem;
+                font-weight: 600;
+                white-space: nowrap;
+                transition: background-color .15s, color .15s;
+                &:not(:last-child) { border-inline-end: 1px solid $oc-line; }
+                &:hover { background: $oc-bg; }
+                &:focus-visible { outline: 2px solid $oc-brand-800; outline-offset: -2px; }
+                &.active { background: $oc-brand-800; color: #fff; }
+            }
+        }
+        .o_octa_filter_label { font-size: .75rem; font-weight: 600; color: $oc-muted; margin-bottom: .25rem; }
+        .o_octa_filter_group { display: flex; flex-direction: column; }
+        .o_octa_dash_reset {
+            align-self: flex-end;
+            min-height: 2.125rem;
+            padding: .25rem .625rem;
+            font-size: .8125rem;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+            &:hover { text-decoration: underline; }
+        }
+    }
+
+    // تنبيه/ملاحظة فوق البطاقات
+    .o_octa_dash_alert {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .75rem;
+        padding: .75rem 1rem;
+        margin-bottom: 1rem;
+        border-radius: .75rem;
+        background: oc-tone('warning', 'bg');
+        border: 1px solid oc-tone('warning', 'border');
+        border-inline-start: 4px solid oc-tone('warning', 'solid');
+        box-shadow: $oc-shadow-sm;
+        color: oc-tone('warning', 'text');
+        @include oc-enter(oc-rise, .4s, 0ms);
+        i { color: oc-tone('warning', 'solid'); }
+    }
+    .o_octa_dash_alert.o_octa_dash_note {
+        background: #fff;
+        border-color: $oc-line;
+        border-inline-start-color: $oc-brand-700;
+        color: $oc-ink;
+        i { color: $oc-brand-700; }
+    }
+    .o_octa_dash_loading { color: $oc-muted; padding: 0; }
+
+    // هيكل التحميل: بطاقات رمادية بنفس مقاس البطاقات الحقيقية، يلمع فيها ضوء يمرّ
+    .o_octa_skel_grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        @media (min-width: 1100px) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        @media (max-width: 575.98px) { grid-template-columns: 1fr; }
+    }
+    .o_octa_skel_card {
+        display: flex;
+        flex-direction: column;
+        gap: .75rem;
+        min-height: 9rem;
+        padding: 1.125rem;
+        background: #fff;
+        border: 1px solid $oc-line;
+        border-radius: .875rem;
+        box-shadow: $oc-shadow-sm;
+    }
+    .o_octa_skel_bar {
+        display: block;
+        width: 100%;
+        height: .75rem;
+        border-radius: 6px;
+        background-color: #E9EEF3;
+        background-image: linear-gradient(90deg, #E9EEF3 0%, #F7F9FB 50%, #E9EEF3 100%);
+        background-size: 220% 100%;
+        animation: oc-shimmer 1.5s ease-in-out infinite;
+        &.o_octa_skel_short { width: 55%; }
+        &.o_octa_skel_big { width: 42%; height: 2rem; }
+    }
+    // على خلفية الرأس الخضراء: أشرطة بيضاء شفافة
+    .o_octa_hero_skel .o_octa_skel_bar {
+        background-color: rgba(255, 255, 255, .22);
+        background-image: linear-gradient(90deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .34) 50%, rgba(255, 255, 255, .16) 100%);
+        background-size: 220% 100%;
+    }
+
+    // ── الأقسام: أيقونة بلون معناها + عنوان + شرح ──
+    .o_octa_dash_section { margin-bottom: 1.75rem; }
+    .o_octa_dash_section_head {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .375rem .75rem;
+        margin-bottom: .875rem;
+        h3 { font-size: 1.125rem; font-weight: 800; color: $oc-ink; margin: 0; }
+        p { margin: 0; font-size: .8125rem; color: $oc-muted; flex: 1 1 16rem; }
+    }
+    .o_octa_dash_section_icon {
+        flex: 0 0 auto;
+        display: inline-grid;
+        place-items: center;
+        width: 2.125rem;
+        height: 2.125rem;
+        border-radius: .75rem;
+        font-size: 1rem;
+        color: $oc-brand-900;
+        background: $oc-brand-100;
+        box-shadow: inset 0 0 0 1px rgba(21, 128, 61, .25);
+        &.o_octa_sec_attention { color: oc-tone('warning', 'text'); background: oc-tone('warning', 'bg'); box-shadow: inset 0 0 0 1px oc-tone('warning', 'border'); }
+        &.o_octa_sec_other { color: oc-tone('neutral', 'text'); background: oc-tone('neutral', 'bg'); box-shadow: inset 0 0 0 1px oc-tone('neutral', 'border'); }
+        &.o_octa_sec_upcoming { color: oc-tone('info', 'text'); background: oc-tone('info', 'bg'); box-shadow: inset 0 0 0 1px oc-tone('info', 'border'); }
+    }
+
+    // ── شريط التوزيع: حصة كل مكان من الأوراق الواردة القائمة (فاصل 2px بلون السطح وأطراف مدوّرة) ──
+    .o_octa_dist {
+        margin: 0 0 1rem;
+        padding: 1rem 1.25rem;
+        background: #fff;
+        border: 1px solid $oc-line;
+        border-radius: 1rem;
+        box-shadow: $oc-shadow-sm;
+        @include oc-enter(oc-rise, .5s, 0ms);
+    }
+    .o_octa_dist_bar { display: flex; gap: 2px; height: 1.125rem; }
+    .o_octa_dist_seg {
+        flex: 1 1 0;
+        min-width: .5rem;
+        border-radius: 4px;
+        animation: oc-grow .9s $oc-ease backwards;
+        animation-delay: .15s;
+    }
+    .o_octa_dist_legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .25rem .5rem;
+        margin: .75rem 0 0;
+        padding: 0;
+        list-style: none;
+    }
+    .o_octa_dist_item {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        padding: .375rem .625rem;
+        font-size: .875rem;
+        color: $oc-ink;
+        background: transparent;
+        border: 0;
+        border-radius: .625rem;
+        cursor: pointer;
+        transition: background-color .15s;
+        &:hover { background: $oc-bg; }
+        &:focus-visible { outline: 2px solid $oc-brand-800; outline-offset: 1px; }
+    }
+    .o_octa_dist_dot { flex: 0 0 auto; width: .75rem; height: .75rem; border-radius: 4px; }
+    .o_octa_dist_name { font-weight: 600; }
+    .o_octa_dist_count { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .o_octa_dist_pct { font-size: .8125rem; color: $oc-muted; font-variant-numeric: tabular-nums; }
+
+    .o_octa_dash_grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        @media (min-width: 1100px) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        &.o_octa_loading { opacity: .55; transition: opacity .15s; }
+    }
+
+    // ── البطاقة: خط علوي بلون دلالتها + أيقونة + عدد كبير + مبالغ + شرح ──
+    .o_octa_card {
+        --octa-tone: #{$oc-brand-700};
+        --octa-tone-bg: #{$oc-brand-50};
+        --octa-tone-text: #{$oc-brand-900};
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: .5rem;
+        text-align: start;
+        padding: 1.125rem 1.25rem 1rem;
+        overflow: hidden;
+        color: $oc-ink;
+        background: #fff;
+        border: 1px solid $oc-line;
+        border-radius: 1rem;
+        box-shadow: $oc-shadow-sm;
+        cursor: pointer;
+        transition: box-shadow .25s $oc-ease, transform .25s $oc-ease, border-color .2s;
+        @include oc-enter(oc-rise, .55s, 70ms);
+        &::before { content: ''; position: absolute; inset-inline: 0; top: 0; height: 4px; background: var(--octa-tone); }
+        &:hover { box-shadow: $oc-shadow-lg; transform: translateY(-4px); border-color: var(--octa-tone); }
+        &:active { transform: translateY(-1px); }
+        &:focus-visible { outline: 3px solid $oc-brand-800; outline-offset: 2px; }
+
+        &.o_octa_card_amber { --octa-tone: #{oc-tone('warning', 'solid')}; --octa-tone-bg: #{oc-tone('warning', 'bg')}; --octa-tone-text: #{oc-tone('warning', 'text')}; }
+        &.o_octa_card_red { --octa-tone: #{oc-tone('danger', 'solid')}; --octa-tone-bg: #{oc-tone('danger', 'bg')}; --octa-tone-text: #{oc-tone('danger', 'text')}; }
+        // لا يوجد شيء: بطاقة هادئة محايدة حتى لا يوحي الأحمر بمشكلة غير موجودة
+        &.o_octa_card_zero {
+            --octa-tone: #{$oc-line-strong};
+            --octa-tone-bg: #{oc-tone('neutral', 'bg')};
+            --octa-tone-text: #{oc-tone('neutral', 'text')};
+            background: $oc-bg;
+            box-shadow: none;
+            .o_octa_card_count { color: $oc-muted; }
+            &:hover { box-shadow: $oc-shadow-sm; transform: translateY(-2px); }
+        }
+
+        .o_octa_card_head { display: flex; align-items: center; gap: .75rem; }
+        .o_octa_card_icon {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: .75rem;
+            font-size: 1.125rem;
+            color: var(--octa-tone-text);
+            background: var(--octa-tone-bg);
+            box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--octa-tone) 28%, transparent);
+            transition: transform .3s $oc-ease;
+        }
+        &:hover .o_octa_card_icon { transform: scale(1.08) rotate(-4deg); }
+        .o_octa_card_label { flex: 1 1 auto; min-width: 0; font-weight: 700; font-size: .975rem; color: $oc-ink; }
+        .o_octa_card_flag {
+            flex: 0 0 auto;
+            padding: .125rem .5rem;
+            border-radius: 999px;
+            font-size: .6875rem;
+            font-weight: 700;
+            color: var(--octa-tone-text);
+            background: var(--octa-tone-bg);
+            box-shadow: inset 0 0 0 1px var(--octa-tone);
+        }
+        .o_octa_card_count { font-size: 2.375rem; line-height: 1.05; font-weight: 800; color: var(--octa-tone-text); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+        .o_octa_card_unit { font-size: .8125rem; font-weight: 600; color: $oc-muted; margin-inline-start: .375rem; }
+        .o_octa_card_amounts { display: flex; flex-direction: column; gap: .125rem; width: 100%; min-height: 1.25rem; }
+        .o_octa_amount { font-weight: 700; font-size: .975rem; color: $oc-ink-2; font-variant-numeric: tabular-nums; }
+        .o_octa_amount.o_octa_muted { font-weight: 500; font-size: .875rem; color: $oc-muted; }
+        .o_octa_more { font-size: .8rem; color: $oc-muted; }
+        .o_octa_card_hint { font-size: .8125rem; color: $oc-muted; line-height: 1.45; padding-top: .5rem; border-top: 1px dashed $oc-line; }
+    }
+    .o_octa_muted { color: $oc-muted; font-weight: 400; }
+    .o_octa_count { display: inline-block; min-width: 1ch; }
+
+    // ── جدول الأقرب استحقاقًا ──
+    .o_octa_dash_table {
+        margin-top: .5rem;
+        background: #fff;
+        border: 1px solid $oc-line;
+        border-radius: 1rem;
+        padding: 1.125rem 1.25rem 1.25rem;
+        box-shadow: $oc-shadow-sm;
+        .o_octa_table_head { display: flex; align-items: center; gap: .75rem; margin-bottom: .75rem; }
+        h3 { font-size: 1.125rem; font-weight: 800; color: $oc-ink; margin: 0; }
+        .o_octa_table_wrap { overflow-x: auto; }
+        table { margin: 0; min-width: 40rem; }
+        th {
+            color: $oc-muted;
+            font-size: .75rem;
+            font-weight: 700;
+            background: transparent;
+            border-bottom: 1px solid $oc-line-strong;
+            white-space: nowrap;
+        }
+        td { padding: .75rem .5rem; vertical-align: middle; border-color: $oc-line; }
+        .o_octa_num { text-align: end; font-variant-numeric: tabular-nums; font-weight: 700; }
+        .o_octa_row {
+            cursor: pointer;
+            transition: background-color .12s;
+            @include oc-enter(oc-fade, .4s, 40ms);
+            &:hover { background: #F4FAF6; }
+            &:focus-visible { outline: 2px solid $oc-brand-800; outline-offset: -2px; }
+        }
+        .o_octa_row_no { font-weight: 700; color: $oc-brand-900; }
+        .o_octa_empty { color: $oc-muted; padding: 1rem .5rem 0; margin: 0; }
+    }
+    // مدة الاستحقاق: اليوم/غدًا أحمر وكهرماني، وما بعده رمادي
+    .o_octa_when {
+        display: inline-block;
+        margin-inline-start: .5rem;
+        padding: .0625rem .5rem;
+        border-radius: 999px;
+        font-size: .6875rem;
+        font-weight: 700;
+        @include oc-soft('neutral');
+        &.o_octa_when_today { @include oc-soft('danger'); }
+        &.o_octa_when_soon { @include oc-soft('warning'); }
+    }
+    // شارة الاتجاه في الجدول: نفس شكل شارات القوائم
+    .o_octa_pill {
+        display: inline-flex;
+        align-items: center;
+        gap: .375rem;
+        padding: .1875rem .625rem;
+        border-radius: 999px;
+        font-size: .75rem;
+        font-weight: 600;
+        color: $oc-ink-2;
+        background: #fff;
+        box-shadow: inset 0 0 0 1px $oc-line-strong;
+        i { font-size: .85em; }
+        &.o_octa_pill_in i { color: #0F766E; }
+        &.o_octa_pill_out i { color: #C2410C; }
+    }
+}
+
+@media (max-width: 991.98px) {
+    .o_octa_dashboard .o_octa_hero_stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .o_octa_dashboard .o_octa_hero_stat_main { grid-column: 1 / -1; }
+}
+@media (max-width: 767.98px) {
+    .o_octa_dashboard {
+        padding: 1rem;
+        .o_octa_hero { padding: 1.125rem 1rem; border-radius: 1rem; }
+        .o_octa_dash_title { font-size: 1.5rem; }
+        .o_octa_hero_figure { font-size: 2rem; }
+        .o_octa_hero_stat_main .o_octa_hero_figure { font-size: 2.5rem; }
+    }
+}
+@media (max-width: 575.98px) {
+    .o_octa_dashboard {
+        .o_octa_dash_grid { grid-template-columns: 1fr; }
+        .o_octa_hero_stats { grid-template-columns: 1fr; }
+        .o_octa_dash_filters .o_octa_filter { flex: 1 1 100%; .o_input, input, select { width: 100%; } }
+        .o_octa_seg { width: 100%; .o_octa_seg_btn { flex: 1 1 0; padding-inline: .375rem; } }
+
+        // الجدول على الجوال: كل شيك بطاقة صغيرة بدل أعمدة تتقاطع (الرقم والقيمة في السطر الأول)
+        .o_octa_dash_table {
+            padding-inline: .75rem;
+            table { min-width: 0; }
+            thead { display: none; }
+            .o_octa_row {
+                display: grid;
+                grid-template-columns: 1fr auto;
+                grid-template-areas: "no amount" "party party" "due dir" "place place";
+                gap: .25rem .75rem;
+                align-items: center;
+                padding: .75rem .25rem;
+                border-bottom: 1px solid $oc-line;
+                td { display: block; padding: 0; border: 0; background: transparent; box-shadow: none; }
+                td:nth-child(1) { grid-area: due; }
+                td:nth-child(2) { grid-area: no; }
+                td:nth-child(3) { grid-area: party; font-weight: 600; }
+                td:nth-child(4) { grid-area: dir; justify-self: end; }
+                td:nth-child(5) { grid-area: place; color: $oc-muted; font-size: .8125rem; }
+                td:nth-child(6) { grid-area: amount; font-size: 1rem; }
+            }
+        }
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// 10) نوافذ الإجراءات: ملخص الشيك أعلى النافذة، وحقول في عمود واحد منظم
+// ═══════════════════════════════════════════════════════════════════════
+.o_octa_cheque.o_octa_wizard {
+    h3 { margin-bottom: .75rem; }
+    .o_octa_wiz_summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+        gap: .75rem;
+        margin-bottom: 1rem;
+        .o_octa_fact {
+            padding: .75rem .875rem;
+            background: $oc-bg;
+            border: 1px solid $oc-line;
+            border-radius: .75rem;
+            min-width: 0;
+            @include oc-enter(oc-rise, .4s, 60ms);
+            @include oc-stagger(4);
+        }
+        .o_octa_fact_label { display: block; font-size: .75rem; font-weight: 600; color: $oc-muted; }
+        .o_field_widget { width: auto; font-weight: 700; color: $oc-ink; }
+        .o_octa_fact_main { background: linear-gradient(135deg, $oc-brand-50, $oc-brand-100); border-color: #BBF7D0; }
+        .o_octa_fact_main .o_field_widget { color: $oc-brand-900; font-size: 1.125rem; font-weight: 800; }
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// 11) الحركة: الإطارات المفتاحية، وإيقافها كاملة لمن يفضّل تقليل الحركة
+//     الحركات رأسية أو شفافية أو تحجيم فقط: لا translateX فلا يلزم قلب اتجاه في الواجهة العربية.
+// ═══════════════════════════════════════════════════════════════════════
+@keyframes oc-rise {
+    from { opacity: 0; transform: translateY(14px); }
+}
+@keyframes oc-drop {
+    from { opacity: 0; transform: translateY(-10px); }
+}
+@keyframes oc-fade {
+    from { opacity: 0; }
+}
+@keyframes oc-grow {
+    from { flex-grow: 0; opacity: 0; }
+}
+@keyframes oc-shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: -100% 0; }
+}
+@keyframes oc-drift {
+    from { transform: translateY(0) scale(1); }
+    to { transform: translateY(12px) scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_octa_cheque, .o_octa_cheque *, .o_octa_cheque *::before, .o_octa_cheque *::after,
+    .modal-content:has(.o_octa_cheque), .modal-content:has(.o_octa_cheque) * {
+        animation-duration: .001ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+        scroll-behavior: auto !important;
+    }
+    // لا رفع عند المرور: التمييز يبقى باللون والظل
+    .o_octa_cheque .o_octa_card:hover, .o_octa_cheque .o_octa_hero_stat_btn:hover,
+    .o_octa_cheque .o-form-buttonbox .oe_stat_button:hover, .o_octa_cheque .btn:hover { transform: none !important; }
+}

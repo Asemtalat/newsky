@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="real_estate.reservation_template_custom_report" model="ir.actions.report">
+        <field name="name">Reservation Form</field>
+        <field name="paperformat_id" ref="newsky_theme.paperformat_newsky"/>
+        <field name="domain">[('unit_id', '!=', False)]</field>
+    </record>
+
+    <template id="reservation_document">
+        <t t-call="newsky_theme.doc_layout">
+            <t t-set="doc_title">Unit Reservation Form</t>
+            <t t-set="doc_subtitle" t-value="o.unit_id.re_project_id.name"/>
+            <t t-set="doc_ref" t-value="o.name"/>
+            <t t-set="doc_date" t-value="o.reservation_date or o.date_order"/>
+            <t t-set="money" t-value="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+
+            <t t-call="newsky_theme.customer_unit">
+                <t t-set="partner" t-value="o.partner_id"/>
+                <t t-set="unit" t-value="o.unit_id"/>
+            </t>
+
+            <div class="ns-h">Financial Data</div>
+            <table class="ns-kpi">
+                <tr>
+                    <td class="c ns-navy"><div class="l">Unit Value</div><div class="n" t-out="o.total_amount" t-options="money"/></td>
+                    <td class="g"/>
+                    <td class="c ns-gold"><div class="l">Reservation Payment</div><div class="n" t-out="o.hold_amount" t-options="{'widget': 'monetary', 'display_currency': o.hold_currency_id or o.currency_id}"/></td>
+                    <td class="g"/>
+                    <td class="c ns-sky"><div class="l">Payment System</div><div class="n" t-out="o.payment_plan_id.name or '—'"/></td>
+                </tr>
+            </table>
+            <table class="ns-box" style="margin-top:8px;">
+                <tr>
+                    <td class="k">Reservation Method</td><td class="v" t-out="o.reservation_method_id.name or '—'"/>
+                    <td class="k">Contract Date</td>
+                    <td class="v"><span t-if="o.contract_date" class="ns-ltr" t-out="o.contract_date" t-options="{'widget': 'date', 'format': 'dd/MM/yyyy'}"/><t t-else="">—</t></td>
+                </tr>
+            </table>
+
+            <div class="ns-h">Sales Management</div>
+            <t t-set="has_teams" t-value="'sale_person2_sale_team' in o"/>
+            <t t-set="sellers" t-value="[(o.user_id.name, o.team_id.user_id.name), (o.sale_person2_id.name, has_teams and o.sale_person2_sale_team.name), (o.sale_person3_id.name, has_teams and o.sale_person3_sale_team.name)]"/>
+            <table class="ns-box">
+                <tr t-foreach="[s for s in sellers if s[0]]" t-as="seller">
+                    <td class="k">Salesperson <t t-if="seller_size &gt; 1" t-out="seller_index + 1"/></td><td class="v" t-out="seller[0]"/>
+                    <td class="k">Manager / Team</td><td class="v" t-out="seller[1] or '—'"/>
+                </tr>
+                <tr t-if="o.broker_id">
+                    <td class="k">Marketing Company</td><td class="v" t-out="o.broker_id.name"/>
+                    <td class="k">Company Officers</td><td class="v" t-out="' / '.join(n for n in (o.broker_sales_id.name, o.broker_manager_id.name) if n) or '—'"/>
+                </tr>
+            </table>
+
+            <div class="ns-h">Reservation Terms</div>
+            <div class="ns-note">
+                1) The reservation is cancelled automatically one week at most after the date of this request if the down payment is not completed.<br/>
+                2) The form is valid only if the receipt carries the stamp of the company.<br/>
+                3) The reservation payment is fully refundable, and the customer may not transfer the reservation form to others.<br/>
+                4) If the contract payment is made and the customer wishes to cancel the contract, 15% of the amount paid is deducted.
+            </div>
+
+            <t t-call="newsky_theme.signatures">
+                <t t-set="sign1">Customer Signature</t>
+                <t t-set="sign2">Sales Management</t>
+                <t t-set="sign3">Finance</t>
+                <t t-set="sign4">Operations</t>
+            </t>
+        </t>
+    </template>
+
+    <!-- same report, new content: whatever calls it by its name keeps working -->
+    <template id="reservation_template_custom" inherit_id="real_estate.reservation_template_custom">
+        <xpath expr="//t[@t-call='web.html_container']" position="replace">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="newsky_theme.reservation_document"/>
+                </t>
+            </t>
+        </xpath>
+    </template>
+</odoo>

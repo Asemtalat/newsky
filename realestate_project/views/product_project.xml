@@ -1,0 +1,50 @@
+<odoo>
+    <data>
+        <record id="account_analytic_account_view_form_inherit_project" model="ir.ui.view">
+            <field name="name">account.analytic.account.form.inherit</field>
+            <field name="model">account.analytic.account</field>
+            <field name="mode">primary</field>
+            <field name="inherit_id" ref="analytic.view_account_analytic_account_form"/>
+            <field name="arch" type="xml">
+
+                <xpath expr="//field[@name='partner_id']" position="after">
+                    <field name="property_account_receivable_id" options="{'no_create':True}" required="1"/>
+
+                </xpath>
+
+            </field>
+        </record>
+
+        <record id="view_account_analytic_account_search_project" model="ir.ui.view">
+            <field name="name">account.analytic.account.search</field>
+            <field name="model">account.analytic.account</field>
+            <field name="arch" type="xml">
+                <search string="Analytic Account">
+                    <field name="name" filter_domain="['|', ('name','ilike',self), ('code','ilike',self)]"
+                           string="Analytic Account"/>
+                    <field name="partner_id"/>
+
+                    <filter string="Archived" domain="[('active', '=', False)]" name="inactive"/>
+                    <group>
+                        <filter string="Associated Partner" name="associatedpartner" domain="[]"
+                                context="{'group_by':'partner_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <menuitem id="real_estate_root_menu"
+                  name="Real Estate"
+                  web_icon="realestate_project,static/description/real_estate.png"
+                  groups="real_estate_security.group_user,real_estate_security.group_manager"
+                  sequence="6"/>
+
+        <menuitem id="real_estate_configuration_menu"
+                  name="Configuration"
+                  parent="real_estate_root_menu"
+                  groups="real_estate_security.group_manager"
+
+                  sequence="100"/>
+
+    </data>
+</odoo>

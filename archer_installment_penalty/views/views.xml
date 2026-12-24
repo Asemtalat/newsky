@@ -1,0 +1,66 @@
+<odoo>
+    <data>
+
+        <record id="installment_penalty_form" model="ir.ui.view">
+            <field name="name">installment.penalty.form</field>
+            <field name="model">installment.penalty</field>
+            <field name="arch" type="xml">
+                <form string="">
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="product_id" placeholder="Penalty Product"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="penalty_percentage"/>
+                                <field name="percentage_period"/>
+                                <field name="grace_period"/>
+                                <field name="penalty_type"/>
+                                <field name="penalty_start"/>
+                            </group>
+                            <group>
+                                <field name="project_id"/>
+                                <field name="phase_id"/>
+                                <field name="account_id"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        <record id="installment_penalty_tree" model="ir.ui.view">
+            <field name="name">installment.penalty.tree</field>
+            <field name="model">installment.penalty</field>
+            <field name="arch" type="xml">
+                <list string="">
+                    <field name="product_id"/>
+                    <field name="penalty_percentage"/>
+                    <field name="percentage_period"/>
+                    <field name="grace_period"/>
+                    <field name="penalty_type"/>
+                    <field name="penalty_start"/>
+                    <field name="project_id"/>
+                    <field name="phase_id"/>
+                    <field name="account_id"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="installment_penalty_action" model="ir.actions.act_window">
+            <field name="name">Installment Penalty</field>
+            <field name="res_model">installment.penalty</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+              <p class="oe_view_nocontent_create">
+                
+              </p><p>
+                
+              </p>
+            </field>
+        </record>
+        <menuitem id="installment_penalty_menu" name="Installment Penalty" parent="realestate_project.real_estate_configuration_menu" action="installment_penalty_action"/>
+    </data>
+</odoo>

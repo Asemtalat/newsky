@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- the shared cheque module keeps its own (green) identity; here its documents take the one of NewSky -->
+    <template id="octa_doc_layout" inherit_id="octa_cheque_management.octa_doc_layout">
+        <xpath expr="//div[hasclass('header')]" position="replace">
+            <t t-call="newsky_theme.doc_header"/>
+        </xpath>
+        <xpath expr="//div[hasclass('octa-doc')]/style" position="after">
+            <style>
+                .octa-doc { font-family:Arial, 'DejaVu Sans', sans-serif; color:#1E293B; font-size:13px; }
+                .octa-title { background:#0F2F57; border-radius:8px; padding:11px 18px; font-size:23px; margin-bottom:10px; }
+                .octa-title .octa-ref { font-size:17px; font-weight:bold; color:#F3D690; }
+                .octa-badge { border:0; border-radius:10px; padding:1px 11px; background:#DCFCE7; color:#166534; }
+                .octa-badge-red { background:#FEE2E2; color:#991B1B; } .octa-badge-warn { background:#FEF3C7; color:#92400E; } .octa-badge-draft { background:#E2E8F0; color:#334155; }
+                .octa-h { color:#0F2F57; font-size:16px; border-bottom:0; border-<t t-out="start"/>:5px solid #C79A3B; padding:0 9px; margin:14px 0 6px 0; }
+                table.octa-meta { border:1px solid #D5DFEA; }
+                table.octa-meta td { padding:6px 11px; border-color:#E8EEF5; } table.octa-meta td.k { background:#F5F9FD; color:#64748B; }
+                table.octa-tbl { border:1px solid #D5DFEA; }
+                table.octa-tbl th { background:#1B6FA8; color:#FFFFFF; border:1px solid #3C88BC; padding:6px 5px; }
+                table.octa-tbl td { border-color:#E1E9F1; padding:5px; }
+                table.octa-tbl tr.octa-total td { background:#E6EFF8; color:#0F2F57; border-top:2px solid #0F2F57; }
+                .octa-note { background:#F5F9FD; border-color:#D5DFEA; border-radius:8px; padding:9px 14px; font-size:12px; }
+                .octa-warn { border-radius:8px; padding:9px 14px; font-size:12px; }
+                .octa-words { background:#FBF6EA; border:1px solid #E7D5A9; border-radius:8px; padding:8px 14px; color:#5E4511; margin-top:10px; }
+                table.octa-sign td { color:#0F2F57; font-weight:bold; }
+                table.octa-sign td div.line { border-top:1px dashed #64748B; }
+            </style>
+        </xpath>
+        <xpath expr="//div[hasclass('footer')]/table" position="attributes">
+            <attribute name="t-attf-style">width:100%; direction:#{dir}; border:0; border-top:2px solid #C79A3B; border-collapse:collapse; font-size:10px; color:#64748B; font-family:Arial, 'DejaVu Sans', sans-serif;</attribute>
+        </xpath>
+    </template>
+    <record id="octa_cheque_management.paperformat_octa_portrait" model="report.paperformat">
+        <field name="margin_top">27</field>
+        <field name="header_spacing">18</field>
+    </record>
+    <record id="octa_cheque_management.paperformat_octa_landscape" model="report.paperformat">
+        <field name="margin_top">27</field>
+        <field name="header_spacing">18</field>
+    </record>
+</odoo>

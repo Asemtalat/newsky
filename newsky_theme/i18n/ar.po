@@ -1,0 +1,750 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: newsky_theme
+#. odoo-python
+#: code:addons/newsky_theme/models/report_data.py:0
+msgid "%s Invoice"
+msgstr "فاتورة %s"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+msgid ", valid until"
+msgstr "، وهو سارٍ حتى"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.reservation_document
+msgid ""
+"1) The reservation is cancelled automatically one week at most after the date of this request if the down payment is not completed.<br/>\n"
+"                2) The form is valid only if the receipt carries the stamp of the company.<br/>\n"
+"                3) The reservation payment is fully refundable, and the customer may not transfer the reservation form to others.<br/>\n"
+"                4) If the contract payment is made and the customer wishes to cancel the contract, 15% of the amount paid is deducted."
+msgstr ""
+"١) سيتم إلغاء الحجز تلقائيًا بعد مرور أسبوع من تاريخ هذا الطلب كحد أقصى في حالة عدم استكمال الدفعة المقدمة.<br/>\n"
+"                ٢) لا يُعتد بالاستمارة إلا إذا كان الإيصال مختومًا بختم الشركة.<br/>\n"
+"                ٣) دفعة الحجز مستردة بالكامل، ولا يحق للعميل التنازل عن استمارة الحجز للغير.<br/>\n"
+"                ٤) في حالة سداد دفعة التعاقد والرغبة في إلغاء التعاقد يتم خصم 15% من المبلغ المدفوع."
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+msgid ""
+"<span style=\"font-weight:normal; color:#64748B;\">(payments not linked to an installment "
+"yet)</span>"
+msgstr "<span style=\"font-weight:normal; color:#64748B;\">(مدفوعات لم تُربط بقسط بعد)</span>"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.invoice_document
+msgid "Accountant"
+msgstr "المحاسب"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.customer_unit
+msgid "Address"
+msgstr "العنوان"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+#: model_terms:ir.ui.view,arch_db:newsky_theme.invoice_document
+msgid "Amount"
+msgstr "القيمة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+msgid "Amount Paid"
+msgstr "المبلغ المدفوع"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+msgid "Amount Received"
+msgstr "المبلغ المستلم"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.invoice_document
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+msgid "Amount in words:"
+msgstr "فقط وقدره:"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.eoi_form
+msgid "Amounts"
+msgstr "المبالغ"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.penalty_form
+msgid "Applied On"
+msgstr "تُطبَّق على"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.customer_unit
+msgid "Area"
+msgstr "المساحة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.unit_form
+msgid "Area &amp; Price"
+msgstr "المساحة والسعر"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.project_form
+msgid "Areas &amp; Delivery"
+msgstr "المساحات والتسليم"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+msgid "Balance Due from Customer"
+msgstr "المتبقي على العميل"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.customer_unit
+msgid "Building"
+msgstr "المبنى"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.building_form
+msgid "Building Data"
+msgstr "بيانات المبنى"
+
+#. module: newsky_theme
+#. odoo-python
+#: code:addons/newsky_theme/models/report_data.py:0
+msgid "Cancellation Penalty"
+msgstr "غرامة الإلغاء"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+msgid "Cash / Bank"
+msgstr "الخزنة / البنك"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+msgid "Cashier"
+msgstr "أمين الخزنة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.reservation_document
+msgid "Company Officers"
+msgstr "مسئولو الشركة"
+
+#. module: newsky_theme
+#: model:ir.model,name:newsky_theme.model_res_partner
+msgid "Contact"
+msgstr "جهة الاتصال"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.reservation_document
+msgid "Contract Date"
+msgstr "تاريخ التعاقد"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.invoice_document
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+msgid "Contract No."
+msgstr "رقم العقد"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+msgid "Contract Statement and Payment Plan"
+msgstr "بيان التعاقد وخطة السداد"
+
+#. module: newsky_theme
+#. odoo-python
+#: code:addons/newsky_theme/models/report_data.py:0
+msgid "Contracting Payment"
+msgstr "دفعة تعاقد"
+
+#. module: newsky_theme
+#. odoo-python
+#: code:addons/newsky_theme/models/report_data.py:0
+msgid "Credit Note"
+msgstr "إشعار دائن"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+#: model_terms:ir.ui.view,arch_db:newsky_theme.sale_order_form
+msgid "Customer"
+msgstr "العميل"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.eoi_form
+msgid "Customer &amp; Project"
+msgstr "العميل والمشروع"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.customer_unit
+msgid "Customer Data"
+msgstr "بيانات العميل"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+#: model_terms:ir.ui.view,arch_db:newsky_theme.reservation_document
+msgid "Customer Signature"
+msgstr "توقيع العميل"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.doc_layout
+msgid "Date:"
+msgstr "التاريخ:"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.sale_order_form
+msgid "Dates"
+msgstr "التواريخ"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.unit_form
+msgid "Delivery &amp; Licenses"
+msgstr "التسليم والتراخيص"
+
+#. module: newsky_theme
+#. odoo-python
+#: code:addons/newsky_theme/models/report_data.py:0
+msgid "Delivery Payment"
+msgstr "دفعة استلام"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+#: model_terms:ir.ui.view,arch_db:newsky_theme.invoice_document
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+msgid "Description"
+msgstr "البيان"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.unit_form
+msgid "Design &amp; Rooms"
+msgstr "التصميم والغرف"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.invoice_document
+msgid "Details"
+msgstr "التفاصيل"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+#: model_terms:ir.ui.view,arch_db:newsky_theme.discount_form
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_plan_form
+msgid "Discount"
+msgstr "الخصم"
+
+#. module: newsky_theme
+#: model:ir.model.fields,field_description:newsky_theme.field_account_move__display_name
+#: model:ir.model.fields,field_description:newsky_theme.field_account_payment__display_name
+#: model:ir.model.fields,field_description:newsky_theme.field_ir_actions_report__display_name
+#: model:ir.model.fields,field_description:newsky_theme.field_res_partner__display_name
+#: model:ir.model.fields,field_description:newsky_theme.field_sale_order__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.invoice_document
+msgid "Document Data"
+msgstr "بيانات المستند"
+
+#. module: newsky_theme
+#. odoo-python
+#: code:addons/newsky_theme/models/report_data.py:0
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.invoice_document
+msgid "Draft — not approved by Finance."
+msgstr "مسودة — غير معتمدة من الإدارة المالية."
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+msgid "Draft — not proof of payment."
+msgstr "مسودة — لا تُعد إثبات سداد."
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+#: model_terms:ir.ui.view,arch_db:newsky_theme.invoice_document
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+msgid "Due Date"
+msgstr "الاستحقاق"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.customer_unit
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+#. module: newsky_theme
+#. odoo-python
+#: code:addons/newsky_theme/models/report_data.py:0
+msgid "Expression of Interest"
+msgstr "إبداء رغبة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+#: model_terms:ir.ui.view,arch_db:newsky_theme.invoice_document
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+#: model_terms:ir.ui.view,arch_db:newsky_theme.reservation_document
+msgid "Finance"
+msgstr "الإدارة المالية"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.reservation_document
+msgid "Financial Data"
+msgstr "البيانات المالية"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+msgid "Financial Summary"
+msgstr "الملخص المالي"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.customer_unit
+msgid "Floor"
+msgstr "الدور"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+msgid "For"
+msgstr "وذلك عن"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.invoice_document
+msgid "For Installment"
+msgstr "عن القسط"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.hold_form
+msgid "Hold Details"
+msgstr "تفاصيل التعليق"
+
+#. module: newsky_theme
+#: model:ir.model.fields,field_description:newsky_theme.field_account_move__id
+#: model:ir.model.fields,field_description:newsky_theme.field_account_payment__id
+#: model:ir.model.fields,field_description:newsky_theme.field_ir_actions_report__id
+#: model:ir.model.fields,field_description:newsky_theme.field_res_partner__id
+#: model:ir.model.fields,field_description:newsky_theme.field_sale_order__id
+msgid "ID"
+msgstr "المُعرف"
+
+#. module: newsky_theme
+#. odoo-python
+#: code:addons/newsky_theme/models/report_data.py:0
+msgid "Installment"
+msgstr "قسط"
+
+#. module: newsky_theme
+#. odoo-python
+#: code:addons/newsky_theme/models/report_data.py:0
+msgid "Installment %s"
+msgstr "قسط رقم %s"
+
+#. module: newsky_theme
+#. odoo-python
+#: code:addons/newsky_theme/models/report_data.py:0
+msgid "Invoice"
+msgstr "الفاتورة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+msgid "Invoice Amount"
+msgstr "قيمة الفاتورة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+msgid "Invoice No."
+msgstr "رقم الفاتورة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+msgid "Invoices Settled by This Receipt"
+msgstr "الفواتير المسددة بهذا السند"
+
+#. module: newsky_theme
+#: model:ir.model,name:newsky_theme.model_account_move
+msgid "Journal Entry"
+msgstr "قيد اليومية"
+
+#. module: newsky_theme
+#. odoo-python
+#: code:addons/newsky_theme/models/report_data.py:0
+#: model_terms:ir.ui.view,arch_db:newsky_theme.invoice_document
+msgid "Late"
+msgstr "متأخر"
+
+#. module: newsky_theme
+#. odoo-python
+#: code:addons/newsky_theme/models/report_data.py:0
+msgid "Late Penalty"
+msgstr "غرامة تأخير"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.doc_header
+msgid "Logo"
+msgstr "الشعار"
+
+#. module: newsky_theme
+#. odoo-python
+#: code:addons/newsky_theme/models/report_data.py:0
+msgid "Maintenance"
+msgstr "الصيانة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.reservation_document
+msgid "Manager / Team"
+msgstr "المدير / الفريق"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.reservation_document
+msgid "Marketing Company"
+msgstr "شركة التسويق"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.customer_unit
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+msgid "Mobile"
+msgstr "الموبايل"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.customer_unit
+msgid "Name"
+msgstr "الاسم"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.customer_unit
+msgid "National ID / Passport"
+msgstr "الرقم القومي / الجواز"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+#: model_terms:ir.ui.view,arch_db:newsky_theme.invoice_document
+msgid "No."
+msgstr "م"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.discount_form
+msgid "Offer &amp; Unit"
+msgstr "العرض والوحدة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.reservation_document
+msgid "Operations"
+msgstr "إدارة العمليات"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+msgid "Overdue to Date"
+msgstr "متأخرات حتى اليوم"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.doc_footer
+msgid "Page <span class=\"page\"/> of <span class=\"topage\"/>"
+msgstr "صفحة <span class=\"page\"/> من <span class=\"topage\"/>"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+msgid "Paid To"
+msgstr "صرفنا إلى"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+msgid "Paid, Not Allocated"
+msgstr "مدفوع تحت التسوية"
+
+#. module: newsky_theme
+#. odoo-python
+#: code:addons/newsky_theme/models/report_data.py:0
+msgid "Partially Paid"
+msgstr "مسدد جزئيًا"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+msgid "Payment Method"
+msgstr "طريقة الدفع"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+msgid "Payment Plan Total"
+msgstr "إجمالي خطة السداد"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+msgid "Payment Schedule"
+msgstr "جدول السداد"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.reservation_document
+msgid "Payment System"
+msgstr "نظام السداد"
+
+#. module: newsky_theme
+#. odoo-python
+#: code:addons/newsky_theme/models/report_data.py:0
+msgid "Payment Voucher"
+msgstr "سند صرف"
+
+#. module: newsky_theme
+#: model:ir.model,name:newsky_theme.model_account_payment
+msgid "Payments"
+msgstr "المدفوعات"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.penalty_form
+msgid "Penalty Rule"
+msgstr "قاعدة الغرامة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_form
+msgid "Penalty, Upgrade & Cancellation"
+msgstr "الغرامة والترقية والإلغاء"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+msgid "Percentage"
+msgstr "النسبة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.phase_form
+msgid "Phase Data"
+msgstr "بيانات المرحلة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.sale_order_form
+msgid "Price & Payment Plan"
+msgstr "السعر وخطة السداد"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.unit_form
+msgid "Price per Meter"
+msgstr "سعر المتر"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.customer_unit
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+msgid "Project"
+msgstr "المشروع"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.project_form
+msgid "Project Data"
+msgstr "بيانات المشروع"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.unit_form
+msgid "Property Owner"
+msgstr "مالك الوحدة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+msgid "Receipt Data"
+msgstr "بيانات السند"
+
+#. module: newsky_theme
+#. odoo-python
+#: code:addons/newsky_theme/models/report_data.py:0
+msgid "Receipt Voucher"
+msgstr "سند قبض"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+msgid "Received From"
+msgstr "مستلمة من"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.invoice_document
+msgid "Receiver"
+msgstr "المستلم"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+msgid "Receiver Signature"
+msgstr "توقيع المستلم"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.invoice_document
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+msgid "Remaining"
+msgstr "المتبقي"
+
+#. module: newsky_theme
+#: model:ir.model,name:newsky_theme.model_ir_actions_report
+msgid "Report Action"
+msgstr "إجراء التقرير"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.sale_order_form
+msgid "Reservation"
+msgstr "الحجز"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.project_form
+msgid "Reservation & Payment"
+msgstr "الحجز والسداد"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.reservation_document
+msgid "Reservation Method"
+msgstr "طريقة الحجز"
+
+#. module: newsky_theme
+#. odoo-python
+#: code:addons/newsky_theme/models/report_data.py:0
+#: model_terms:ir.ui.view,arch_db:newsky_theme.reservation_document
+msgid "Reservation Payment"
+msgstr "دفعة الحجز"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.reservation_document
+msgid "Reservation Terms"
+msgstr "شروط الحجز"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.sale_order_form
+msgid "Sales & Marketing"
+msgstr "البيع والتسويق"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+#: model_terms:ir.ui.view,arch_db:newsky_theme.reservation_document
+msgid "Sales Management"
+msgstr "إدارة المبيعات"
+
+#. module: newsky_theme
+#: model:ir.model,name:newsky_theme.model_sale_order
+msgid "Sales Order"
+msgstr "أمر البيع"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+msgid "Sales Representative"
+msgstr "مسئول المبيعات"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.reservation_document
+msgid "Salesperson"
+msgstr "مسئول البيع"
+
+#. module: newsky_theme
+#. odoo-python
+#: code:addons/newsky_theme/models/report_data.py:0
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+#: model_terms:ir.ui.view,arch_db:newsky_theme.invoice_document
+msgid "Settled"
+msgstr "مسدد"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+msgid "Status"
+msgstr "الحالة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.invoice_document
+msgid "Taxes"
+msgstr "الضرائب"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+#: model_terms:ir.ui.view,arch_db:newsky_theme.invoice_document
+msgid "This document is cancelled and not valid."
+msgstr "هذا المستند ملغى ولا يُعتد به."
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+msgid "This offer is indicative and does not reserve the unit"
+msgstr "هذا العرض استرشادي ولا يُعد حجزًا للوحدة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+msgid "This receipt is cancelled and not valid."
+msgstr "هذا السند ملغى ولا يُعتد به."
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+#: model_terms:ir.ui.view,arch_db:newsky_theme.invoice_document
+msgid "Total"
+msgstr "الإجمالي"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+msgid "Total:"
+msgstr "الإجمالي:"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
+#: model_terms:ir.ui.view,arch_db:newsky_theme.sale_order_form
+msgid "Unit"
+msgstr "الوحدة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.hold_form
+msgid "Unit &amp; Customer"
+msgstr "الوحدة والعميل"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.customer_unit
+msgid "Unit Code"
+msgstr "كود الوحدة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.customer_unit
+#: model_terms:ir.ui.view,arch_db:newsky_theme.unit_form
+msgid "Unit Data"
+msgstr "بيانات الوحدة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+msgid "Unit Offer"
+msgstr "عرض سعر وحدة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+msgid "Unit Price"
+msgstr "سعر الوحدة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.reservation_document
+msgid "Unit Reservation Form"
+msgstr "استمارة حجز وحدة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.customer_unit
+msgid "Unit Type"
+msgstr "نوع الوحدة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.reservation_document
+msgid "Unit Value"
+msgstr "قيمة الوحدة"
+
+#. module: newsky_theme
+#. odoo-python
+#: code:addons/newsky_theme/models/report_data.py:0
+msgid "Upcoming"
+msgstr "قادم"
+
+#. module: newsky_theme
+#. odoo-python
+#: code:addons/newsky_theme/models/report_data.py:0
+msgid "Utility Invoice"
+msgstr "فاتورة مرافق"
+
+#. module: newsky_theme
+#. odoo-python
+#: code:addons/newsky_theme/models/report_data.py:0
+msgid "Waiver Fees"
+msgstr "رسوم تنازل"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.customer_unit
+msgid "m²"
+msgstr "م²"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+msgid "payments)"
+msgstr "دفعات)"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.doc_footer
+msgid "|  Tax ID:"
+msgstr "|  رقم التسجيل الضريبي:"

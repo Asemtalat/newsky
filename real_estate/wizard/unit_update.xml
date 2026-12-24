@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="unit_update_view_form" model="ir.ui.view">
+            <field name="name">unit.update.name</field>
+            <field name="model">unit.update</field>
+            <field name="arch" type="xml">
+                <form string="">
+                    <sheet>
+                        <group>
+                            <field name="type" widget="radio"/>
+                        </group>
+                        <group>
+                            <group invisible="type == 'direct'">
+                                <label for="unit_area" string="Unit Area"/>
+                                <div class="o_row">
+                                    <field name="unit_area" style="width:30%"/>
+                                    <span>Price/Meter</span>
+                                    <field name="unit_meter_price" class="oe_inline" widget="monetary"/>
+                                </div>
+
+                                <field name="min_deposit_amount"/>
+                            </group>
+                            <group invisible="type == 'not_direct'">
+                                <field name="sale_price"/>
+                            </group>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <div invisible="type == 'direct'">
+                            <field name="privilege_ids">
+                                <list editable="top">
+                                    <field name="privilege_id"/>
+                                    <field name="percent"/>
+                                </list>
+                            </field>
+                        </div>
+                        <div invisible="type == 'direct'">
+                            <field name="utility_ids">
+                                <list editable="top">
+                                    <field name="utility_id"/>
+                                    <field name="price"/>
+                                </list>
+                            </field>
+                        </div>
+
+                        <notebook>
+                            <page string="Units">
+                                <field name="product_ids"/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <footer>
+                        <button string="Update" name="action_update_unit_data" class="btn-primary" type="object"/>
+                        <button string="Cancel" class="btn-default" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="unit_update_window_action" model="ir.actions.act_window">
+            <field name="name">Unit Update</field>
+            <field name="res_model">unit.update</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+        <menuitem id="unit_update_menu"
+                  name="Unit Update"
+                  parent="realestate_project.real_estate_configuration_menu"
+                  action="unit_update_window_action"
+                  sequence="10"
+        />
+
+    </data>
+</odoo>

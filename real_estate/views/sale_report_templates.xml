@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_saleorder_document" inherit_id="sale.report_saleorder_document">
+
+        <xpath expr="//table[hasclass('o_main_table')]" position="attributes">
+            <attribute name="t-if">not doc.unit_id</attribute>
+        </xpath>
+        <xpath expr="//table[hasclass('o_main_table')]" position="after">
+            <table class="table table-sm o_unit_table" t-if="doc.unit_id">
+                <thead>
+                    <tr>
+                        <t t-set="colspan" t-value="6"/>
+                        <th class="text-start">Description</th>
+                        <th class="text-start">Type</th>
+                        <th class="text-start">Due Date</th>
+                        <th class="text-start">Percentage</th>
+                        <th class="text-end">Sub Total</th>
+                    </tr>
+                </thead>
+                <tbody class="sale_tbody">
+
+                    <t t-set="current_subtotal" t-value="0"/>
+
+                    <t t-foreach="doc.order_line" t-as="line">
+
+                        <t t-set="current_subtotal" t-value="current_subtotal + line.price_subtotal"/>
+
+                        <tr t-att-class="'bg-200 fw-bold o_line_section' if line.display_type == 'line_section' else 'fst-italic o_line_note' if line.display_type == 'line_note' else ''">
+                            <t t-if="line.display_type == 'line_section'">
+                                <td t-att-colspan="colspan">
+                                    <span t-field="line.name"/>
+                                </td>
+                                <t t-set="current_section" t-value="line"/>
+                                <t t-set="current_subtotal" t-value="0"/>
+                            </t>
+                            <t t-elif="line.display_type == 'line_note'">
+                                <td t-att-colspan="colspan">
+                                    <span t-field="line.name"/>
+                                </td>
+                            </t>
+                            <t t-else="">
+                                <td>
+                                    <span t-field="line.name"/>
+                                </td>
+                                <td class="text-start">
+                                    <span t-field="line.pay_type"/>
+                                </td>
+                                <td class="text-start">
+                                    <span t-field="line.start_date"/>
+                                </td>
+                                <td class="text-start">
+                                    <span t-field="line.percentage"/>
+                                </td>
+
+                                <td class="text-end o_price_total">
+                                    <span t-field="line.price_subtotal"/>
+                                </td>
+                            </t>
+
+                        </tr>
+
+                        <t t-if="current_section and (line_last or not line_last and doc.order_line[line_index+1].display_type == 'line_section')">
+                            <tr class="is-subtotal text-end">
+                                <td t-att-colspan="colspan">
+                                    <strong class="mr16">Subtotal</strong>
+                                    <span
+                                            t-out="current_subtotal"
+                                            t-options='{"widget": "monetary", "display_currency": doc.currency_id}'
+                                    />
+                                </td>
+                            </tr>
+                        </t>
+                    </t>
+                </tbody>
+            </table>
+        </xpath>
+    </template>
+</odoo>

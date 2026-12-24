@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="crm_view_form2" model="ir.ui.view">
+            <field name="name">crm.lead</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="sale_crm.crm_case_form_view_oppor"/>
+            <field name="arch" type="xml">
+                <xpath expr="//button[@name='action_sale_quotations_new']" position="attributes">
+                    <attribute name="string">Create Offer</attribute>
+                </xpath>
+
+            </field>
+        </record>
+
+        <record id="crm_case_form_view_leads_inherited" model="ir.ui.view">
+            <field name="name">crm.lead</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//header" position="inside">
+                    <button name="create_eoi_request" type="object" string="Create EOI" invisible="eoi_id"/>
+                </xpath>
+                <xpath expr="//sheet" position="inside">
+                    <field name="is_booked_unit" invisible="1"/>
+                    <field name="converted_to_opp" invisible="1"/>
+                    <widget name="web_ribbon" title="Unit Booked" bg_color="text-bg-danger" invisible="not is_booked_unit"/>
+                </xpath>
+                <xpath expr="//group[@name='opportunity_partner']/field[@name='partner_id']" position="attributes">
+                    <attribute name="readonly">id and partner_id</attribute>
+                </xpath>
+                <xpath expr="//group[@name='opportunity_partner']/field[@name='partner_id']" position="after">
+                    <field name="id" invisible="1"/>
+                    <field name="CloseDateState"/>
+                </xpath>
+                <xpath expr="//group[@name='opportunity_partner']" position="inside">
+                    <field name="mobile" widget="phone" required="type == 'opportunity'"/>
+                    <field name="is_international_number"/>
+                    <field name="partner_national_id"/>
+                    <field name="eoi_id" readonly="1"/>
+                    <field name="broker_id" options="{'no_create': True}" domain="[('broker', '=', True)]"/>
+                    <field name="broker_manager_id" options="{'no_create': True}" domain="[('parent_id', '=', broker_id)]"/>
+                    <field name="broker_sales_id" options="{'no_create': True}" domain="[('broker', '=', True)]"/>
+                </xpath>
+                <xpath expr="//group[@name='lead_info']" position="inside">
+                    <field name="mobile" widget="phone"/>
+                    <field name="is_international_number"/>
+                    <field name="partner_national_id"/>
+                </xpath>
+                <xpath expr="//group[@name='lead_priority']" position="inside">
+                    <field name="broker_id" options="{'no_create': True}" domain="[('broker', '=', True)]"/>
+                    <field name="broker_manager_id" options="{'no_create': True}" domain="[('parent_id', '=', broker_id)]"/>
+                    <field name="broker_sales_id" options="{'no_create': True}" domain="[('broker', '=', True)]"/>
+                </xpath>
+                <xpath expr="//page[@name='extra']" position="attributes">
+                    <attribute name="invisible">0</attribute>
+                </xpath>
+                <xpath expr="//page[@name='extra']//field[@name='source_id']" position="after">
+                    <field name="convert_opp_reason" readonly="1" invisible="not convert_opp_reason"/>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

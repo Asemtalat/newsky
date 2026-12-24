@@ -1,0 +1,651 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: real_estate_cheque
+#: model_terms:ir.ui.view,arch_db:real_estate_cheque.sale_order_form_cheques
+msgid "<span class=\"o_stat_text\">Installments Coverage</span>"
+msgstr "<span class=\"o_stat_text\">تغطية الأقساط</span>"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/cheque.py:0
+msgid ""
+"A cheque that covers units of more than one project appears with its full amount in each project."
+msgstr "الشيك الذي يغطي وحدات من أكثر من مشروع يظهر بقيمته الكاملة عند كل مشروع."
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard_line__allocation_id
+msgid "Allocation"
+msgstr "التخصيص"
+
+#. module: real_estate_cheque
+#: model:ir.model,name:real_estate_cheque.model_octa_cheque_allocation
+msgid "Allocation of a cheque to an obligation"
+msgstr "تخصيص شيك لالتزام"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard_line__amount
+msgid "Amount"
+msgstr "القيمة"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard__blocked_count
+msgid "Blocked Count"
+msgstr "عدد المحجوب"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard_line__releasable
+msgid "Can Be Stopped"
+msgstr "قابل للإيقاف"
+
+#. module: real_estate_cheque
+#: model:ir.model,name:real_estate_cheque.model_octa_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard_line__cheque_id
+msgid "Cheque"
+msgstr "الشيك"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard_line__cheque_date
+msgid "Cheque Date"
+msgstr "تاريخ الشيك"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard_line__cheque_number
+msgid "Cheque Number"
+msgstr "رقم الشيك"
+
+#. module: real_estate_cheque
+#: model:ir.model,name:real_estate_cheque.model_octa_cheque_receipt_batch
+msgid "Cheque Receipt"
+msgstr "محضر استلام شيكات"
+
+#. module: real_estate_cheque
+#: model:ir.model,name:real_estate_cheque.model_octa_cheque_report_wizard
+msgid "Cheque Statements and Reports"
+msgstr "كشوف وتقارير الشيكات"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard__line_ids
+#: model:ir.model.fields,field_description:real_estate_cheque.field_sale_order_line__cheque_status
+msgid "Cheques"
+msgstr "الشيكات"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/sale_order.py:0
+msgid "Cheques of contract %s"
+msgstr "شيكات العقد %s"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/wizard/contract_cheque_wizard.py:0
+msgid "Cheques to Return or Reallocate"
+msgstr "شيكات للرد أو إعادة التخصيص"
+
+#. module: real_estate_cheque
+#: model_terms:ir.ui.view,arch_db:real_estate_cheque.re_contract_cheque_wizard_form
+msgid "Close"
+msgstr "إغلاق"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/allocation.py:0
+msgid "Confirm that the original reached the custody of the company first."
+msgstr "أكّد وصول الأصل إلى عهدة الشركة أولًا."
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_octa_cheque_obligation__re_order_id
+#: model:ir.model.fields,field_description:real_estate_cheque.field_octa_cheque_receipt_batch__re_order_id
+#: model:ir.model.fields,field_description:real_estate_cheque.field_octa_cheque_receipt_suggest__re_order_id
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard__order_id
+msgid "Contract"
+msgstr "العقد"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/sale_order.py:0
+msgid ""
+"Contract %(order)s has %(count)s cheques that are not closed yet. Open \"Handle Contract Cheques\""
+" to stop the coverage of the cheques in the safe; those at the bank or rejected are handled from "
+"the cheque itself first."
+msgstr ""
+"على العقد %(order)s عدد %(count)s شيك لم يُغلق بعد. افتح «معالجة شيكات العقد» لإيقاف تغطية الشيكات"
+" الموجودة في الخزنة؛ وما كان في البنك أو مرفوضًا يُعالَج من الشيك نفسه أولًا."
+
+#. module: real_estate_cheque
+#: model:ir.model,name:real_estate_cheque.model_re_contract_cheque_wizard_line
+msgid "Contract Cheque Line"
+msgstr "سطر شيك العقد"
+
+#. module: real_estate_cheque
+#: model:ir.model,name:real_estate_cheque.model_re_contract_cheque_wizard
+#: model:ir.model.fields,field_description:real_estate_cheque.field_sale_order__re_cheque_count
+msgid "Contract Cheques"
+msgstr "شيكات العقد"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_octa_cheque_obligation__re_line_id
+msgid "Contract Installment"
+msgstr "قسط العقد"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/obligation.py:0
+msgid "Contracting Payment"
+msgstr "دفعة تعاقد"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields.selection,name:real_estate_cheque.selection__sale_order_line__cheque_status__covered
+msgid "Covered by Cheque"
+msgstr "مغطى بشيك"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard__create_uid
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard_line__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard__create_date
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard_line__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard_line__currency_id
+msgid "Currency"
+msgstr "العملة"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard__partner_id
+msgid "Customer"
+msgstr "العميل"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/obligation.py:0
+msgid "Delivery Payment"
+msgstr "دفعة استلام"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_account_move__display_name
+#: model:ir.model.fields,field_description:real_estate_cheque.field_octa_cheque__display_name
+#: model:ir.model.fields,field_description:real_estate_cheque.field_octa_cheque_allocation__display_name
+#: model:ir.model.fields,field_description:real_estate_cheque.field_octa_cheque_obligation__display_name
+#: model:ir.model.fields,field_description:real_estate_cheque.field_octa_cheque_receipt_batch__display_name
+#: model:ir.model.fields,field_description:real_estate_cheque.field_octa_cheque_receipt_suggest__display_name
+#: model:ir.model.fields,field_description:real_estate_cheque.field_octa_cheque_report_wizard__display_name
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard__display_name
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard_line__display_name
+#: model:ir.model.fields,field_description:real_estate_cheque.field_sale_order__display_name
+#: model:ir.model.fields,field_description:real_estate_cheque.field_sale_order_line__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/allocation.py:0
+msgid "Draft (not approved)"
+msgstr "مسودة (غير معتمد)"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/allocation.py:0
+msgid "End the effect of the substitute settlement with its actions first."
+msgstr "أنهِ أثر السداد البديل بإجراءاته أولًا."
+
+#. module: real_estate_cheque
+#: model_terms:ir.ui.view,arch_db:real_estate_cheque.re_contract_cheque_wizard_form
+msgid "Example: contract cancelled at the request of the customer"
+msgstr "مثال: إلغاء العقد بناءً على طلب العميل"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/obligation.py:0
+msgid "Expression of Interest"
+msgstr "إبداء رغبة"
+
+#. module: real_estate_cheque
+#: model_terms:ir.ui.view,arch_db:real_estate_cheque.re_contract_cheque_wizard_form
+#: model_terms:ir.ui.view,arch_db:real_estate_cheque.sale_order_form_cheques
+msgid "Handle Contract Cheques"
+msgstr "معالجة شيكات العقد"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/sale_order.py:0
+msgid "Handle the cheques of contract %s"
+msgstr "معالجة شيكات العقد %s"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/wizard/contract_cheque_wizard.py:0
+msgid "Handling of contract %(order)s: %(reason)s"
+msgstr "معالجة العقد %(order)s: %(reason)s"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/allocation.py:0
+msgid "Has a Substitute Settlement"
+msgstr "عليه سداد بديل"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_account_move__id
+#: model:ir.model.fields,field_description:real_estate_cheque.field_octa_cheque__id
+#: model:ir.model.fields,field_description:real_estate_cheque.field_octa_cheque_allocation__id
+#: model:ir.model.fields,field_description:real_estate_cheque.field_octa_cheque_obligation__id
+#: model:ir.model.fields,field_description:real_estate_cheque.field_octa_cheque_receipt_batch__id
+#: model:ir.model.fields,field_description:real_estate_cheque.field_octa_cheque_receipt_suggest__id
+#: model:ir.model.fields,field_description:real_estate_cheque.field_octa_cheque_report_wizard__id
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard__id
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard_line__id
+#: model:ir.model.fields,field_description:real_estate_cheque.field_sale_order__id
+#: model:ir.model.fields,field_description:real_estate_cheque.field_sale_order_line__id
+msgid "ID"
+msgstr "المُعرف"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/allocation.py:0
+msgid "In the Company Custody"
+msgstr "في عهدة الشركة"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/obligation.py:0
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard_line__obligation_id
+msgid "Installment"
+msgstr "قسط"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_octa_cheque_obligation__re_source_live
+msgid "Installment Open?"
+msgstr "القسط قائم؟"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/sale_order.py:0
+msgid "Installments coverage of contract %s"
+msgstr "تغطية أقساط العقد %s"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/sale_order.py:0
+msgid ""
+"Installments of the contract are in a cheque receipt that is not complete (%s): complete the "
+"receipt or cancel it first."
+msgstr "للعقد أقساط في محضر استلام شيكات لم يكتمل (%s): أكمل المحضر أو ألغه أولًا."
+
+#. module: real_estate_cheque
+#: model:ir.model,name:real_estate_cheque.model_account_move
+msgid "Journal Entry"
+msgstr "قيد اليومية"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,help:real_estate_cheque.field_re_contract_cheque_wizard_line__cheque_number
+msgid ""
+"Kept as text with its leading zeros, as written on the cheque. For an outgoing cheque it comes "
+"from the cheque book leaf on approval."
+msgstr "يُحفظ كنص بأصفاره كما هو مكتوب على الورقة. الصادر يأخذه من ورقة الدفتر عند الاعتماد."
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard__write_uid
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard_line__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard__write_date
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard_line__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,help:real_estate_cheque.field_octa_cheque_receipt_suggest__re_order_id
+msgid "Leave it empty to show the installments of all the contracts of the customer."
+msgstr "اتركه فارغًا لعرض أقساط العميل من كل عقوده."
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/allocation.py:0
+msgid "Lost / Damaged"
+msgstr "مفقود / تالف"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/obligation.py:0
+msgid "Maintenance"
+msgstr "الصيانة"
+
+#. module: real_estate_cheque
+#: model:ir.model,name:real_estate_cheque.model_octa_cheque_obligation
+msgid "Obligation (installment / due)"
+msgstr "التزام (قسط / مستحق)"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/allocation.py:0
+msgid "Outside the Company Custody"
+msgstr "خارج عهدة الشركة"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields.selection,name:real_estate_cheque.selection__sale_order_line__cheque_status__partial
+msgid "Partial Coverage"
+msgstr "تغطية جزئية"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_octa_cheque_obligation__re_pay_type
+msgid "Payment Type"
+msgstr "نوع الدفعة"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard_line__status
+msgid "Position"
+msgstr "الموقف"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/cheque.py:0
+#: model:ir.model.fields,field_description:real_estate_cheque.field_octa_cheque_obligation__re_project_id
+#: model:ir.model.fields,field_description:real_estate_cheque.field_octa_cheque_report_wizard__re_project_id
+#: model_terms:ir.ui.view,arch_db:real_estate_cheque.octa_obligation_search
+msgid "Project"
+msgstr "المشروع"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/cheque.py:0
+msgid "Project: %s"
+msgstr "المشروع: %s"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_octa_cheque__re_project_ids
+msgid "Projects"
+msgstr "المشاريع"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_sale_order__re_cheque_ready
+msgid "Re Cheque Ready"
+msgstr "الشيكات جاهزة"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard__reason
+msgid "Reason"
+msgstr "السبب"
+
+#. module: real_estate_cheque
+#: model_terms:ir.ui.view,arch_db:real_estate_cheque.sale_order_form_cheques
+msgid "Receive Contract Cheques"
+msgstr "استلام شيكات العقد"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/sale_order.py:0
+msgid "Receive the cheques of contract %s"
+msgstr "استلام شيكات العقد %s"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/allocation.py:0
+msgid "Record that the original was found, or close the loss file first."
+msgstr "سجّل العثور على الأصل أو أنهِ ملف الفقد أولًا."
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/allocation.py:0
+msgid "Rejected"
+msgstr "مرفوض"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields.selection,name:real_estate_cheque.selection__sale_order_line__cheque_status__rejected
+msgid "Rejected Cheque"
+msgstr "شيك مرفوض"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_sale_order__re_cheque_rejected_count
+msgid "Rejected Cheques"
+msgstr "شيكات مرفوضة"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard__release_count
+msgid "Release Count"
+msgstr "عدد المتاح إلغاؤه"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/allocation.py:0
+msgid ""
+"Request the withdrawal of the cheque from the bank, then confirm the recovery of the original."
+msgstr "اطلب سحب الشيك من البنك ثم أكّد استرداد الأصل."
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard_line__todo
+msgid "Required"
+msgstr "المطلوب"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/obligation.py:0
+msgid "Reservation Payment"
+msgstr "دفعة الحجز"
+
+#. module: real_estate_cheque
+#: model:ir.model,name:real_estate_cheque.model_sale_order
+msgid "Sales Order"
+msgstr "أمر البيع"
+
+#. module: real_estate_cheque
+#: model:ir.model,name:real_estate_cheque.model_sale_order_line
+msgid "Sales Order Line"
+msgstr "بند أمر البيع"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/allocation.py:0
+msgid "Settle the rejection first: substitute settlement, replacement or return to the customer."
+msgstr "سوِّ الرفض أولًا: سداد بديل أو استبدال أو رد للعميل."
+
+#. module: real_estate_cheque
+#: model:ir.model.fields.selection,name:real_estate_cheque.selection__sale_order_line__cheque_status__paid
+msgid "Settled"
+msgstr "مسدد"
+
+#. module: real_estate_cheque
+#: model_terms:ir.ui.view,arch_db:real_estate_cheque.re_contract_cheque_wizard_form
+msgid ""
+"Some cheques are outside the safe or rejected. Carry out the \"Required\" step of each of them, "
+"then open this screen again."
+msgstr "فيه شيكات خارج الخزنة أو مرفوضة. نفّذ «المطلوب» على كل شيك منها ثم افتح الشاشة من جديد."
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_octa_cheque_obligation__source_kind
+msgid "Source"
+msgstr "المصدر"
+
+#. module: real_estate_cheque
+#: model_terms:ir.ui.view,arch_db:real_estate_cheque.re_contract_cheque_wizard_form
+msgid "Stop Coverage"
+msgstr "إيقاف التغطية"
+
+#. module: real_estate_cheque
+#: model_terms:ir.ui.view,arch_db:real_estate_cheque.re_contract_cheque_wizard_form
+msgid ""
+"Stopping the coverage separates the cheques from the contract installments; they stay in the safe,"
+" to be returned to the customer or allocated to another contract."
+msgstr ""
+"إيقاف التغطية يفصل الشيكات عن أقساط العقد، وتبقى في الخزنة لردها للعميل أو تخصيصها على عقد آخر."
+
+#. module: real_estate_cheque
+#: model:ir.model,name:real_estate_cheque.model_octa_cheque_receipt_suggest
+msgid "Suggest Cheques from Installments"
+msgstr "اقتراح أوراق من الأقساط"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/sale_order.py:0
+msgid ""
+"The contract cheques are received after the down payment and the installment schedule (Calculate "
+"Payment)."
+msgstr "استلام شيكات العقد يكون بعد المقدم وحساب جدول الأقساط (Calculate Payment)."
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,help:real_estate_cheque.field_octa_cheque_receipt_batch__re_order_id
+msgid "The contract from which the receipt was opened; its installments are suggested first."
+msgstr "العقد الذي فُتح منه المحضر؛ تُقترح أقساطه أولًا."
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,help:real_estate_cheque.field_octa_cheque_obligation__re_source_live
+msgid ""
+"The contract of the installment is active. Cancelling or replacing the contract makes the "
+"obligation \"Cancelled\" and keeps the history of its cheques."
+msgstr "عقد القسط ساري. إلغاء العقد أو استبداله يجعل الالتزام «ملغى» مع بقاء تاريخ شيكاته."
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/wizard/contract_cheque_wizard.py:0
+msgid ""
+"The coverage cannot be stopped before these cheques are handled:\n"
+"%s"
+msgstr ""
+"لا يمكن إيقاف التغطية قبل معالجة الشيكات التالية:\n"
+"%s"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/wizard/contract_cheque_wizard.py:0
+msgid "The coverage of %(count)s cheques was stopped (%(cheques)s). Reason: %(reason)s"
+msgstr "أُوقفت تغطية %(count)s شيك (%(cheques)s). السبب: %(reason)s"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/sale_order.py:0
+msgid "The customer of the contract cannot change while cheques are allocated to its installments."
+msgstr "لا يُغيَّر عميل العقد وعليه شيكات مخصّصة لأقساطه."
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/account_move.py:0
+msgid ""
+"The installment invoice has cheque entries (%s); it cannot be reset to draft. Use the cheque "
+"actions first."
+msgstr "فاتورة القسط عليها قيود شيكات (%s)؛ لا تُعاد لمسودة. استخدم إجراءات الشيك أولًا."
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/account_move.py:0
+msgid ""
+"The installment is covered by a cheque that is not closed (%s); stop its coverage before "
+"cancelling the invoice."
+msgstr "القسط مغطى بشيك لم يُغلق (%s)؛ أوقف تغطيته قبل إلغاء الفاتورة."
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/sale_order.py:0
+msgid ""
+"The installments cannot be recalculated and an installment cannot be deleted after cheques are "
+"recorded on it."
+msgstr "لا يُعاد حساب الأقساط أو يُحذف قسط بعد تسجيل شيكات عليه."
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/obligation.py:0
+msgid "The link between the obligation and the contract installment cannot change after creation."
+msgstr "ربط الالتزام بقسط العقد لا يتغير بعد الإنشاء."
+
+#. module: real_estate_cheque
+#: model:ir.model.constraint,message:real_estate_cheque.constraint_octa_cheque_obligation_re_source_consistent
+msgid "The type of the obligation does not match the contract installment linked to it."
+msgstr "نوع الالتزام لا يطابق قسط العقد المربوط به."
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/wizard/contract_cheque_wizard.py:0
+#: model_terms:ir.ui.view,arch_db:real_estate_cheque.re_contract_cheque_wizard_form
+msgid "There are no open cheques on the contract."
+msgstr "لا توجد شيكات قائمة على العقد."
+
+#. module: real_estate_cheque
+#: model:ir.model.constraint,message:real_estate_cheque.constraint_octa_cheque_obligation_re_line_unique
+msgid "This installment can have one cheque obligation only."
+msgstr "لهذا القسط التزام شيكات واحد فقط."
+
+#. module: real_estate_cheque
+#: model_terms:ir.ui.view,arch_db:real_estate_cheque.re_contract_cheque_wizard_form
+msgid "Total"
+msgstr "الإجمالي"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_octa_cheque_obligation__re_unit_id
+msgid "Unit"
+msgstr "الوحدة"
+
+#. module: real_estate_cheque
+#: model_terms:ir.ui.view,arch_db:real_estate_cheque.octa_obligation_search
+msgid "Unit Contract"
+msgstr "عقد الوحدة"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields.selection,name:real_estate_cheque.selection__octa_cheque_obligation__source_kind__re_installment
+msgid "Unit Contract Installment"
+msgstr "قسط عقد وحدة"
+
+#. module: real_estate_cheque
+#: model_terms:ir.ui.view,arch_db:real_estate_cheque.octa_obligation_search
+msgid "Unit Contract Installments"
+msgstr "أقساط عقود الوحدات"
+
+#. module: real_estate_cheque
+#: model:ir.actions.server,name:real_estate_cheque.cron_re_cheque_sync_ir_actions_server
+msgid "Unit contracts: create missing cheque obligations"
+msgstr "عقود الوحدات: إنشاء التزامات الشيكات الناقصة"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_octa_cheque__re_unit_ids
+msgid "Units"
+msgstr "الوحدات"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/allocation.py:0
+msgid "Wait for the result of the vendor collection or record the return of the cheque."
+msgstr "انتظر نتيجة تحصيل المورد أو سجّل رده للشيك."
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/allocation.py:0
+msgid "With a vendor (endorsed)"
+msgstr "لدى مورد (مظهَّر)"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/models/allocation.py:0
+msgid "With the Bank"
+msgstr "لدى البنك"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields.selection,name:real_estate_cheque.selection__sale_order_line__cheque_status__none
+msgid "Without a Cheque"
+msgstr "بدون شيك"
+
+#. module: real_estate_cheque
+#: model:ir.model.fields,field_description:real_estate_cheque.field_re_contract_cheque_wizard_line__wizard_id
+msgid "Wizard"
+msgstr "المعالج"
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/wizard/contract_cheque_wizard.py:0
+msgid "Write the reason for stopping the coverage."
+msgstr "اكتب سبب إيقاف التغطية."
+
+#. module: real_estate_cheque
+#. odoo-python
+#: code:addons/real_estate_cheque/wizard/contract_cheque_wizard.py:0
+msgid "id"
+msgstr "المعرّف"

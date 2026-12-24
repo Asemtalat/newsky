@@ -1,0 +1,780 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule_line__no_of_installments
+msgid "# Installments"
+msgstr "عدد الأقساط"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__account_id
+msgid "Account"
+msgstr "الحساب"
+
+#. module: customers_care
+#: model_terms:ir.ui.view,arch_db:customers_care.contract_form_view
+#: model_terms:ir.ui.view,arch_db:customers_care.contract_give_away_wizard_form
+#: model_terms:ir.ui.view,arch_db:customers_care.contract_reschedule_form
+msgid "Accounting Approve"
+msgstr "اعتماد الحسابات"
+
+#. module: customers_care
+#: model:ir.model.fields.selection,name:customers_care.selection__contract_give_away__state__account_approve
+#: model:ir.model.fields.selection,name:customers_care.selection__contract_reschedule__state__account_approve
+msgid "Accounting Approved"
+msgstr "اعتمدته الحسابات"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__message_needaction
+msgid "Action Needed"
+msgstr "الإجراء المطلوب"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__activity_ids
+msgid "Activities"
+msgstr "الأنشطة"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "زخرفة استثناء النشاط"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__activity_state
+msgid "Activity State"
+msgstr "حالة النشاط"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "أيقونة نوع النشاط"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_due_date_line__amount
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__amount
+#: model:ir.model.fields.selection,name:customers_care.selection__contract_give_away__amount_type__amount
+#: model:ir.model.fields.selection,name:customers_care.selection__sale_order__penalty_type__amount
+msgid "Amount"
+msgstr "القيمة"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__amount_type
+msgid "Amount Type"
+msgstr "نوع المبلغ"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__message_attachment_count
+msgid "Attachment Count"
+msgstr "عدد المرفقات"
+
+#. module: customers_care
+#: model_terms:ir.ui.view,arch_db:customers_care.contract_form_view
+msgid "CFO Approve"
+msgstr "اعتماد المدير المالي"
+
+#. module: customers_care
+#: model_terms:ir.ui.view,arch_db:customers_care.contract_reschedule_form
+msgid "Calculate Sale Payment Plan"
+msgstr "حساب خطة سداد العقد"
+
+#. module: customers_care
+#: model_terms:ir.ui.view,arch_db:customers_care.cancel_reason_wizard_form
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_cancel_reason_wizard__cancel_date
+#: model:ir.model.fields,field_description:customers_care.field_sale_order__cancel_date
+msgid "Cancel Date"
+msgstr "تاريخ الإلغاء"
+
+#. module: customers_care
+#: model:ir.model,name:customers_care.model_cancel_reason
+#: model:ir.model.fields,field_description:customers_care.field_cancel_reason_wizard__cancel_reason_id
+msgid "Cancel Reason"
+msgstr "سبب الإلغاء"
+
+#. module: customers_care
+#: model:ir.model,name:customers_care.model_cancel_reason_wizard
+msgid "Cancel Reason Wizard"
+msgstr "معالج سبب الإلغاء"
+
+#. module: customers_care
+#: model:ir.actions.act_window,name:customers_care.cancel_reason_action_view
+msgid "Cancel Reasons"
+msgstr "أسباب الإلغاء"
+
+#. module: customers_care
+#: model_terms:ir.ui.view,arch_db:customers_care.contract_form_view
+msgid "Cancel Request"
+msgstr "طلب إلغاء"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_sale_order__cancellation_credit_note_id
+msgid "Cancellation Credit Note"
+msgstr "إشعار دائن الإلغاء"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_sale_order__total_penality
+msgid "Cancellation Penalty"
+msgstr "غرامة الإلغاء"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_sale_order__cancellation_penalty_invoice_id
+msgid "Cancellation Penalty Invoice"
+msgstr "فاتورة غرامة الإلغاء"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_sale_order__cancellation_reason_id
+#: model:ir.ui.menu,name:customers_care.cancel_contract_reason
+msgid "Cancellation Reason"
+msgstr "سبب الإلغاء"
+
+#. module: customers_care
+#. odoo-python
+#: code:addons/customers_care/models/sale_order.py:0
+msgid "Cancellation of %s"
+msgstr "إلغاء %s"
+
+#. module: customers_care
+#. odoo-python
+#: code:addons/customers_care/models/sale_order.py:0
+msgid "Cancellation penalty of %s"
+msgstr "غرامة إلغاء %s"
+
+#. module: customers_care
+#: model:ir.ui.menu,name:customers_care.customer_care_config
+msgid "Configuration"
+msgstr "الإعدادات"
+
+#. module: customers_care
+#: model_terms:ir.ui.view,arch_db:customers_care.cancel_reason_wizard_form
+msgid "Confirm"
+msgstr "تأكيد"
+
+#. module: customers_care
+#: model_terms:ir.ui.view,arch_db:customers_care.sale_order_view_tree_inherit_crm_inherit
+msgid "Confirm Reschedule"
+msgstr "تأكيد إعادة الجدولة"
+
+#. module: customers_care
+#: model:ir.actions.act_window,name:customers_care.action_contract_menu
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__contract_id
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule__contract_id
+msgid "Contract"
+msgstr "العقد"
+
+#. module: customers_care
+#: model:ir.model,name:customers_care.model_contract_due_date_line
+msgid "Contract Due Date Line"
+msgstr "سطر استحقاق العقد"
+
+#. module: customers_care
+#: model:ir.model,name:customers_care.model_contract_give_away
+msgid "Contract Give Away"
+msgstr "التنازل عن العقد"
+
+#. module: customers_care
+#: model:res.groups,name:customers_care.group_contract_give_away1
+msgid "Contract Give Away Accounting 1"
+msgstr "اعتماد الحسابات للتنازل 1"
+
+#. module: customers_care
+#: model:ir.model,name:customers_care.model_contract_reschedule
+msgid "Contract Reschedule"
+msgstr "إعادة جدولة العقد"
+
+#. module: customers_care
+#: model:ir.model,name:customers_care.model_contract_reschedule_line
+msgid "Contract Reschedule Line"
+msgstr "سطر إعادة جدولة العقد"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_sale_order__contract_rescheduled
+msgid "Contract Rescheduled"
+msgstr "العقد معاد جدولته"
+
+#. module: customers_care
+#: model:ir.actions.act_window,name:customers_care.contract_give_away_action
+msgid "Contract Waiver"
+msgstr "تنازل عن عقد"
+
+#. module: customers_care
+#: model:ir.ui.menu,name:customers_care.contract_menu
+msgid "Contracts"
+msgstr "العقود"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_cancel_reason__create_uid
+#: model:ir.model.fields,field_description:customers_care.field_cancel_reason_wizard__create_uid
+#: model:ir.model.fields,field_description:customers_care.field_contract_due_date_line__create_uid
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__create_uid
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule__create_uid
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule_line__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_cancel_reason__create_date
+#: model:ir.model.fields,field_description:customers_care.field_cancel_reason_wizard__create_date
+#: model:ir.model.fields,field_description:customers_care.field_contract_due_date_line__create_date
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__create_date
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule__create_date
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule_line__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: customers_care
+#: model:ir.ui.menu,name:customers_care.customer_care_root
+msgid "Customer Care"
+msgstr "خدمة العملاء"
+
+#. module: customers_care
+#. odoo-python
+#: code:addons/customers_care/models/sale_order.py:0
+msgid "Define the income account of the penalty product \"%s\"."
+msgstr "حدد حساب الإيرادات لمنتج الغرامة \"%s\"."
+
+#. module: customers_care
+#: model:ir.model.fields.selection,name:customers_care.selection__contract_reschedule_line__pay_type__delivery
+msgid "Delivery"
+msgstr "تسليم"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_cancel_reason__display_name
+#: model:ir.model.fields,field_description:customers_care.field_cancel_reason_wizard__display_name
+#: model:ir.model.fields,field_description:customers_care.field_contract_due_date_line__display_name
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__display_name
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule__display_name
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule_line__display_name
+#: model:ir.model.fields,field_description:customers_care.field_sale_order__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: customers_care
+#: model:ir.model.fields.selection,name:customers_care.selection__contract_give_away__state__done
+#: model:ir.model.fields.selection,name:customers_care.selection__contract_reschedule__state__done
+msgid "Done"
+msgstr "تم"
+
+#. module: customers_care
+#: model:ir.model.fields.selection,name:customers_care.selection__contract_reschedule_line__pay_type__contracting
+msgid "DownPayment"
+msgstr "دفعة التعاقد"
+
+#. module: customers_care
+#: model_terms:ir.ui.view,arch_db:customers_care.contract_form_view
+msgid "Downgrade"
+msgstr "تخفيض لوحدة أقل"
+
+#. module: customers_care
+#: model_terms:ir.ui.view,arch_db:customers_care.sale_order_view_tree_inherit_crm_inherit
+msgid "Downgraded"
+msgstr "تم التخفيض لوحدة أقل"
+
+#. module: customers_care
+#: model:ir.model.fields.selection,name:customers_care.selection__contract_give_away__state__draft
+#: model:ir.model.fields.selection,name:customers_care.selection__contract_reschedule__state__draft
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_due_date_line__due_date
+#: model:ir.model.fields.selection,name:customers_care.selection__contract_reschedule__type__due_date
+msgid "Due Date"
+msgstr "تاريخ الاستحقاق"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule_line__duration
+msgid "Duration"
+msgstr "المدة"
+
+#. module: customers_care
+#: model:ir.model.fields.selection,name:customers_care.selection__contract_reschedule_line__pay_type__eoi
+msgid "EOI"
+msgstr "جدية الحجز"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__message_follower_ids
+msgid "Followers"
+msgstr "المتابعون"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعون (الشركاء)"
+
+#. module: customers_care
+#: model:ir.model.fields,help:customers_care.field_contract_give_away__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "أيقونة من Font awesome مثال: fa-tasks"
+
+#. module: customers_care
+#: model:ir.model.fields.selection,name:customers_care.selection__contract_reschedule_line__duration__mid
+msgid "Half-yearly"
+msgstr "نص سنوي"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__has_message
+msgid "Has Message"
+msgstr "يحتوي على رسالة"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_cancel_reason__id
+#: model:ir.model.fields,field_description:customers_care.field_cancel_reason_wizard__id
+#: model:ir.model.fields,field_description:customers_care.field_contract_due_date_line__id
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__id
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule__id
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule_line__id
+#: model:ir.model.fields,field_description:customers_care.field_sale_order__id
+msgid "ID"
+msgstr "المُعرف"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__activity_exception_icon
+msgid "Icon"
+msgstr "الأيقونة"
+
+#. module: customers_care
+#: model:ir.model.fields,help:customers_care.field_contract_give_away__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "الأيقونة للإشارة إلى النشاط المستثنى."
+
+#. module: customers_care
+#: model:ir.model.fields,help:customers_care.field_contract_give_away__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "إذا كان محددًا، فهناك رسائل جديدة تحتاج لرؤيتها."
+
+#. module: customers_care
+#: model:ir.model.fields,help:customers_care.field_contract_give_away__message_has_error
+#: model:ir.model.fields,help:customers_care.field_contract_give_away__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "إذا كان محددًا، فقد حدث خطأ في تسليم بعض الرسائل."
+
+#. module: customers_care
+#: model:ir.model.fields.selection,name:customers_care.selection__contract_reschedule_line__pay_type__installment
+msgid "Installment"
+msgstr "قسط"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__installment_count
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule__installment_count
+msgid "Installment Count"
+msgstr "عدد الأقساط"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule__due_date_line_ids
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule__line_ids
+msgid "Installments"
+msgstr "الأقساط"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_due_date_line__invoice_id
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__invoice_id
+msgid "Invoice"
+msgstr "الفاتورة"
+
+#. module: customers_care
+#: model_terms:ir.ui.view,arch_db:customers_care.contract_reschedule_form
+msgid "Invoices"
+msgstr "الفواتير"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_sale_order__is_downgrade
+msgid "Is Downgrade"
+msgstr "تخفيض"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__message_is_follower
+msgid "Is Follower"
+msgstr "متابع"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_sale_order__is_upgrade
+msgid "Is Upgrade"
+msgstr "ترقية"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_cancel_reason__write_uid
+#: model:ir.model.fields,field_description:customers_care.field_cancel_reason_wizard__write_uid
+#: model:ir.model.fields,field_description:customers_care.field_contract_due_date_line__write_uid
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__write_uid
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule__write_uid
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule_line__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_cancel_reason__write_date
+#: model:ir.model.fields,field_description:customers_care.field_cancel_reason_wizard__write_date
+#: model:ir.model.fields,field_description:customers_care.field_contract_due_date_line__write_date
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__write_date
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule__write_date
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule_line__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: customers_care
+#: model:ir.model.fields.selection,name:customers_care.selection__contract_reschedule_line__pay_type__maintenance
+msgid "Maintenance"
+msgstr "الصيانة"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__message_has_error
+msgid "Message Delivery error"
+msgstr "خطأ في تسليم الرسائل"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__message_ids
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: customers_care
+#: model:ir.model.fields.selection,name:customers_care.selection__contract_reschedule_line__duration__monthly
+msgid "Monthly"
+msgstr "شهرى"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "الموعد النهائي لنشاطاتي"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_cancel_reason__name
+#: model:ir.model.fields,field_description:customers_care.field_cancel_reason_wizard__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_due_date_line__new_due_date
+msgid "New Due Date"
+msgstr "تاريخ الاستحقاق الجديد"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__new_partner_id
+msgid "New Partner"
+msgstr "العميل الجديد"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_sale_order__new_unit_id
+msgid "New Unit"
+msgstr "الوحدة الجديدة"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "الفعالية التالية في تقويم الأنشطة"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "الموعد النهائي للنشاط التالي"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__activity_summary
+msgid "Next Activity Summary"
+msgstr "ملخص النشاط التالي"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__activity_type_id
+msgid "Next Activity Type"
+msgstr "نوع النشاط التالي"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__message_needaction_counter
+msgid "Number of Actions"
+msgstr "عدد الإجراءات"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__message_has_error_counter
+msgid "Number of errors"
+msgstr "عدد الأخطاء"
+
+#. module: customers_care
+#: model:ir.model.fields,help:customers_care.field_contract_give_away__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "عدد الرسائل التي تتطلب إجراء"
+
+#. module: customers_care
+#: model:ir.model.fields,help:customers_care.field_contract_give_away__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "عدد الرسائل الحادث بها خطأ في التسليم"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule_line__product_uom_qty
+msgid "Ordered Quantity"
+msgstr "الكمية المطلوبة"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_sale_order__original_contract_id
+msgid "Original Contract"
+msgstr "العقد الأصلي"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__partner_id
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule__partner_id
+msgid "Partner"
+msgstr "جهة الاتصال"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_sale_order__penalty_id
+msgid "Penalty"
+msgstr "الغرامة"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_sale_order__penalty_amount
+msgid "Penalty Amount"
+msgstr "مبلغ الغرامة"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_sale_order__penalty_percentage
+msgid "Penalty Percentage"
+msgstr "نسبة الغرامة"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_sale_order__penalty_type
+msgid "Penalty Type"
+msgstr "نوع الغرامة"
+
+#. module: customers_care
+#: model:ir.model.fields.selection,name:customers_care.selection__contract_give_away__amount_type__percentage
+#: model:ir.model.fields.selection,name:customers_care.selection__sale_order__penalty_type__percentage
+msgid "Percentage"
+msgstr "نسبة"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule_line__percentage
+msgid "Percentage (%)"
+msgstr "النسبة (%)"
+
+#. module: customers_care
+#. odoo-python
+#: code:addons/customers_care/models/sale_order.py:0
+msgid "Please Assign The New Unit!"
+msgstr "برجاء تحديد الوحدة الجديدة!"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule_line__product_id
+msgid "Product"
+msgstr "المنتج"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule_line__product_utility_ids
+msgid "Property Utility"
+msgstr "مرفق الوحدة"
+
+#. module: customers_care
+#: model:ir.model.fields.selection,name:customers_care.selection__contract_reschedule_line__duration__quarterly
+msgid "Quarterly"
+msgstr "ربع سنوي"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__rating_ids
+msgid "Ratings"
+msgstr "التقييمات"
+
+#. module: customers_care
+#: model:ir.model.fields.selection,name:customers_care.selection__contract_reschedule__type__recalculate
+msgid "Recalculate"
+msgstr "إعادة الحساب"
+
+#. module: customers_care
+#: model_terms:ir.ui.view,arch_db:customers_care.contract_form_view
+msgid "Refuse Cancel"
+msgstr "رفض الإلغاء"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__remaining_amount
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule__remaining_amount
+msgid "Remaining Amount"
+msgstr "المبلغ المتبقي"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_sale_order__request_downgrade
+msgid "Request Downgrade"
+msgstr "طلب تخفيض"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_sale_order__request_reschedule
+msgid "Request Reschedule"
+msgstr "طلب إعادة جدولة"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_sale_order__request_upgrade
+msgid "Request Upgrade"
+msgstr "طلب ترقية"
+
+#. module: customers_care
+#: model:ir.actions.act_window,name:customers_care.contract_reschedule_action
+#: model:ir.ui.menu,name:customers_care.contract_reschedule_menu
+msgid "Reschedule"
+msgstr "إعادة جدولة"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_sale_order__reschedule_confirmed
+msgid "Reschedule Confirmed"
+msgstr "تم تأكيد إعادة الجدولة"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_due_date_line__rescheduled_id
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule_line__rescheduled_id
+msgid "Rescheduled"
+msgstr "معاد جدولته"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_sale_order__rescheduled_contract_id
+msgid "Rescheduled Contract"
+msgstr "العقد المعاد جدولته"
+
+#. module: customers_care
+#: model:ir.model.fields.selection,name:customers_care.selection__contract_reschedule_line__pay_type__reservation
+msgid "Reservation"
+msgstr "الحجز"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__activity_user_id
+msgid "Responsible User"
+msgstr "المستخدم المسئول"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "خطأ في تسليم الرسائل النصية القصيرة"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_cancel_reason_wizard__sale_order_id
+msgid "Sale Order"
+msgstr "أمر البيع"
+
+#. module: customers_care
+#: model_terms:ir.ui.view,arch_db:customers_care.contract_form_view
+msgid "Sale director Approve"
+msgstr "اعتماد مدير المبيعات"
+
+#. module: customers_care
+#: model:ir.model,name:customers_care.model_sale_order
+msgid "Sales Order"
+msgstr "أمر البيع"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule_line__start_date
+msgid "Start Date"
+msgstr "تاريخ البدء"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__state
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule__state
+msgid "State"
+msgstr "الحالة"
+
+#. module: customers_care
+#: model:ir.model.fields,help:customers_care.field_contract_give_away__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"الحالة على أساس الأنشطة\n"
+"المتأخرة: تاريخ الاستحقاق مر\n"
+"اليوم: تاريخ النشاط هو اليوم\n"
+"المخطط: الأنشطة المستقبلية."
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__total_amount
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule__total_amount
+msgid "Total Amount"
+msgstr "إجمالي المبلغ"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule__type
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule_line__pay_type
+msgid "Type"
+msgstr "النوع"
+
+#. module: customers_care
+#: model:ir.model.fields,help:customers_care.field_contract_give_away__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "نوع النشاط المستثنى في السجل."
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__unit_id
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule__unit_id
+msgid "Unit"
+msgstr "الوحدة"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule_line__price_unit
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule_line__unit_price
+msgid "Unit Price"
+msgstr "سعر الوحدة"
+
+#. module: customers_care
+#: model_terms:ir.ui.view,arch_db:customers_care.contract_form_view
+msgid "Upgrade"
+msgstr "ترقية لوحدة أعلى"
+
+#. module: customers_care
+#: model_terms:ir.ui.view,arch_db:customers_care.sale_order_view_tree_inherit_crm_inherit
+msgid "Upgraded"
+msgstr "تمت الترقية"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule__utility_amount
+msgid "Utility Amount"
+msgstr "مبلغ المرافق"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_reschedule_line__value
+msgid "Value"
+msgstr "القيمة"
+
+#. module: customers_care
+#: model:ir.model.fields.selection,name:customers_care.selection__contract_reschedule_line__pay_type__waiver
+#: model_terms:ir.ui.view,arch_db:customers_care.contract_form_view
+msgid "Waiver"
+msgstr "التنازل"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__waiver_date
+#: model:ir.model.fields,field_description:customers_care.field_sale_order__waiver_date
+msgid "Waiver Date"
+msgstr "تاريخ التنازل"
+
+#. module: customers_care
+#: model:ir.ui.menu,name:customers_care.contract_give_aways_menu
+msgid "Waivers"
+msgstr "التنازلات"
+
+#. module: customers_care
+#: model:ir.model.fields,field_description:customers_care.field_contract_give_away__website_message_ids
+msgid "Website Messages"
+msgstr "رسائل الموقع"
+
+#. module: customers_care
+#: model:ir.model.fields,help:customers_care.field_contract_give_away__website_message_ids
+msgid "Website communication history"
+msgstr "سجل تواصل الموقع"
+
+#. module: customers_care
+#: model:ir.model.fields.selection,name:customers_care.selection__contract_reschedule_line__duration__annual
+msgid "Yearly"
+msgstr "سنوي"
+
+#. module: customers_care
+#. odoo-python
+#: code:addons/customers_care/wizard/contract_give_away.py:0
+#: code:addons/customers_care/wizard/contract_rescehdual.py:0
+msgid "You are not allowed to approve this request."
+msgstr "غير مسموح لك باعتماد هذا الطلب."
+
+#. module: customers_care
+#: model_terms:ir.ui.view,arch_db:customers_care.cancel_reason_wizard_form
+msgid "or"
+msgstr "أو"

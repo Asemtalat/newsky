@@ -1,0 +1,24 @@
+<odoo>
+    <record id="view_partner_form" model="ir.ui.view">
+        <field name="name">view.partner.form.inherit</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='vat']" position="after">
+                <field name="national_no"/>
+                <field name="lead_type"/>
+                <field name="date_of_birth"/>
+                <field name="age"/>
+            </xpath>
+            <xpath expr="//field[@name='phone']" position="after">
+                <field name="mobile"/>
+                <field name="mobile2"/>
+            </xpath>
+            <xpath expr="//group[@name='sale']" position="inside">
+                <field name="lead_customer"/>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

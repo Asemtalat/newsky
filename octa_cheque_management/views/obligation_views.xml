@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_octa_obligation_list" model="ir.ui.view">
+        <field name="name">octa.cheque.obligation.list</field>
+        <field name="model">octa.cheque.obligation</field>
+        <field name="arch" type="xml">
+            <list string="Obligations" class="o_octa_cheque"
+                  decoration-danger="is_overdue" decoration-muted="state in ('closed', 'cancelled')">
+                <field name="partner_id" width="180px"/>
+                <field name="direction" widget="badge" width="150px" decoration-info="direction == 'receivable'"
+                       decoration-warning="direction == 'payable'"/>
+                <field name="description"/>
+                <field name="source_group" optional="show" width="120px"/>
+                <field name="due_date" width="110px"/>
+                <field name="amount_net" string="Net" sum="Net" width="115px"/>
+                <field name="collected_actual" sum="Actually Collected" width="115px"/>
+                <field name="amount_open" string="Remaining" sum="Remaining" width="115px"/>
+                <field name="coverage_active" string="Covered" optional="show" sum="Covered" width="115px"/>
+                <field name="amount_uncovered" optional="show" sum="Uncovered" width="115px"/>
+                <field name="rejected_unsettled" string="Unsettled Rejection" optional="hide" width="115px"/>
+                <field name="state" widget="badge" width="90px" decoration-success="state == 'closed'"
+                       decoration-muted="state == 'cancelled'" decoration-info="state == 'open'"/>
+                <field name="days_late" optional="hide"/>
+                <field name="source_kind" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="is_overdue" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_octa_obligation_form" model="ir.ui.view">
+        <field name="name">octa.cheque.obligation.form</field>
+        <field name="model">octa.cheque.obligation</field>
+        <field name="arch" type="xml">
+            <form string="Obligation" class="o_octa_cheque">
+                <header>
+                    <button name="action_cancel_manual" type="object" string="Cancel Obligation"
+                            invisible="state == 'cancelled' or source_kind not in ('manual', 'invoice')"
+                            groups="octa_cheque_management.group_cheque_manager"
+                            confirm="Cancel this obligation? It cannot be cancelled while it has active allocations."/>
+                    <field name="state" widget="statusbar" statusbar_visible="open,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_cheques" type="object" class="oe_stat_button" icon="fa-money">
+                            <field name="cheque_count" widget="statinfo" string="Cheques"/>
+                        </button>
+                        <button name="action_open_partner_advances" type="object" class="oe_stat_button" icon="fa-hourglass-half"
+                                invisible="state != 'open' or advance_available == 0"
+                                help="The partner has advance payments collected / cashed and not allocated: open them and allocate from them to this obligation">
+                            <field name="advance_available" widget="statinfo" string="Open Advance Payments"/>
+                        </button>
+                        <button name="action_open_invoice" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="not effective_invoice_id">
+                            <div class="o_stat_info"><span class="o_stat_text">Invoice</span></div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Late" bg_color="text-bg-danger" invisible="not is_overdue"/>
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-secondary" invisible="state != 'cancelled'"/>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group class="o_octa_panels">
+                        <group string="Obligation">
+                            <field name="direction" readonly="source_kind not in ('manual', 'invoice') or allocation_ids"/>
+                            <field name="partner_id" readonly="source_kind not in ('manual', 'invoice') or allocation_ids"/>
+                            <field name="description" readonly="source_kind not in ('manual', 'invoice')"/>
+                            <field name="source_kind" readonly="1"/>
+                            <field name="source_group"/>
+                            <field name="manual_due_date" invisible="source_kind not in ('manual', 'invoice')"/>
+                            <field name="due_date"/>
+                            <field name="amount_manual" invisible="source_kind not in ('manual', 'invoice')"/>
+                            <field name="partner_commercial_id" invisible="1"/>
+                            <field name="invoice_id" invisible="source_kind not in ('manual', 'invoice')"
+                                   options="{'no_create': True}"/>
+                            <div colspan="2" class="text-muted small" invisible="source_kind not in ('manual', 'invoice')">
+                                To refund an amount by cheque: choose the credit note itself. "Payable" with a customer credit note = the company refunds the customer, and "Receivable" with a vendor credit note = the vendor refunds the company.
+                            </div>
+                            <field name="company_id" groups="base.group_multi_company" readonly="allocation_ids"/>
+                            <field name="currency_id" readonly="allocation_ids" groups="base.group_multi_currency"/>
+                        </group>
+                        <group string="Balances">
+                            <field name="amount_total"/>
+                            <field name="reduction_amount"/>
+                            <field name="amount_net" class="fw-bold"/>
+                            <field name="collected_actual" class="fw-bold"/>
+                            <field name="amount_open" class="fw-bold text-success"/>
+                            <field name="amount_uncovered"/>
+                            <field name="amount_over_covered" invisible="amount_over_covered == 0"/>
+                            <field name="amount_excess_collected" invisible="amount_excess_collected == 0"
+                                   class="text-danger"/>
+                            <field name="amount_mismatch" invisible="not amount_mismatch"/>
+                        </group>
+                    </group>
+                    <group class="o_octa_panels">
+                        <group string="Coverage and Collection by Cheques">
+                            <field name="coverage_active"/>
+                            <field name="collected_by_cheque"/>
+                            <field name="alt_settled"/>
+                        </group>
+                        <group string="Cash and Other Settlements">
+                            <field name="cash_other"/>
+                            <field name="other_settled"/>
+                            <field name="rejected_unsettled"/>
+                        </group>
+                    </group>
+                    <field name="is_overdue" invisible="1"/>
+                    <field name="effective_invoice_id" invisible="1"/>
+                    <field name="allocation_ids" invisible="1"/>
+                    <notebook>
+                        <page string="Allocations" name="allocations">
+                            <field name="allocation_ids" nolabel="1" readonly="1">
+                                <list decoration-muted="state == 'released'">
+                                    <field name="cheque_id"/>
+                                    <field name="cheque_state" widget="badge"/>
+                                    <field name="date"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="alt_settled_amount"/>
+                                    <field name="state" widget="badge" decoration-muted="state == 'released'"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Invoice" name="invoice" invisible="not effective_invoice_id">
+                            <group>
+                                <field name="effective_invoice_id"/>
+                                <field name="inv_state"/>
+                                <field name="inv_payment_state"/>
+                                <field name="inv_total"/>
+                                <field name="inv_residual"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_octa_obligation_search" model="ir.ui.view">
+        <field name="name">octa.cheque.obligation.search</field>
+        <field name="model">octa.cheque.obligation</field>
+        <field name="arch" type="xml">
+            <search string="Search Obligations">
+                <field name="name" string="Obligation"/>
+                <field name="partner_id"/>
+                <field name="source_group"/>
+                <field name="description"/>
+                <separator/>
+                <filter name="f_receivable" string="Customer Receivables" domain="[('direction', '=', 'receivable')]"/>
+                <filter name="f_payable" string="Vendor Payables" domain="[('direction', '=', 'payable')]"/>
+                <separator/>
+                <filter name="f_open" string="Open" domain="[('state', '=', 'open')]"/>
+                <filter name="f_overdue" string="Late" domain="[('is_overdue', '=', True)]"/>
+                <filter name="f_uncovered" string="Not Covered by Cheques" domain="[('state', '=', 'open'), ('amount_uncovered', '&gt;', 0)]"/>
+                <filter name="f_rejected" string="Has an Unsettled Rejection" domain="[('rejected_unsettled', '&gt;', 0)]"/>
+                <filter name="f_excess" string="Over-collection" domain="[('amount_excess_collected', '&gt;', 0)]"/>
+                <filter name="f_mismatch" string="Difference between the Installment and the Invoice" domain="[('amount_mismatch', '=', True)]"/>
+                <filter name="f_refund" string="Refunds (credit note)"
+                        domain="[('effective_invoice_id.move_type', 'in', ('out_refund', 'in_refund'))]"/>
+                <separator/>
+                <filter name="f_due" string="Due Date" date="due_date"/>
+                <group>
+                    <filter name="g_partner" string="Partner" context="{'group_by': 'partner_id'}"/>
+                    <filter name="g_group" string="Contract / Group" context="{'group_by': 'source_group'}"/>
+                    <filter name="g_month" string="Due Month" context="{'group_by': 'due_date:month'}"/>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="g_kind" string="Source" context="{'group_by': 'source_kind'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_octa_obligation_pivot" model="ir.ui.view">
+        <field name="name">octa.cheque.obligation.pivot</field>
+        <field name="model">octa.cheque.obligation</field>
+        <field name="arch" type="xml">
+            <pivot string="Obligations Analysis" class="o_octa_cheque">
+                <field name="partner_id" type="row"/>
+                <field name="due_date" interval="month" type="col"/>
+                <field name="amount_open" type="measure"/>
+                <field name="amount_uncovered" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_octa_obligation_receivable" model="ir.actions.act_window">
+        <field name="name">Customer Installments (Obligations)</field>
+        <field name="res_model">octa.cheque.obligation</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="domain">[('direction', '=', 'receivable')]</field>
+        <field name="context">{'default_direction': 'receivable', 'search_default_f_open': 1}</field>
+        <field name="search_view_id" ref="view_octa_obligation_search"/>
+    </record>
+
+    <record id="action_octa_obligation_payable" model="ir.actions.act_window">
+        <field name="name">Vendor Payables (Obligations)</field>
+        <field name="res_model">octa.cheque.obligation</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="domain">[('direction', '=', 'payable')]</field>
+        <field name="context">{'default_direction': 'payable', 'search_default_f_open': 1}</field>
+        <field name="search_view_id" ref="view_octa_obligation_search"/>
+    </record>
+
+    <record id="action_octa_obligation_rejected" model="ir.actions.act_window">
+        <field name="name">Obligations with unsettled rejections</field>
+        <field name="res_model">octa.cheque.obligation</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('rejected_unsettled', '&gt;', 0)]</field>
+        <field name="search_view_id" ref="view_octa_obligation_search"/>
+    </record>
+
+    <!-- ═══════════════════ التخصيصات (قراءة وتقارير) ═══════════════════ -->
+    <record id="view_octa_allocation_list" model="ir.ui.view">
+        <field name="name">octa.cheque.allocation.list</field>
+        <field name="model">octa.cheque.allocation</field>
+        <field name="arch" type="xml">
+            <list string="Allocations" class="o_octa_cheque" create="0" edit="0" delete="0"
+                  decoration-muted="state == 'released'">
+                <field name="cheque_id"/>
+                <field name="cheque_direction" widget="badge" optional="hide"/>
+                <field name="cheque_state" widget="badge"/>
+                <field name="partner_id"/>
+                <field name="obligation_id"/>
+                <field name="due_date"/>
+                <field name="amount" sum="Allocated"/>
+                <field name="alt_settled_amount" sum="Settled by Substitute"/>
+                <field name="rejected_unsettled" sum="Unsettled Rejection" optional="show"/>
+                <field name="acc_status" optional="hide"/>
+                <field name="acc_pending" optional="hide"/>
+                <field name="state" widget="badge" decoration-muted="state == 'released'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_octa_allocation_form" model="ir.ui.view">
+        <field name="name">octa.cheque.allocation.form</field>
+        <field name="model">octa.cheque.allocation</field>
+        <field name="arch" type="xml">
+            <form string="Allocation" create="0" edit="0" delete="0" class="o_octa_cheque">
+                <sheet>
+                    <group class="o_octa_panels">
+                        <group string="Allocation">
+                            <field name="cheque_id"/>
+                            <field name="obligation_id"/>
+                            <field name="partner_id"/>
+                            <field name="amount"/>
+                            <field name="date"/>
+                            <field name="state"/>
+                        </group>
+                        <group string="Accounting Entry and Posting">
+                            <field name="coverage_amount"/>
+                            <field name="collected_amount"/>
+                            <field name="alt_settled_amount"/>
+                            <field name="rejected_unsettled"/>
+                            <field name="acc_status"/>
+                            <field name="acc_pending"/>
+                            <field name="acc_note" invisible="not acc_note"/>
+                            <field name="release_reason" invisible="not release_reason"/>
+                            <field name="release_date" invisible="not release_date"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_octa_allocation_search" model="ir.ui.view">
+        <field name="name">octa.cheque.allocation.search</field>
+        <field name="model">octa.cheque.allocation</field>
+        <field name="arch" type="xml">
+            <search string="Search Allocations">
+                <field name="cheque_id"/>
+                <field name="obligation_id"/>
+                <field name="partner_id"/>
+                <filter name="f_active" string="Active" domain="[('state', '=', 'active')]"/>
+                <filter name="f_pending" string="Posting Pending" domain="[('acc_pending', '=', True)]"/>
+                <filter name="f_rej" string="Unsettled Rejection" domain="[('rejected_unsettled', '&gt;', 0)]"/>
+                <group>
+                    <filter name="g_partner" string="Partner" context="{'group_by': 'partner_id'}"/>
+                    <filter name="g_cheque" string="Cheque" context="{'group_by': 'cheque_id'}"/>
+                    <filter name="g_state" string="Cheque Status" context="{'group_by': 'cheque_state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_octa_allocation" model="ir.actions.act_window">
+        <field name="name">Allocations</field>
+        <field name="res_model">octa.cheque.allocation</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_f_active': 1}</field>
+        <field name="search_view_id" ref="view_octa_allocation_search"/>
+    </record>
+
+    <record id="action_octa_allocation_pending" model="ir.actions.act_window">
+        <field name="name">Pending Accounting Postings</field>
+        <field name="res_model">octa.cheque.allocation</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('acc_pending', '=', True), ('state', '=', 'active')]</field>
+        <field name="search_view_id" ref="view_octa_allocation_search"/>
+    </record>
+</odoo>

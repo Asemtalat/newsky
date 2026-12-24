@@ -1,0 +1,282 @@
+<odoo>
+    <template id="reservation_template_custom">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout" t-lang="ar_001">
+                    <!-- explicit font: the web font of the layout has no digits / latin letters in some wkhtmltopdf builds -->
+                    <div class="page text-end" style="direction: rtl !important; font-family: Arial, 'DejaVu Sans', sans-serif;">
+                        <div class="row">
+                            <div class="col-4 text-end align-right">
+                                <h3>Reservation Form</h3>
+                            </div>
+                            <div class="col-4 text-center align-center">
+                                <h3 style="color: #ac0f18">
+                                    <span t-out="o.name"/>
+                                </h3>
+                            </div>
+                            <div class="col-4 text-start align-left">
+                                <span>Date:</span>
+                                <span dir="ltr" t-out="o.date_order" t-options="{'widget': 'date', 'format': 'dd/MM/yyyy'}"/>
+                            </div>
+                        </div>
+                        <h5 class="text-end align-right">Customer Data</h5>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <span>Customer Name:</span>
+                                <span t-field="o.partner_id"/>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <t t-if="o.partner_id.partner_international_id">
+                                    <span>International Number:</span>
+                                    <span t-out="o.partner_id.partner_international_id"/>
+                                </t>
+
+                                <t t-if="o.partner_id.mobile">
+                                    <t t-if="'+' in o.partner_id.mobile">
+                                        <span>Mobile:</span>
+                                        <span style="display: inline-block; direction: ltr;" t-out="o.partner_id.mobile"/>
+                                    </t>
+                                    <t t-else="">
+                                        <span>Mobile:</span>
+                                        <span t-out="o.partner_id.mobile"/>
+                                    </t>
+                                </t>
+
+                        </div>
+
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <span>Address:</span>
+                            <span t-out="o.partner_id.street"/>
+                            <t t-if="o.partner_id.city">
+                                <p>,</p>
+                                <span t-out="o.partner_id.city"/>
+                            </t>
+                            <t t-if="o.partner_id.country_id">
+                                <p>,</p>
+                                <span t-out="o.partner_id.country_id.name"/>
+                            </t>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <span>National ID / Passport No.:</span>
+                            <span t-out="o.partner_id.partner_national_id"/>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <span>Email:</span>
+                            <span t-out="o.partner_id.email"/>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <span>How You Heard about Us:</span>
+                            <span t-out="o.source_id.name"/>
+                        </div>
+                    </div>
+                    <hr style="height:1px;border-width:0;color:gray;background-color:gray"/>
+                    <h5 class="text-end align-right">Unit Data</h5>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <span>Project Name:</span>
+                            <span t-out="o.unit_id.re_project_id.name"/>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <span>Area:</span>
+                            <span t-out="o.unit_id.re_project_id.product_areas.name"/>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <table class="table border border-dark table-bordered table-sm text-center" width="100%"
+                               style="table-layout: fixed">
+                            <thead class="table-dark">
+                                    <tr>
+                                        <th>Unit Code</th>
+                                        <th>Area</th>
+                                        <th>Floor</th>
+                                        <th>Unit Type</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <span t-out="o.unit_id.name"/>
+                                        </td>
+                                        <td>
+                                            <span t-out="o.unit_id.total_Area"/>
+                                        </td>
+                                        <td>
+                                            <span t-out="o.unit_id.floor.name"/>
+                                        </td>
+                                        <td>
+                                            <span t-out="o.unit_id.unit_type_id.name"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                        </table>
+                    </div>
+                    <hr style="height:1px;border-width:0;color:gray;background-color:gray"/>
+
+                    <h5 class="text-end align-right">Financial Data</h5>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <span>Unit Price:</span>
+                            <span t-out="o.total_amount" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <span>Reservation Payment:</span>
+                            <span t-out="o.hold_amount" t-options="{'widget': 'monetary', 'display_currency': o.hold_currency_id or o.currency_id}"/>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <span>Contract Date:</span>
+                            <span t-field="o.contract_date"/>
+</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <span>Payment Method:</span>
+                            <span t-out="o.payment_plan_id.name"/>
+                        </div>
+                    </div>
+                    <hr style="height:1px;border-width:0;color:gray;background-color:gray"/>
+
+                    <h4 class="text-end align-right">Sales Management</h4>
+                    <div class="row" style="font-size: 12px">
+                        <div class="col-4">
+                            <span>Salesperson 1:</span>
+                            <span t-field="o.user_id"/>
+                        </div>
+                        <div class="col-4">
+                            <span>Salesperson 2:</span>
+                            <span t-field="o.sale_person2_id"/>
+                        </div>
+                        <div class="col-4">
+                            <span>Salesperson 3:</span>
+                            <span t-field="o.sale_person3_id"/>
+                        </div>
+
+                    </div>
+                    <div class="row" style="font-size: 12px">
+                        <div class="col-4">
+                            <span>Direct Manager 1:</span>
+                            <span t-out="o.team_id.user_id.name"/>
+                        </div>
+
+                        <div class="col-4">
+                            <span>Direct Manager 2:</span>
+                            <span t-if="'sale_person2_sale_team' in o" t-out="o.sale_person2_sale_team.name"/>
+                        </div>
+                        <div class="col-4">
+                            <span>Direct Manager 3:</span>
+                            <span t-if="'sale_person3_sale_team' in o" t-out="o.sale_person3_sale_team.name"/>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-6">
+                            
+                            <span t-field="o.local_overseas"/>
+                        </div>
+                        <div class="col-6">
+                            
+                            <span t-field="o.source"/>
+                        </div>
+                    </div>
+                    <hr style="height:1px;border-width:0;color:gray;background-color:gray"/>
+                    <h5 class="text-end align-right">Reservation Terms</h5>
+                    <div class="row">
+                        <p>- The reservation is cancelled automatically one week at most after the date of this request if the down payment is not completed
+                            <br/>
+                            - The form is valid only if the receipt carries the stamp of the company
+                            <br/>
+                            - The reservation payment is fully refundable, and the customer may not transfer the reservation form to others
+                            <br/>
+                            - If the contract payment is made and the customer wishes to cancel the contract, 15% of the amount paid is deducted
+
+                        </p>
+                    </div>
+                    <hr style="height:1px;border-width:0;color:gray;background-color:gray"/>
+
+                    <div class="row">
+                        <div class="col-6 text-end">
+                            <span>Marketing Company:</span>
+                            <span t-field="o.broker_id"/>
+                        </div>
+                        <div class="col-6 text-end">
+                            <span>Company Code:</span>
+                            
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 text-end">
+                            <span>Marketing Company Sales Name:</span>
+                            <span t-field="o.broker_sales_id"/>
+                        </div>
+                        <div class="col-6 text-end">
+                            <span>Marketing Company Manager:</span>
+                            <span t-field="o.broker_manager_id"/>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-3">
+                            <span>Customer Signature</span>
+                            <br/>
+                            <span>........................</span>
+                        </div>
+
+                        <div class="col-3">
+                            <span>Sales Management</span>
+                            <br/>
+                            <span>........................</span>
+                        </div>
+                        <div class="col-3">
+                            <span>Finance</span>
+                            <br/>
+                            <span>........................</span>
+                        </div>
+                        <div class="col-3">
+                            <span>Operations</span>
+                            <br/>
+                            <span>........................</span>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </t>
+</template>
+    <record id="paperformat_reservation" model="report.paperformat">
+        <field name="name">Reservation Form A4</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">40</field>
+        <field name="margin_bottom">20</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_spacing">35</field>
+    </record>
+    <record id="reservation_template_custom_report" model="ir.actions.report">
+        <field name="name">Reservation Template</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">real_estate.reservation_template_custom</field>
+        <field name="report_file">real_estate.reservation_template_custom</field>
+        <field name="print_report_name">'Reservation Form - %s' % object.name</field>
+        <field name="paperformat_id" ref="paperformat_reservation"/>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+        </odoo>

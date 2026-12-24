@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_octa_report_wizard_form" model="ir.ui.view">
+        <field name="name">octa.cheque.report.wizard.form</field>
+        <field name="model">octa.cheque.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Cheque Statements and Reports" class="o_octa_cheque o_octa_wizard">
+                <group>
+                    <group string="Statement Type">
+                        <field name="kind" widget="radio" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Filters">
+                        <field name="partner_id" string="Customer / Vendor"
+                               required="kind in ('customer', 'supplier')"
+                               options="{'no_create': True}"/>
+                        <field name="group_text" invisible="kind in ('actual', 'bank_costs')"/>
+                        <field name="direction" invisible="kind in ('customer', 'supplier', 'bank_costs')"/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="bank_id" invisible="kind in ('customer', 'supplier')"
+                               options="{'no_create': True}"/>
+                        <field name="holder_id" invisible="kind in ('customer', 'supplier', 'bank_costs')"
+                               options="{'no_create': True}"/>
+                        <field name="include_cancelled" invisible="kind not in ('customer', 'supplier', 'cheques')"/>
+                        <field name="company_ids" widget="many2many_tags" groups="base.group_multi_company"
+                               options="{'no_create': True}"/>
+                    </group>
+                </group>
+                <div class="alert alert-info" role="alert" invisible="kind not in ('customer', 'supplier')">
+                    The balances of this statement (total obligation, reductions, collected, covered by active cheques, uncovered, rejected) overlap, so do not add them up as separate balances; each balance is defined at the bottom of the statement.
+                </div>
+                <div class="alert alert-info" role="alert" invisible="kind not in ('due', 'forecast')">
+                    The due date is the expected presentation date. No cheque is collected automatically when its date comes, and a cheque endorsed to a vendor is not an incoming flow of the company bank.
+                </div>
+                <field name="file_name" invisible="1"/>
+                <footer>
+                    <button name="action_print" type="object" string="Print PDF" class="btn-primary"
+                            data-hotkey="p"/>
+                    <button name="action_export_xlsx" type="object" string="Export Excel" class="btn-secondary"/>
+                    <button name="action_export_csv" type="object" string="Export CSV" class="btn-secondary"/>
+                    <button string="Close" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_octa_report_wizard" model="ir.actions.act_window">
+        <field name="name">Cheque Statements and Reports</field>
+        <field name="res_model">octa.cheque.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="group_ids" eval="[(4, ref('group_cheque_reader'))]"/>
+    </record>
+
+    <!-- اختصارات: كل نوع كشف يفتح المعالج مضبوطًا مسبقًا -->
+    <record id="action_octa_report_wizard_customer" model="ir.actions.act_window">
+        <field name="name">Customer / Contract Statement</field>
+        <field name="res_model">octa.cheque.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_kind': 'customer'}</field>
+        <field name="group_ids" eval="[(4, ref('group_cheque_reader'))]"/>
+    </record>
+    <record id="action_octa_report_wizard_supplier" model="ir.actions.act_window">
+        <field name="name">Vendor Statement</field>
+        <field name="res_model">octa.cheque.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_kind': 'supplier'}</field>
+        <field name="group_ids" eval="[(4, ref('group_cheque_reader'))]"/>
+    </record>
+    <record id="action_octa_report_wizard_due" model="ir.actions.act_window">
+        <field name="name">Dues and Arrears</field>
+        <field name="res_model">octa.cheque.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_kind': 'due'}</field>
+        <field name="group_ids" eval="[(4, ref('group_cheque_reader'))]"/>
+    </record>
+    <record id="action_octa_report_wizard_bank_costs" model="ir.actions.act_window">
+        <field name="name">Bank Charges, Rejections and Substitute Settlements</field>
+        <field name="res_model">octa.cheque.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_kind': 'bank_costs'}</field>
+        <field name="group_ids" eval="[(4, ref('group_cheque_reader'))]"/>
+    </record>
+</odoo>

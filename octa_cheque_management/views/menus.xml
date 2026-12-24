@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- لوحة المتابعة (إجراء عميل OWL) -->
+    <record id="action_octa_dashboard" model="ir.actions.client">
+        <field name="name">Cheque Dashboard</field>
+        <field name="tag">octa_cheque_dashboard</field>
+    </record>
+
+    <!-- ═══════════════ القائمة الرئيسية: تطبيق مستقل ═══════════════ -->
+    <menuitem id="menu_octa_cheque_root" name="Cheques"
+              web_icon="octa_cheque_management,static/description/icon.png"
+              groups="octa_cheque_management.group_cheque_reader" sequence="45"/>
+
+    <menuitem id="menu_octa_dashboard" name="Dashboard" parent="menu_octa_cheque_root"
+              action="action_octa_dashboard" sequence="1"/>
+
+    <!-- الوارد -->
+    <menuitem id="menu_octa_in" name="Incoming" parent="menu_octa_cheque_root" sequence="10"/>
+    <menuitem id="menu_octa_in_all" name="All Incoming Cheques" parent="menu_octa_in"
+              action="action_octa_cheque_in" sequence="1"/>
+    <menuitem id="menu_octa_in_company" name="in the safe" parent="menu_octa_in"
+              action="action_octa_cheque_at_company" sequence="2"/>
+    <menuitem id="menu_octa_in_bank_keep" name="Kept at the Bank" parent="menu_octa_in"
+              action="action_octa_cheque_bank_keep" sequence="3"/>
+    <menuitem id="menu_octa_in_presented" name="Under Collection" parent="menu_octa_in"
+              action="action_octa_cheque_presented" sequence="4"/>
+    <menuitem id="menu_octa_in_due_soon" name="Due Soon" parent="menu_octa_in"
+              action="action_octa_cheque_due_soon" sequence="5"/>
+    <menuitem id="menu_octa_in_advance" name="Advances from Customers" parent="menu_octa_in"
+              action="action_octa_cheque_adv_in" sequence="6"/>
+    <menuitem id="menu_octa_in_obligations" name="Customer Receivables" parent="menu_octa_in"
+              action="action_octa_obligation_receivable" sequence="8"
+              groups="octa_cheque_management.group_cheque_accountant"/>
+
+    <!-- الصادر -->
+    <menuitem id="menu_octa_out" name="Outgoing" parent="menu_octa_cheque_root" sequence="20"/>
+    <menuitem id="menu_octa_out_all" name="Company Outgoing Cheques" parent="menu_octa_out"
+              action="action_octa_cheque_out" sequence="1"/>
+    <menuitem id="menu_octa_out_advance" name="Advances to Vendors" parent="menu_octa_out"
+              action="action_octa_cheque_adv_out" sequence="3"/>
+    <menuitem id="menu_octa_out_cash" name="Cash Withdrawal to Fund the Safe" parent="menu_octa_out"
+              action="action_octa_cheque_cash_withdrawal" sequence="4"/>
+    <menuitem id="menu_octa_out_obligations" name="Vendor Payables" parent="menu_octa_out"
+              action="action_octa_obligation_payable" sequence="8"
+              groups="octa_cheque_management.group_cheque_accountant"/>
+
+    <!-- مجموعات استلام العملاء -->
+    <menuitem id="menu_octa_batch" name="Customer Receipts" parent="menu_octa_cheque_root"
+              action="action_octa_batch" sequence="30"/>
+
+    <!-- الحوافظ -->
+    <menuitem id="menu_octa_portfolio_root" name="Bank Slips" parent="menu_octa_cheque_root" sequence="40"/>
+    <menuitem id="menu_octa_portfolio" name="Bank Slips" parent="menu_octa_portfolio_root"
+              action="action_octa_portfolio" sequence="1"/>
+    <menuitem id="menu_octa_attempt" name="Collection Attempts" parent="menu_octa_portfolio_root"
+              action="action_octa_attempt" sequence="2"/>
+    <menuitem id="menu_octa_bank_import" name="Import Bank Results" parent="menu_octa_portfolio_root"
+              action="action_octa_bank_import" sequence="3"
+              groups="octa_cheque_management.group_cheque_accountant"/>
+
+    <!-- العهدة والنقل -->
+    <menuitem id="menu_octa_custody_root" name="Custody and Transfer" parent="menu_octa_cheque_root" sequence="50"/>
+    <menuitem id="menu_octa_transfer" name="Custody Transfers" parent="menu_octa_custody_root"
+              action="action_octa_transfer" sequence="1"/>
+    <menuitem id="menu_octa_inventory" name="Custody Counts" parent="menu_octa_custody_root"
+              action="action_octa_inventory" sequence="2"/>
+    <menuitem id="menu_octa_location" name="Custody Locations" parent="menu_octa_custody_root"
+              action="action_octa_location" sequence="3"
+              groups="octa_cheque_management.group_cheque_manager"/>
+
+    <!-- التظهير -->
+    <menuitem id="menu_octa_endorsement" name="Endorsement" parent="menu_octa_cheque_root"
+              action="action_octa_endorsement" sequence="60"/>
+
+    <!-- المرفوض والمتابعة -->
+    <menuitem id="menu_octa_follow_root" name="Rejected and Follow-up" parent="menu_octa_cheque_root" sequence="70"/>
+    <menuitem id="menu_octa_rejected" name="Unsettled Rejection" parent="menu_octa_follow_root"
+              action="action_octa_cheque_rejected" sequence="1"/>
+    <menuitem id="menu_octa_follow" name="Under Follow-up" parent="menu_octa_follow_root"
+              action="action_octa_cheque_follow" sequence="2"/>
+    <menuitem id="menu_octa_alt" name="Substitute Settlement" parent="menu_octa_follow_root"
+              action="action_octa_alt" sequence="3"/>
+    <menuitem id="menu_octa_alt_circulating" name="Settled by Substitute, Original in Circulation" parent="menu_octa_follow_root"
+              action="action_octa_alt_circulating" sequence="4"/>
+    <menuitem id="menu_octa_replacement" name="Replace" parent="menu_octa_follow_root"
+              action="action_octa_replacement" sequence="5"/>
+    <menuitem id="menu_octa_adv_open" name="Unallocated Advance Payments" parent="menu_octa_follow_root"
+              action="action_octa_cheque_adv_open" sequence="6"/>
+    <menuitem id="menu_octa_cash_transit" name="Withdrawn cash not handed over to the safe" parent="menu_octa_follow_root"
+              action="action_octa_cheque_cash_transit" sequence="7"/>
+
+    <!-- دفاتر الشركة -->
+    <menuitem id="menu_octa_book_root" name="Company Cheque Books" parent="menu_octa_cheque_root" sequence="80"/>
+    <menuitem id="menu_octa_book" name="Cheque Books" parent="menu_octa_book_root" action="action_octa_book" sequence="1"/>
+    <menuitem id="menu_octa_leaf" name="Cheques" parent="menu_octa_book_root" action="action_octa_leaf" sequence="2"/>
+
+    <!-- التقارير -->
+    <menuitem id="menu_octa_reports" name="Reports" parent="menu_octa_cheque_root" sequence="90"/>
+    <menuitem id="menu_octa_report_customer" name="Customer / Contract Statement" parent="menu_octa_reports"
+              action="action_octa_report_wizard_customer" sequence="1"/>
+    <menuitem id="menu_octa_report_supplier" name="Vendor Statement" parent="menu_octa_reports"
+              action="action_octa_report_wizard_supplier" sequence="2"/>
+    <menuitem id="menu_octa_report_due" name="Dues and Arrears" parent="menu_octa_reports"
+              action="action_octa_report_wizard_due" sequence="3"/>
+    <menuitem id="menu_octa_report_bank_costs" name="Bank Charges, Rejections and Substitute Settlements" parent="menu_octa_reports"
+              action="action_octa_report_wizard_bank_costs" sequence="4"/>
+    <menuitem id="menu_octa_report_wizard" name="Other Statements and Export" parent="menu_octa_reports"
+              action="action_octa_report_wizard" sequence="5"/>
+    <menuitem id="menu_octa_report_all" name="Cheques Analysis" parent="menu_octa_reports"
+              action="action_octa_cheque_all" sequence="11"/>
+    <menuitem id="menu_octa_report_forecast" name="Collection and Payment Forecast" parent="menu_octa_reports"
+              action="action_octa_cheque_forecast" sequence="12"/>
+    <menuitem id="menu_octa_report_allocation" name="Allocations" parent="menu_octa_reports"
+              action="action_octa_allocation" sequence="13"
+              groups="octa_cheque_management.group_cheque_accountant"/>
+    <menuitem id="menu_octa_report_pending" name="Accounting Posting Pending" parent="menu_octa_reports"
+              action="action_octa_cheque_acc_pending" sequence="14"
+              groups="octa_cheque_management.group_cheque_accountant"/>
+    <menuitem id="menu_octa_report_entries" name="Accounting Entry" parent="menu_octa_reports"
+              action="action_octa_entry" sequence="15"
+              groups="octa_cheque_management.group_cheque_accountant"/>
+    <menuitem id="menu_octa_report_events" name="Event Log" parent="menu_octa_reports"
+              action="action_octa_event" sequence="16"/>
+
+    <!-- الإعدادات -->
+    <menuitem id="menu_octa_settings_root" name="Settings" parent="menu_octa_cheque_root" sequence="100"
+              groups="octa_cheque_management.group_cheque_manager"/>
+    <menuitem id="menu_octa_settings" name="General Settings" parent="menu_octa_settings_root"
+              action="action_octa_settings" sequence="1"/>
+    <menuitem id="menu_octa_reject_reason" name="Rejection Categories" parent="menu_octa_settings_root"
+              action="action_octa_reject_reason" sequence="2"/>
+    <menuitem id="menu_octa_bank_policy" name="Bank Agreements" parent="menu_octa_settings_root"
+              action="action_octa_bank_policy" sequence="3"/>
+</odoo>

@@ -1,0 +1,71 @@
+<odoo>
+    <record model="ir.ui.view" id="real_image_preview_form">
+        <field name="name">Property Images</field>
+        <field name="model">product.image.preview</field>
+        <field name="arch" type="xml">
+            <form string="Product Image">
+                <group>
+                    <div class="text-right">
+                        <button name="action_image_preview" aria-label="Next"
+                                class="fa fa-chevron-right btn btn-secondary o_pager_next"
+                                accesskey="n" tabindex="-1" title="Next" type="object">
+                        </button>
+                    </div>
+                </group>
+                <group>
+                    <div class="text-center">
+                        <field name="image_preview" widget="image"/>
+                    </div>
+                </group>
+            </form>
+        </field>
+    </record>
+    <record model="ir.ui.view" id="real_image_preview_tree">
+        <field name="name">Product Images</field>
+        <field name="model">product.image.preview</field>
+        <field name="arch" type="xml">
+            <list string="Product Image">
+                <field name="image_preview"
+                       nolabel="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="real_image_preview_tree_view_all" model="ir.actions.act_window">
+        <field name="name">Product Images</field>
+        <field name="res_model">product.image.preview</field>
+        <field name="view_mode">list,form</field>
+        <field eval="False" name="view_id"/>
+        <field name="help" type="html">
+            <p class="oe_view_nocontent_create">Click to create a customer invoice.</p>
+            <p>Odoo's electronic invoicing allows to ease and fasten the collection of customer payments.
+                Your customer receives the invoice by email and he can pay online and/or import
+                it in his own system.
+            </p>
+            <p>The discussions with your customer are automatically displayed at the bottom of each
+                invoice.
+            </p>
+        </field>
+    </record>
+
+    <record id="real_image_preview_tree_view" model="ir.actions.act_window.view">
+        <field eval="1" name="sequence"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="real_image_preview_tree"/>
+        <field name="act_window_id" ref="real_image_preview_tree_view_all"/>
+    </record>
+
+    <record id="real_image_preview_form_view" model="ir.actions.act_window.view">
+        <field eval="2" name="sequence"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="real_image_preview_form"/>
+        <field name="act_window_id" ref="real_image_preview_tree_view_all"/>
+    </record>
+
+    <menuitem name="Image Preview"
+              groups="base.group_no_one"
+              id="menu_real_image_preview_tree_view_all"
+              parent="sale.menu_sale_config"
+              action="real_image_preview_tree_view_all"/>
+
+</odoo>

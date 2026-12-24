@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ═══════════════════════ نموذج إجراءات الشيك الموحَّد ═══════════════════════ -->
+    <record id="view_octa_action_wizard_form" model="ir.ui.view">
+        <field name="name">octa.cheque.action.wizard.form</field>
+        <field name="model">octa.cheque.action.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Cheque Action" class="o_octa_cheque o_octa_wizard">
+                <field name="action_key" invisible="1"/>
+                <field name="direction" invisible="1"/>
+                <field name="auto_advance" invisible="1"/>
+                <field name="company_id" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="obligation_direction" invisible="1"/>
+                <field name="partner_commercial_id" invisible="1"/>
+                <field name="cheque_state" invisible="1"/>
+                <field name="payment_kind" invisible="1"/>
+
+                <!-- عنوان الإجراء يظهر في رأس النافذة؛ هنا ملخص الشيك فقط -->
+                <div class="o_octa_wiz_summary">
+                    <div class="o_octa_fact">
+                        <span class="o_octa_fact_label">Cheque</span>
+                        <field name="cheque_id" readonly="1" nolabel="1" options="{'no_open': True}"/>
+                    </div>
+                    <div class="o_octa_fact o_octa_fact_main">
+                        <span class="o_octa_fact_label">Cheque Amount</span>
+                        <field name="cheque_amount" nolabel="1"/>
+                    </div>
+                    <div class="o_octa_fact">
+                        <span class="o_octa_fact_label">Location of Original</span>
+                        <field name="place_text" nolabel="1"/>
+                    </div>
+                </div>
+
+                <!-- تنبيهات خاصة بالإجراءات الحساسة -->
+                <div class="alert alert-warning" role="alert" invisible="action_key not in ['collect', 'cash_out']">
+                    Record the collection only with an actual result received from the bank. A cheque is not collected just because its date has come.
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="action_key != 'endorse_collect'">
+                    Record the vendor collection after the vendor really confirms it, and write the vendor reference/receipt (source of the confirmation) or attach the document that proves it; it cannot be recorded without one of them. This is not a deposit in the company bank, and a cheque is not collected just because its date has come.
+                </div>
+                <div class="alert alert-danger" role="alert" invisible="action_key not in ['reject', 'bank_reject_out', 'endorse_bounce']">
+                    A rejection is an independent event: it is neither a withdrawal nor a return of the cheque to the customer. A later substitute settlement does not erase it.
+                </div>
+                <div class="alert alert-info" role="alert" invisible="action_key not in ['withdraw_request']">
+                    A withdrawal request does not mean the cheque came back: it stays with the bank until you confirm the actual recovery of the original.
+                </div>
+                <div class="alert alert-info" role="alert" invisible="action_key not in ['bank_keep']">
+                    Delivery for safekeeping is not a presentation for collection: a post-dated cheque stays "Kept at the bank" until you present it.
+                </div>
+                <div class="alert alert-info" role="alert" invisible="action_key != 'allocate' or cheque_state not in ['collected', 'cashed']">
+                    Allocation from an advance balance: the cheque was already collected / cashed, so no new bank entry is created; a transfer entry is created from the advance payments account to the customer / vendor account and the invoice is settled with it.
+                </div>
+                <div class="alert alert-info" role="alert" invisible="not auto_advance">
+                    The cheque has an unallocated amount (<field name="advance_available" readonly="1" nolabel="1" class="d-inline"/>): on confirmation it is treated as an advance payment automatically (booked with the posting in the advance payments account) and stays available to be allocated to an invoice later.
+                </div>
+                <div class="alert alert-info" role="alert" invisible="action_key != 'cash_receive'">
+                    Record what really entered the safe. If it is less than the cheque amount, the difference is booked as a shortage on the bearer and its reason is required.
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="action_key != 'cash_receive_undo'">
+                    The recorded handover is undone and the cash is "In transit" on the bearer again; then record the right handover with the "Hand Cash over to the Safe" button. With posting, a reversal of the handover entry is created; the bank payment entry is not affected.
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="action_key != 'correct_amount'">
+                    For entry mistakes only: the recorded amount is not the one written on the cheque. Enter the amount as it is on the cheque and the reason of the correction; both amounts stay in the event log. The amount cannot be corrected for a cheque that is endorsed, has a substitute settlement or open entries, or whose allocations exceed the correct amount: handle that first. A cheque that the customer replaced with another one is recorded as a "Replacement", not as an amount correction.
+                </div>
+                <div class="alert alert-info" role="alert" invisible="action_key != 'alloc_release'">
+                    To correct an allocation made to the wrong obligation: the allocation is stopped completely and its amount becomes unallocated on the cheque, then add the right allocation with the "Add Allocation" button. The stopped allocation and its reason stay in the history of the cheque. The coverage of a rejected cheque is not stopped (it is handled with a substitute settlement, a replacement or a return), and the confirmation of a collected cheque is undone first.
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="action_key != 'confirm_undo'">
+                    For correction only: a confirmation recorded on the wrong cheque, a wrong bank result, or an amount the bank credited then reversed. The cheque becomes "Open" again, awaiting its result (incoming: presented to the bank or endorsed to the vendor; outgoing: delivered to the payee), and its obligations become "Covered" instead of "Collected". With posting, the confirmation entries are cancelled and the invoices they settled are reopened. The undone confirmation and its reason stay in the event log. Whatever was built on the confirmation (allocation from the advance balance, balance closing, handover of the withdrawn cash) is cancelled first with its own action.
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="action_key != 'set_kind' or cheque_state in ['collected', 'cashed']">
+                    "Advance payment": the unallocated part of the cheque is booked in the advance payments account when it is collected / cashed, then allocated to the invoice later. "Obligation settlement": allocated to obligations. "Cash withdrawal" (outgoing only): in the name of a bearer who brings the cash to the safe, under the withdrawal rules in the settings. "Direct": no obligation and no follow-up; booked on the counterpart account, and the reason becomes its description if it has none.
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="action_key != 'set_kind' or cheque_state not in ['collected', 'cashed']">
+                    The cheque was already collected / cashed: converting it to "Advance payment" here is operational only, so that the unallocated amount can be allocated to an invoice later. It does not create a retroactive entry (it is refused if accounting posting is enabled).
+                </div>
+                <div class="alert alert-info" role="alert" invisible="action_key != 'direct_account'">
+                    The account on which the direct cheque is booked against the bank. It can be changed as long as the cheque is not posted; if its posting is pending because the account is missing, it is posted as soon as you set it.
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="action_key != 'adv_unapply'">
+                    A reversal of the transfer entry is created: the amount goes back to the advance balance and the invoice is opened again. The bank entry is not affected.
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="action_key != 'adv_close'">
+                    Close the unallocated remainder of an advance that was refunded to the customer / recovered from the vendor or settled outside the cheques. No entry is created here: first record the refund or settlement entry in accounting and reconcile it with the advance line in the advance payments account; with posting enabled the closing is refused before that.
+                </div>
+                <div class="alert alert-info" role="alert" invisible="action_key != 'approve_opening'">
+                    An opening balance does not post any entry again. Say whether the accounting entry was already recorded, with a journal entry or otherwise.
+                </div>
+
+                <!-- تخصيص -->
+                <group invisible="action_key != 'allocate'">
+                    <group string="Allocated Obligation">
+                        <field name="obligation_id" required="action_key == 'allocate'"
+                               domain="[('direction', '=', obligation_direction), ('state', '=', 'open'), ('company_id', '=', company_id), ('partner_id.commercial_partner_id', '=', partner_commercial_id)]"
+                               options="{'no_create': True}"/>
+                        <field name="amount" required="action_key == 'allocate'"/>
+                        <field name="advance_available" invisible="cheque_state not in ['collected', 'cashed']"/>
+                    </group>
+                </group>
+                <group invisible="action_key != 'adv_close'">
+                    <group string="Advance Balance">
+                        <field name="advance_available" string="Unallocated Remainder (to close)"/>
+                    </group>
+                </group>
+
+                <!-- السحب النقدي: توريد النقدية للخزنة -->
+                <group invisible="action_key != 'cash_receive'">
+                    <group string="Receipt in the Safe">
+                        <field name="cash_journal_id" options="{'no_create': True}"/>
+                        <field name="received_amount"/>
+                    </group>
+                </group>
+
+                <!-- تغيير نوع الشيك -->
+                <group invisible="action_key != 'set_kind'">
+                    <group string="Cheque Type">
+                        <field name="payment_kind" readonly="1"/>
+                        <field name="new_payment_kind" widget="radio" invisible="direction == 'out'"
+                               required="action_key == 'set_kind' and direction != 'out'"/>
+                        <field name="new_payment_kind_out" widget="radio" invisible="direction != 'out'"
+                               required="action_key == 'set_kind' and direction == 'out'"/>
+                        <field name="direct_account_id" options="{'no_create': True}"
+                               invisible="not ((direction == 'out' and new_payment_kind_out == 'direct') or (direction != 'out' and new_payment_kind == 'direct'))"/>
+                    </group>
+                </group>
+
+                <!-- حساب المقابل لشيك قبض / صرف مباشر -->
+                <group invisible="action_key != 'direct_account'">
+                    <group string="Counterpart Account">
+                        <field name="direct_account_id" options="{'no_create': True}"
+                               required="action_key == 'direct_account'"/>
+                    </group>
+                </group>
+
+                <!-- تصحيح: إيقاف تخصيص على شيك قائم -->
+                <group invisible="action_key != 'alloc_release'">
+                    <group string="Allocation">
+                        <field name="release_allocation_id" required="action_key == 'alloc_release'"
+                               options="{'no_create': True, 'no_open': True}"/>
+                    </group>
+                </group>
+
+                <!-- إلغاء تخصيص من رصيد دفعة مقدمة -->
+                <group invisible="action_key != 'adv_unapply'">
+                    <group string="Allocation">
+                        <field name="allocation_id" required="action_key == 'adv_unapply'"
+                               options="{'no_create': True, 'no_open': True}"/>
+                    </group>
+                </group>
+
+                <!-- البنك -->
+                <group invisible="action_key not in ['bank_keep', 'present']">
+                    <group string="Bank and Account">
+                        <field name="bank_id" required="action_key in ['bank_keep', 'present']" options="{'no_create': True}"/>
+                        <field name="journal_id" required="action_key in ['bank_keep', 'present']"/>
+                    </group>
+                </group>
+
+                <!-- التواريخ والمراجع: القسم الذي لا حقول ظاهرة فيه لا يُرسم (يخفيه التنسيق) -->
+                <group>
+                    <group string="Event">
+                        <field name="date"
+                               invisible="action_key not in ['bank_keep', 'present', 'withdraw_request', 'collect', 'reject', 'return_customer', 'guarantee_release', 'lost', 'write_out', 'sign_out', 'deliver_out', 'cash_out', 'supplier_return', 'bank_reject_out', 'stop_request', 'stop_reply', 'void_stopped', 'endorse_collect', 'endorse_return', 'endorse_bounce', 'endorse_paper_back', 'cash_receive', 'adv_close']"
+                               required="action_key in ['present', 'collect', 'reject', 'return_customer', 'guarantee_release', 'deliver_out', 'cash_out', 'supplier_return', 'bank_reject_out', 'stop_request', 'stop_reply', 'void_stopped', 'endorse_collect', 'endorse_return', 'endorse_bounce', 'endorse_paper_back', 'cash_receive', 'adv_close']"/>
+                        <field name="reference"
+                               invisible="action_key not in ['bank_keep', 'present', 'withdraw_confirm', 'collect', 'reject', 'return_customer', 'deliver_out', 'cash_out', 'bank_reject_out', 'stop_request', 'stop_reply', 'endorse_collect', 'endorse_bounce']"/>
+                        <field name="bank_ref" invisible="action_key != 'cash_out'"/>
+                        <field name="receiver"
+                               invisible="action_key not in ['return_customer', 'guarantee_release', 'deliver_out', 'supplier_return', 'void_stopped']"/>
+                        <field name="signatory" invisible="action_key != 'sign_out'"/>
+                        <field name="payee_name" invisible="action_key != 'write_out'"/>
+                    </group>
+                    <group string="Details">
+                        <field name="location_id"
+                               invisible="action_key not in ['withdraw_confirm', 'supplier_return', 'void_stopped', 'endorse_return', 'endorse_paper_back']"
+                               required="action_key in ['withdraw_confirm', 'endorse_return', 'endorse_paper_back']"
+                               options="{'no_create': True}"/>
+                        <field name="holder_id" invisible="action_key != 'withdraw_confirm'"/>
+                        <field name="leaf_state" widget="radio"
+                               invisible="action_key not in ['supplier_return', 'void_stopped', 'cancel_before_delivery']"/>
+                        <field name="stop_result" widget="radio" invisible="action_key != 'stop_reply'"
+                               required="action_key == 'stop_reply'"/>
+                        <field name="follow_kind" invisible="action_key != 'follow_up'" required="action_key == 'follow_up'"/>
+                        <field name="payment_id" invisible="action_key not in ['collect', 'cash_out']"
+                               options="{'no_create': True}"/>
+                        <field name="acc_date" invisible="action_key not in ['collect', 'cash_out', 'endorse_collect', 'acc_retry', 'cash_receive', 'cash_receive_undo', 'adv_unapply'] and not (action_key == 'allocate' and cheque_state in ['collected', 'cashed'])"/>
+                    </group>
+                </group>
+
+                <!-- الرفض والمصاريف: عند الرفض يظهر القسمان متجاورين، وعند التحصيل قسم المصاريف وحده -->
+                <group invisible="action_key not in ['collect', 'reject', 'bank_reject_out', 'endorse_collect', 'endorse_bounce']">
+                    <group string="Rejection Reason" invisible="action_key not in ['reject', 'bank_reject_out', 'endorse_bounce']">
+                        <field name="reason_id" options="{'no_create': True}"/>
+                        <field name="reason_text" required="action_key in ['reject', 'bank_reject_out', 'endorse_bounce']"
+                               placeholder="Text as Received from the Bank"/>
+                    </group>
+                    <group string="Bank Charges">
+                        <field name="fees"/>
+                        <field name="fee_note" invisible="action_key in ['endorse_collect', 'endorse_bounce']"/>
+                    </group>
+                </group>
+
+                <!-- السبب / البيان -->
+                <group invisible="action_key not in ['dup_review', 'withdraw_request', 'withdraw_confirm', 'withdraw_cancel', 'return_customer', 'guarantee_release', 'guarantee_convert', 'lost', 'found', 'correct', 'cancel_draft', 'supplier_return', 'stop_request', 'void_stopped', 'cancel_before_delivery', 'endorse_return', 'endorse_paper_back', 'cash_receive', 'cash_receive_undo', 'confirm_undo', 'alloc_release', 'correct_amount', 'set_kind', 'direct_account', 'adv_unapply', 'adv_close', 'adv_reopen']">
+                    <group string="Reason and Description">
+                        <field name="reason"
+                               required="action_key in ['dup_review', 'withdraw_request', 'guarantee_convert', 'lost', 'correct', 'stop_request', 'cancel_before_delivery', 'cash_receive_undo', 'confirm_undo', 'alloc_release', 'correct_amount', 'set_kind', 'adv_unapply', 'adv_close', 'adv_reopen']"
+                               placeholder="Write the reason or the note"/>
+                    </group>
+                </group>
+                <group invisible="action_key not in ['follow_up', 'stop_reply']">
+                    <group string="Description">
+                        <field name="note" required="action_key == 'follow_up'" placeholder="Description"/>
+                    </group>
+                </group>
+
+                <!-- تصحيح القيمة (خطأ إدخال) -->
+                <group invisible="action_key != 'correct_amount'">
+                    <group string="Amount">
+                        <field name="current_amount" readonly="1"/>
+                        <field name="new_amount" required="action_key == 'correct_amount'"/>
+                    </group>
+                </group>
+
+                <!-- تصحيح البيانات -->
+                <group invisible="action_key != 'correct'">
+                    <group string="Leaf and Bank">
+                        <field name="new_cheque_number"/>
+                        <field name="new_cheque_date"/>
+                        <field name="new_drawee_bank_id" options="{'no_create': True}"/>
+                        <field name="new_drawee_branch"/>
+                    </group>
+                    <group string="Drawer and Payee">
+                        <field name="new_drawer_account_no"/>
+                        <field name="new_drawer_name"/>
+                        <field name="new_drawer_id"/>
+                        <field name="new_payee_name"/>
+                    </group>
+                </group>
+                <div class="text-muted small mb-3" invisible="action_key != 'correct'">
+                    The correction leaves a trace with the old and new values and the reason, and does not change the amount or the party after approval.
+                </div>
+
+                <!-- رصيد افتتاحي -->
+                <group invisible="action_key != 'approve_opening'">
+                    <group string="Current Leaf Position">
+                        <field name="open_custody" required="action_key == 'approve_opening'"/>
+                        <field name="open_date" required="action_key == 'approve_opening'"/>
+                        <field name="date" string="Presentation Date" invisible="open_custody != 'bank_presented'"/>
+                        <field name="bank_id" string="Bank"
+                               invisible="open_custody not in ['bank_keep', 'bank_presented']" options="{'no_create': True}"/>
+                        <field name="journal_id" invisible="open_custody not in ['bank_keep', 'bank_presented']"/>
+                        <field name="location_id" invisible="open_custody != 'company'" options="{'no_create': True}"/>
+                    </group>
+                    <group string="Accounting Entry and Description">
+                        <field name="opening_note" required="action_key == 'approve_opening'"/>
+                        <field name="acc_previous"/>
+                        <field name="prior_move_id" invisible="not acc_previous"/>
+                    </group>
+                </group>
+
+                <group invisible="action_key in ['acc_retry', 'dup_review', 'allocate']">
+                    <group string="Supporting Attachments">
+                        <field name="attachment_ids" widget="many2many_binary" nolabel="1" colspan="2"/>
+                    </group>
+                </group>
+
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════ اقتراح أوراق من الأقساط ═══════════════════════ -->
+    <record id="view_octa_receipt_suggest_form" model="ir.ui.view">
+        <field name="name">octa.cheque.receipt.suggest.form</field>
+        <field name="model">octa.cheque.receipt.suggest</field>
+        <field name="arch" type="xml">
+            <form string="Suggest Cheques from Installments" class="o_octa_cheque o_octa_wizard">
+                <field name="batch_id" invisible="1"/>
+                <field name="company_id" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <div class="alert alert-info" role="alert">
+                    The suggestion does not create cheques; it adds "Suggested" lines to the receipt, to be completed with the data of the cheques that really arrived.
+                </div>
+                <group>
+                    <group>
+                        <field name="partner_id" readonly="1"/>
+                        <field name="source_kind"/>
+                        <field name="group_filter" placeholder="Contract number or reference"/>
+                        <field name="only_uncovered"/>
+                    </group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="grouping" widget="radio"/>
+                        <field name="single_date" invisible="grouping != 'single'"/>
+                    </group>
+                </group>
+                <field name="line_ids" nolabel="1">
+                    <list editable="bottom" create="0" delete="0">
+                        <field name="selected"/>
+                        <field name="obligation_id" readonly="1" force_save="1"/>
+                        <field name="source_kind" readonly="1" optional="show"/>
+                        <field name="source_group" readonly="1" optional="show"/>
+                        <field name="due_date" readonly="1"/>
+                        <field name="open_amount" readonly="1" sum="Remaining"/>
+                        <field name="uncovered" readonly="1" sum="Uncovered" optional="show"/>
+                        <field name="amount" sum="Cheques Amount" readonly="not selected"/>
+                        <field name="cheque_date" readonly="not selected"/>
+                        <field name="currency_id" column_invisible="1"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_add" type="object" string="Add to Receipt" class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════ استيراد أوراق من ملف ═══════════════════════ -->
+    <record id="view_octa_receipt_import_form" model="ir.ui.view">
+        <field name="name">octa.cheque.receipt.import.form</field>
+        <field name="model">octa.cheque.receipt.import</field>
+        <field name="arch" type="xml">
+            <form string="Import Cheques from a File" class="o_octa_cheque o_octa_wizard">
+                <field name="state" invisible="1"/>
+                <field name="batch_id" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="company_id" invisible="1"/>
+                <div invisible="state != 'upload'">
+                    <div class="alert alert-info" role="alert">
+                        The import shows a preview before anything is added and does not create cheques: they are only added to the lines of the receipt. Columns: cheque number, cheque date, amount (required), bank, drawer account, drawer, obligation, allocation amount (optional).
+                    </div>
+                    <group>
+                        <group>
+                            <field name="source" widget="radio"/>
+                            <field name="file" filename="filename" invisible="source != 'file'"/>
+                            <field name="filename" invisible="1"/>
+                        </group>
+                        <group>
+                            <button name="action_download_template" type="object" class="btn-link"
+                                    string="Download the File Template (CSV)" icon="fa-download"/>
+                        </group>
+                    </group>
+                    <field name="pasted_text" invisible="source != 'paste'"
+                           placeholder="Paste Excel rows here — the first column is the cheque number, then the date, then the amount..."/>
+                </div>
+                <div invisible="state != 'preview'">
+                    <div class="o_octa_stats">
+                        <div class="o_octa_stat o_octa_stat_good"><span class="o_octa_stat_label">Correct</span><field name="ok_count"/></div>
+                        <div class="o_octa_stat"><span class="o_octa_stat_label">Warnings</span><field name="warn_count"/></div>
+                        <div class="o_octa_stat o_octa_stat_bad"><span class="o_octa_stat_label">Errors</span><field name="error_count"/></div>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not summary">
+                        <field name="summary" nolabel="1" readonly="1"/>
+                    </div>
+                    <field name="line_ids" nolabel="1" readonly="1">
+                        <list decoration-danger="status == 'error'" decoration-warning="status == 'warn'"
+                              decoration-success="status == 'ok'">
+                            <field name="row_ref"/>
+                            <field name="status" widget="badge" decoration-success="status == 'ok'"
+                                   decoration-warning="status == 'warn'" decoration-danger="status == 'error'"/>
+                            <field name="cheque_number"/>
+                            <field name="cheque_date"/>
+                            <field name="amount" sum="Total"/>
+                            <field name="bank_text" optional="show"/>
+                            <field name="alloc_text" optional="show"/>
+                            <field name="message"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <group><field name="skip_errors" invisible="error_count == 0"/></group>
+                </div>
+                <footer>
+                    <button name="action_preview" type="object" string="Preview" class="btn-primary"
+                            invisible="state != 'upload'" data-hotkey="q"/>
+                    <button name="action_apply" type="object" string="Add to Receipt" class="btn-primary"
+                            invisible="state != 'preview'" data-hotkey="q"/>
+                    <button name="action_back" type="object" string="Back" class="btn-secondary"
+                            invisible="state != 'preview'"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

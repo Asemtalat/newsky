@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- المطبوعات المرتبطة بالسجلات (زر «طباعة» داخل النماذج والقوائم) -->
+    <record id="action_report_receipt_batch" model="ir.actions.report">
+        <field name="name">Cheque Receipt</field>
+        <field name="model">octa.cheque.receipt.batch</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">octa_cheque_management.report_receipt_batch_doc</field>
+        <field name="report_file">octa_cheque_management.report_receipt_batch_doc</field>
+        <field name="print_report_name">'Cheque Receipt - %s' % (object.name or 'Draft')</field>
+        <field name="paperformat_id" ref="paperformat_octa_landscape"/>
+        <field name="binding_model_id" ref="model_octa_cheque_receipt_batch"/>
+        <field name="binding_type">report</field>
+        <field name="group_ids" eval="[(4, ref('group_cheque_reader'))]"/>
+    </record>
+
+    <record id="action_report_custody_transfer" model="ir.actions.report">
+        <field name="name">Delivery and Custody Transfer Order</field>
+        <field name="model">octa.cheque.transfer</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">octa_cheque_management.report_custody_transfer_doc</field>
+        <field name="report_file">octa_cheque_management.report_custody_transfer_doc</field>
+        <field name="print_report_name">'Custody Transfer - %s' % (object.name or 'Draft')</field>
+        <field name="paperformat_id" ref="paperformat_octa_portrait"/>
+        <field name="binding_model_id" ref="model_octa_cheque_transfer"/>
+        <field name="binding_type">report</field>
+        <field name="group_ids" eval="[(4, ref('group_cheque_reader'))]"/>
+    </record>
+
+    <record id="action_report_portfolio" model="ir.actions.report">
+        <field name="name">Cheque Slip (safekeeping / collection)</field>
+        <field name="model">octa.cheque.portfolio</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">octa_cheque_management.report_portfolio_doc</field>
+        <field name="report_file">octa_cheque_management.report_portfolio_doc</field>
+        <field name="print_report_name">'Bank Slip - %s' % (object.name or 'Draft')</field>
+        <field name="paperformat_id" ref="paperformat_octa_landscape"/>
+        <field name="binding_model_id" ref="model_octa_cheque_portfolio"/>
+        <field name="binding_type">report</field>
+        <field name="group_ids" eval="[(4, ref('group_cheque_reader'))]"/>
+    </record>
+
+    <record id="action_report_endorsement" model="ir.actions.report">
+        <field name="name">Cheque Endorsement and Delivery to a Vendor</field>
+        <field name="model">octa.cheque.endorsement</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">octa_cheque_management.report_endorsement_doc</field>
+        <field name="report_file">octa_cheque_management.report_endorsement_doc</field>
+        <field name="print_report_name">'Cheque Endorsement - %s' % (object.name or 'Draft')</field>
+        <field name="paperformat_id" ref="paperformat_octa_portrait"/>
+        <field name="binding_model_id" ref="model_octa_cheque_endorsement"/>
+        <field name="binding_type">report</field>
+        <field name="group_ids" eval="[(4, ref('group_cheque_reader'))]"/>
+    </record>
+
+    <record id="action_report_replacement" model="ir.actions.report">
+        <field name="name">Cheque Return and Replacement</field>
+        <field name="model">octa.cheque.replacement</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">octa_cheque_management.report_replacement_doc</field>
+        <field name="report_file">octa_cheque_management.report_replacement_doc</field>
+        <field name="print_report_name">'Cheque Replacement - %s' % (object.name or 'Draft')</field>
+        <field name="paperformat_id" ref="paperformat_octa_portrait"/>
+        <field name="binding_model_id" ref="model_octa_cheque_replacement"/>
+        <field name="binding_type">report</field>
+        <field name="group_ids" eval="[(4, ref('group_cheque_reader'))]"/>
+    </record>
+
+    <record id="action_report_inventory" model="ir.actions.report">
+        <field name="name">Custody Count Statement</field>
+        <field name="model">octa.cheque.inventory</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">octa_cheque_management.report_inventory_doc</field>
+        <field name="report_file">octa_cheque_management.report_inventory_doc</field>
+        <field name="print_report_name">'Custody Count - %s' % (object.name or 'Draft')</field>
+        <field name="paperformat_id" ref="paperformat_octa_portrait"/>
+        <field name="binding_model_id" ref="model_octa_cheque_inventory"/>
+        <field name="binding_type">report</field>
+        <field name="group_ids" eval="[(4, ref('group_cheque_reader'))]"/>
+    </record>
+
+    <record id="action_report_cheque_lifecycle" model="ir.actions.report">
+        <field name="name">Cheque Life Cycle Statement</field>
+        <field name="model">octa.cheque</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">octa_cheque_management.report_cheque_lifecycle_doc</field>
+        <field name="report_file">octa_cheque_management.report_cheque_lifecycle_doc</field>
+        <field name="print_report_name">'Cheque Life Cycle - %s' % (object.name or 'Draft')</field>
+        <field name="paperformat_id" ref="paperformat_octa_portrait"/>
+        <field name="binding_model_id" ref="model_octa_cheque"/>
+        <field name="binding_type">report</field>
+        <field name="group_ids" eval="[(4, ref('group_cheque_reader'))]"/>
+    </record>
+
+    <!-- كشوف وتقارير الشيكات (من معالج الكشوف): لا ربط بزر «طباعة» لأنها تحتاج مرشحات -->
+    <record id="action_report_statement" model="ir.actions.report">
+        <field name="name">Cheque Statements and Reports</field>
+        <field name="model">octa.cheque.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">octa_cheque_management.report_statement_doc</field>
+        <field name="report_file">octa_cheque_management.report_statement_doc</field>
+        <field name="print_report_name">'Cheque Statement'</field>
+        <field name="paperformat_id" ref="paperformat_octa_landscape"/>
+        <field name="group_ids" eval="[(4, ref('group_cheque_reader'))]"/>
+    </record>
+</odoo>

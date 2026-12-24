@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="reservation_method_view_list" model="ir.ui.view">
+        <field name="name">reservation.method.list</field>
+        <field name="model">reservation.method</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name" required="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="reservation_method_action" model="ir.actions.act_window">
+        <field name="name">Reservation Methods</field>
+        <field name="res_model">reservation.method</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="reservation_method_menu" action="reservation_method_action"
+              parent="realestate_project.real_estate_configuration_menu" sequence="30"/>
+
+    <!-- required on every reservation request -->
+    <data noupdate="1">
+        <record id="reservation_method_cash" model="reservation.method">
+            <field name="name">Cash</field>
+        </record>
+        <record id="reservation_method_transfer" model="reservation.method">
+            <field name="name">Bank Transfer</field>
+        </record>
+        <record id="reservation_method_cheque" model="reservation.method">
+            <field name="name">Cheque</field>
+        </record>
+    </data>
+</odoo>

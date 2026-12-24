@@ -1,0 +1,92 @@
+<odoo>
+    <data>
+
+        <record id="contract_reschedule_form" model="ir.ui.view">
+            <field name="name">contract.reschedule.form</field>
+            <field name="model">contract.reschedule</field>
+            <field name="arch" type="xml">
+                <form string="">
+                    <header>
+                        <button name="calculate_sale_payment_plan" string="Calculate Sale Payment Plan"
+                                type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                        <button name="action_account_approve" string="Accounting Approve" type="object"
+                                class="oe_highlight"
+                                groups="customers_care.group_contract_give_away1" invisible="state != 'draft'"/>
+
+                        <field name="state" widget="statusbar"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="partner_id" readonly="1"/>
+                                <field name="contract_id" readonly="1"/>
+                                <field name="remaining_amount" readonly="1"/>
+                                <field name="utility_amount" readonly="1"/>
+                            </group>
+                            <group>
+                                <field name="type"/>
+                                <field name="unit_id" readonly="1"/>
+                                <field name="installment_count" readonly="1"/>
+                                <field name="total_amount" readonly="1"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Invoices" invisible="type != 'due_date'">
+                                <field name="due_date_line_ids">
+                                    <list editable="bottom">
+                                        <field name="invoice_id" readonly="1"/>
+                                        <field name="due_date" readonly="1"/>
+                                        <field name="new_due_date"/>
+                                        <field name="amount" readonly="1"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Invoices" invisible="type != 'recalculate'">
+                                <field name="line_ids">
+                                    <list editable="bottom">
+                                        <field name="product_utility_ids"/>
+                                        <field name="pay_type"/>
+                                        <field name="percentage"/>
+                                        <field name="duration"/>
+                                        <field name="start_date"/>
+                                        <field name="no_of_installments"/>
+                                        <field name="unit_price"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="contract_reschedule_tree" model="ir.ui.view">
+            <field name="name">contract.reschedule.tree</field>
+            <field name="model">contract.reschedule</field>
+            <field name="arch" type="xml">
+                <list>
+                    <field name="partner_id"/>
+                    <field name="contract_id"/>
+                    <field name="unit_id"/>
+                    <field name="type"/>
+                    <field name="state"/>
+                </list>
+            </field>
+        </record>
+        <record id="contract_reschedule_action" model="ir.actions.act_window">
+            <field name="name">Reschedule</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">contract.reschedule</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+              <p class="oe_view_nocontent_create">
+                
+              </p><p>
+                
+              </p>
+            </field>
+        </record>
+        <menuitem id="contract_reschedule_menu" name="Reschedule" parent="customers_care.customer_care_root" action="contract_reschedule_action" sequence="92"
+                  groups="base.group_no_one"/>
+    </data>
+</odoo>

@@ -1,0 +1,3 @@
+﻿Cheque Number,Amount,Result,Result Date,Bank Ref,Reason,Drawer Account,Charges
+000123,50000,Collected,2026-12-03,REF-001,,1234567890,0
+000124,50000,Bounced,2026-12-17,REF-002,Insufficient funds,1234567890,150

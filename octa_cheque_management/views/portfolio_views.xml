@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ═══════════════ حافظة البنك ═══════════════ -->
+    <record id="view_octa_portfolio_list" model="ir.ui.view">
+        <field name="name">octa.cheque.portfolio.list</field>
+        <field name="model">octa.cheque.portfolio</field>
+        <field name="arch" type="xml">
+            <list string="Bank Slips" class="o_octa_cheque" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="kind"/>
+                <field name="bank_id"/>
+                <field name="journal_id" optional="hide"/>
+                <field name="bank_ref" optional="show"/>
+                <field name="line_count"/>
+                <field name="total_amount" sum="Total"/>
+                <field name="pending_count"/>
+                <field name="collected_amount" sum="Collected" optional="show"/>
+                <field name="rejected_amount" sum="Rejected" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'submitted'"
+                       decoration-success="state == 'closed'" decoration-muted="state in ('draft', 'cancelled')"/>
+                <field name="result_state" widget="badge" decoration-warning="result_state == 'partial'"
+                       decoration-success="result_state == 'complete'" decoration-muted="result_state == 'none'"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_octa_portfolio_form" model="ir.ui.view">
+        <field name="name">octa.cheque.portfolio.form</field>
+        <field name="model">octa.cheque.portfolio</field>
+        <field name="arch" type="xml">
+            <form string="Bank Slip" class="o_octa_cheque">
+                <header>
+                    <button name="action_submit" type="object" string="Deliver Slip to Bank" class="btn-primary"
+                            invisible="state != 'draft'"
+                            confirm="Every cheque of the slip will be presented / kept at the bank at once. Continue?"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_open_results_wizard" type="object" string="Record Cheque Results" class="btn-primary"
+                            invisible="state != 'submitted' or kind != 'collection'"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'draft'"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_cheques" type="object" class="oe_stat_button" icon="fa-money"
+                                invisible="line_count == 0">
+                            <field name="line_count" widget="statinfo" string="Cheques"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-secondary" invisible="state != 'cancelled'"/>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group class="o_octa_panels">
+                        <group string="Slip Type and Bank">
+                            <field name="kind" readonly="state != 'draft'"/>
+                            <field name="bank_id" readonly="state != 'draft'"/>
+                            <field name="journal_id" readonly="state != 'draft'"
+                                   domain="[('type', '=', 'bank'), ('company_id', '=', company_id)]"/>
+                        </group>
+                        <group string="Delivery and Reference">
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="bank_ref"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <div class="o_octa_stats" invisible="state == 'draft'">
+                        <div class="o_octa_stat"><span class="o_octa_stat_label">Total</span><field name="total_amount"/></div>
+                        <div class="o_octa_stat"><span class="o_octa_stat_label">Awaiting Result</span><field name="pending_count"/></div>
+                        <div class="o_octa_stat o_octa_stat_good"><span class="o_octa_stat_label">Collected</span><field name="collected_amount"/></div>
+                        <div class="o_octa_stat o_octa_stat_bad"><span class="o_octa_stat_label">Rejected</span><field name="rejected_amount"/></div>
+                        <div class="o_octa_stat"><span class="o_octa_stat_label">Results Status</span><field name="result_state" widget="badge" decoration-warning="result_state == 'partial'" decoration-success="result_state == 'complete'" decoration-muted="result_state == 'none'"/></div>
+                    </div>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="line_count" invisible="1"/>
+                    <notebook>
+                        <page string="Cheques" name="lines">
+                            <field name="line_ids" nolabel="1" readonly="state != 'draft'">
+                                <list editable="bottom" decoration-danger="state == 'rejected'"
+                                      decoration-success="state == 'collected'" decoration-muted="state in ('removed', 'withdrawn')">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="cheque_id"
+                                           domain="[('direction', '=', 'in'), ('purpose', '=', 'payment'), ('state', 'in', ('open', 'rejected')), ('company_id', '=', parent.company_id), '|', ('custody_type', '=', 'company'), '&amp;', ('custody_type', '=', 'bank'), ('bank_position', '=', 'safekeeping')]"
+                                           options="{'no_create': True}"/>
+                                    <field name="partner_id"/>
+                                    <field name="cheque_number"/>
+                                    <field name="cheque_date"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'collected'"
+                                           decoration-danger="state == 'rejected'" decoration-info="state in ('pending', 'kept')"/>
+                                    <field name="result_date" optional="show"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <p class="text-muted small" invisible="kind != 'safekeeping'">
+                                A safekeeping slip is not a presentation to clearing: a post-dated cheque stays "Kept at the bank" until you actually present it.
+                            </p>
+                        </page>
+                        <page string="Notes" name="notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_octa_portfolio_search" model="ir.ui.view">
+        <field name="name">octa.cheque.portfolio.search</field>
+        <field name="model">octa.cheque.portfolio</field>
+        <field name="arch" type="xml">
+            <search string="Search Bank Slips">
+                <field name="name"/>
+                <field name="bank_id"/>
+                <field name="bank_ref"/>
+                <filter name="f_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="f_submitted" string="Awaiting Results" domain="[('state', '=', 'submitted')]"/>
+                <filter name="f_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
+                <filter name="f_date" string="Date" date="date"/>
+                <group>
+                    <filter name="g_bank" string="Bank" context="{'group_by': 'bank_id'}"/>
+                    <filter name="g_kind" string="Type" context="{'group_by': 'kind'}"/>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="g_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_octa_portfolio" model="ir.actions.act_window">
+        <field name="name">Bank Slips</field>
+        <field name="res_model">octa.cheque.portfolio</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_octa_portfolio_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No bank slips yet</p>
+            <p>A slip groups the cheques handed to the bank at once, for collection or for safekeeping only, with an independent state for each cheque.</p>
+        </field>
+    </record>
+
+    <!-- نتائج الحافظة (معالج) -->
+    <record id="view_octa_portfolio_result_form" model="ir.ui.view">
+        <field name="name">octa.cheque.portfolio.result.form</field>
+        <field name="model">octa.cheque.portfolio.result</field>
+        <field name="arch" type="xml">
+            <form string="Slip Results" class="o_octa_cheque o_octa_wizard">
+                <group>
+                    <field name="portfolio_id" readonly="1"/>
+                    <field name="default_date"/>
+                </group>
+                <field name="line_ids" nolabel="1">
+                    <list editable="bottom" create="0" delete="0">
+                        <field name="cheque_id" readonly="1"/>
+                        <field name="amount" readonly="1"/>
+                        <field name="result"/>
+                        <field name="date"/>
+                        <field name="bank_ref"/>
+                        <field name="reason_id" invisible="result != 'rejected'"/>
+                        <field name="reason_text" invisible="result != 'rejected'" required="result == 'rejected'"/>
+                        <field name="fees"/>
+                        <field name="currency_id" column_invisible="1"/>
+                    </list>
+                </field>
+                <p class="text-muted small">
+                    Leave "None" for a cheque whose result has not arrived. A cheque is never collected just because its date has come; record only the result received from the bank.
+                </p>
+                <footer>
+                    <button name="action_apply" type="object" string="Record Results" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,96 @@
+<odoo>
+    <record id="view_form_product_history" model="ir.ui.view">
+        <field name="name">product.history.form</field>
+        <field name="model">product.history</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0">
+                <sheet>
+                    <group>
+                        <field name="state"/>
+                        <field name="hist_date"/>
+                        <field name="confirm_date"/>
+                        <field name="product_id"/>
+                        <field name="sales_person_id"/>
+                        <field name="actual_price"/>
+                        <field name="updated_price"/>
+                        <field name="attachment_id" widget="many2many_tags"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_tree_product_history" model="ir.ui.view">
+        <field name="name">product.history.tree</field>
+        <field name="model">product.history</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0">
+                <field name="state"/>
+                <field name="hist_date"/>
+                <field name="confirm_date"/>
+                <field name="product_id"/>
+                <field name="sales_person_id"/>
+                <field name="actual_price"/>
+                <field name="updated_price"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_pivot_product_history" model="ir.ui.view">
+        <field name="name">product.history.pivot</field>
+        <field name="model">product.history</field>
+        <field name="arch" type="xml">
+            <pivot string="Product History Pivot">
+                <field name="state" type="col"/>
+                <field name="actual_price" type="measure"/>
+                <field name="updated_price" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_calendar_product_history" model="ir.ui.view">
+        <field name="name">product.history.calendar</field>
+        <field name="model">product.history</field>
+        <field name="arch" type="xml">
+            <calendar string="Product History Calendar" date_start="hist_date" date_stop="confirm_date" color="state"
+                      create="0">
+                <field name="state"/>
+                <field name="product_id"/>
+            </calendar>
+        </field>
+    </record>
+    <record id="view_search_product_history" model="ir.ui.view">
+        <field name="name">product.history.search</field>
+        <field name="model">product.history</field>
+        <field name="arch" type="xml">
+            <search string="Search Product History">
+                <field name="product_id" string="Product"/>
+                <field name="hist_date" string="Actual Date"/>
+                <field name="confirm_date" string="Contract Date"/>
+                <field name="sales_person_id" string="Responsible"/>
+                <separator/>
+
+                <filter string="Replace" name="replace" domain="[('state', '=', 'replace')]"/>
+                <filter string="Sold"  name="sold" domain="[('state', '=', 'sold')]"/>
+                <filter string="Hold" name="hold" domain="[('state', '=', 'hold')]"/>
+                <filter string="Return"  name="return" domain="[('state', '=', 'recovery')]"/>
+                <separator/>
+
+                <group>
+                    <filter string="Product" name="product" domain="[]" context="{'group_by':'product_id'}"/>
+                    <filter string="Status" name="status" domain="[]" context="{'group_by':'state'}"/>
+                    <filter string="Actual Date"  name="actual" domain="[]" context="{'group_by':'hist_date'}"/>
+                    <filter string="Contract Date" name="contract" domain="[]" context="{'group_by':'confirm_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_product_history" model="ir.actions.act_window">
+        <field name="name">Product History</field>
+        <field name="res_model">product.history</field>
+        <field name="view_mode">list,form,pivot,calendar</field>
+        <field name="search_view_id" ref="real_estate.view_search_product_history"/>
+    </record>
+    <menuitem id="menu_product_history" name="Products History" action="action_product_history"
+              parent="realestate_project.real_estate_root_menu" sequence="5"
+              groups="real_estate.sales_group_product_history"/>
+
+</odoo>

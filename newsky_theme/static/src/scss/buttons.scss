@@ -1,0 +1,236 @@
+// NewSky buttons: coloured, raised (3D) buttons for the form actions and the smart buttons.
+//
+// Every button gets a colour from its position, so two neighbours never look the same; the ones with a clear
+// meaning always keep theirs: green = approve / confirm, red = cancel / refuse, blue = print, grey = back to draft.
+// The text is white on every tone with a contrast of at least 4.5:1.
+
+// name: (top, bottom, edge)
+$ns-tones: (
+    'blue':    (#2563EB, #1D4ED8, #15367F),
+    'violet':  (#7C3AED, #6425D0, #431593),
+    'teal':    (#0F766E, #0B625B, #053F3A),
+    'orange':  (#C2410C, #A83508, #6E2104),
+    'pink':    (#BE185D, #A3124E, #6B0A32),
+    'indigo':  (#4F46E5, #4036C8, #282087),
+    'green':   (#15803D, #106B32, #08431E),
+    'cyan':    (#0E7490, #0A6079, #053E4F),
+    'red':     (#DC2626, #B91C1C, #791010),
+    'amber':   (#B45309, #974407, #612A03),
+    'slate':   (#57657A, #475569, #2B3646),
+);
+$ns-rotation: ('blue', 'violet', 'teal', 'orange', 'pink', 'indigo', 'cyan', 'amber');
+
+@mixin ns-tone($name) {
+    $tone: map-get($ns-tones, $name);
+    --ns-top: #{nth($tone, 1)};
+    --ns-bottom: #{nth($tone, 2)};
+    --ns-edge: #{nth($tone, 3)};
+}
+
+@mixin ns-rotation {
+    @for $i from 1 through length($ns-rotation) {
+        &:nth-child(#{length($ns-rotation)}n + #{$i}) { @include ns-tone(nth($ns-rotation, $i)); }
+    }
+}
+
+@mixin ns-raised($depth: 4px) {
+    color: #fff !important;
+    background-color: var(--ns-bottom) !important;
+    background-image: linear-gradient(180deg, var(--ns-top) 0%, var(--ns-bottom) 100%) !important;
+    border: 0 !important;
+    border-radius: .625rem !important;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, .3);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -1px 0 rgba(0, 0, 0, .15),
+        0 $depth 0 var(--ns-edge), 0 ($depth + 3px) 10px rgba(15, 23, 42, .28) !important;
+    transition: transform .12s ease-out, box-shadow .12s ease-out, filter .12s ease-out;
+
+    &:hover:not(:disabled) {
+        filter: brightness(1.07);
+        transform: translateY(-2px) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -1px 0 rgba(0, 0, 0, .15),
+            0 ($depth + 2px) 0 var(--ns-edge), 0 ($depth + 8px) 16px rgba(15, 23, 42, .32) !important;
+    }
+    &:active:not(:disabled) {
+        filter: none;
+        transform: translateY($depth - 1px) !important;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, .3), 0 1px 0 var(--ns-edge) !important;
+    }
+    &:focus-visible { outline: 3px solid rgba(37, 99, 235, .5); outline-offset: 3px; }
+    &:disabled { filter: grayscale(.6); opacity: .65; }
+    > i, > .fa, > .oi { color: inherit !important; }
+}
+
+@mixin ns-icon($code) {
+    &::before {
+        content: $code;
+        font-family: FontAwesome;
+        font-weight: normal;
+        margin-inline-end: .4rem;
+    }
+}
+
+// colour that goes with the meaning of the button, whatever its position
+@mixin ns-meaning {
+    &.btn-success { @include ns-tone('green'); }
+    &.btn-warning { @include ns-tone('amber'); }
+    &.btn-danger { @include ns-tone('red'); }
+
+    &[name="action_confirm"], &[name="action_post"], &[name="action_confirm_don_deal"], &[name="confirm"],
+    &[name="action_approve_request"], &[name="action_approved"], &[name="approve"], &[name="action_validate"],
+    &[name="action_first_approve"], &[name="action_second_approval"], &[name="sales_reserve_approve"],
+    &[name="action_reserve_unit"], &[name="action_accounting_approve"], &[name="action_account_approve"],
+    &[name="action_cfo_approve_upgrade"], &[name="action_sales_director_cancel"], &[name="action_receive"] {
+        @include ns-tone('green');
+    }
+    &[name="action_cancel"], &[name="button_cancel"], &[name="action_cancel_request"], &[name="action_reject"],
+    &[name="action_reject_request"], &[name="action_rufus_cancel"], &[name="action_cancel_draft"],
+    &[name="action_block_product"], &[name="action_apply_penalty"] {
+        @include ns-tone('red');
+    }
+    &[name="action_draft"], &[name="button_draft"], &[name="action_refuse_approval"] { @include ns-tone('slate'); }
+    &[name="action_print"], &[name="action_quotation_send"], &[name="action_send_and_print"] { @include ns-tone('blue'); }
+    &[name="action_request_reserve"], &[name="action_hold_request"] { @include ns-tone('orange'); }
+    &[name="action_make_down_payment"], &[name="action_register_payment"] { @include ns-tone('violet'); }
+    &[name="calculate_payment_plan"] { @include ns-tone('cyan'); }
+    &[name="action_receive_cheques"], &[name="action_process_contract_cheques"] { @include ns-tone('teal'); }
+    &[name="action_upgrade"] { @include ns-tone('indigo'); }
+    &[name="action_downgrade"] { @include ns-tone('amber'); }
+}
+
+// ---- actions in the header of the forms
+.o_form_view .o_form_statusbar {
+    padding-bottom: .5rem;
+
+    .o_statusbar_buttons {
+        gap: .6rem !important;
+        padding-block: .25rem .6rem;
+
+        > button.btn:not(.btn-link):not(.o-dropdown) {
+            @include ns-tone('blue');
+            @include ns-rotation;
+            @include ns-meaning;
+            @include ns-raised;
+            font-weight: 600;
+            padding: .4rem .95rem;
+
+            &[name="sales_reserve_approve"], &[name="action_reserve_unit"], &[name="action_confirm_don_deal"],
+            &[name="action_accounting_approve"], &[name="action_cfo_approve_upgrade"],
+            &[name="action_sales_director_cancel"], &[name="action_approve_request"],
+            &[name="action_approved"] { @include ns-icon('\f00c'); }
+            &[name="action_cancel"], &[name="button_cancel"], &[name="action_cancel_request"],
+            &[name="action_reject"], &[name="action_reject_request"] { @include ns-icon('\f00d'); }
+            &[name="action_rufus_cancel"] { @include ns-icon('\f0e2'); }
+            &[name="action_request_reserve"] { @include ns-icon('\f02e'); }
+            &[name="action_make_down_payment"], &[name="action_register_payment"] { @include ns-icon('\f0d6'); }
+            &[name="calculate_payment_plan"] { @include ns-icon('\f1ec'); }
+            &[name="action_receive_cheques"], &[name="action_process_contract_cheques"] { @include ns-icon('\f283'); }
+            &[name="action_upgrade"] { @include ns-icon('\f062'); }
+            &[name="action_downgrade"] { @include ns-icon('\f063'); }
+            &[name="action_apply_penalty"] { @include ns-icon('\f0e3'); }
+        }
+    }
+}
+
+// ---- smart buttons
+.o-form-buttonbox:not(.o_dropdown_more):not(.o-form-buttonbox-small) {
+    gap: .6rem;
+    padding: .2rem .1rem .65rem;
+
+    > .oe_stat_button { @include ns-tone('blue'); @include ns-rotation; }
+    > .oe_stat_button.text-danger { @include ns-tone('red'); }
+    > button.oe_stat_button, > .oe_stat_button > .o_button_more {
+        @include ns-raised;
+        height: 2.9rem;
+        margin-left: 0 !important;
+        padding-inline: .7rem .9rem;
+    }
+    > div.oe_stat_button { background: none; box-shadow: none; height: 2.9rem; min-width: 0; margin-left: 0 !important; }
+
+    .oe_stat_button {
+        --o-stat-text-color: #fff;
+        --o-stat-button-color: #fff;
+
+        .o_button_icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            width: 2rem;
+            height: 2rem;
+            margin: 0 !important;
+            margin-inline-end: .55rem !important;
+            font-size: 1.05rem;
+            color: #fff !important;
+            background: rgba(255, 255, 255, .2);
+            border-radius: 50%;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, .25), 0 1px 0 rgba(255, 255, 255, .25);
+
+            &::before { margin: 0 !important; width: auto; }
+        }
+        .o_stat_text, .o_stat_value, .o_stat_info, .o_field_widget, > span { color: #fff !important; }
+        .o_stat_value { font-size: 1rem; font-weight: 800; }
+    }
+}
+
+// the smart buttons that do not fit, in the "More" list
+.o-form-buttonbox.o_dropdown_more {
+    padding: .5rem !important;
+    border-radius: .75rem;
+
+    > .o-dropdown-item {
+        @include ns-tone('blue');
+        @include ns-rotation;
+        padding: .25rem 0 .4rem !important;
+        background: none !important;
+
+        .oe_stat_button {
+            --o-stat-text-color: #fff;
+            --o-stat-button-color: #fff;
+            @include ns-raised(3px);
+            padding: .45rem .8rem;
+            .o_button_icon, .o_stat_text, .o_stat_value, .o_stat_info, > span { color: #fff !important; }
+        }
+    }
+}
+
+// ---- New / Save, and the footer of the dialogs
+.o_control_panel {
+    .o_list_button_add, .o_form_button_create, .o-kanban-button-new {
+        @include ns-tone('blue');
+        @include ns-raised(3px);
+        font-weight: 600;
+    }
+    .o_form_button_save.btn-primary { @include ns-tone('green'); @include ns-raised(3px); }
+}
+.modal .modal-footer {
+    padding-bottom: 1rem;
+
+    button.btn:not(.btn-link):not(.o-dropdown) {
+        @include ns-tone('slate');
+        &.btn-primary { @include ns-tone('green'); }
+        &.btn-danger { @include ns-tone('red'); }
+        &.btn-warning { @include ns-tone('amber'); }
+        &.btn-success { @include ns-tone('green'); }
+        @include ns-raised(3px);
+        font-weight: 600;
+    }
+}
+
+// ---- Send message / Log note / Activity
+.o-mail-Chatter-topbar {
+    .o-mail-Chatter-sendMessage, .o-mail-Chatter-logNote, .o-mail-Chatter-activity {
+        @include ns-raised(3px);
+        font-weight: 600;
+        margin-inline-end: .4rem;
+    }
+    .o-mail-Chatter-sendMessage { @include ns-tone('indigo'); }
+    .o-mail-Chatter-logNote { @include ns-tone('teal'); }
+    .o-mail-Chatter-activity { @include ns-tone('pink'); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_form_statusbar .btn, .o-form-buttonbox .oe_stat_button, .modal-footer .btn {
+        transition: none !important;
+        &:hover, &:active { transform: none !important; }
+    }
+}

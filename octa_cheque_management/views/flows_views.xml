@@ -1,0 +1,480 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ═══════════════════════ التظهير ═══════════════════════ -->
+    <record id="view_octa_endorsement_list" model="ir.ui.view">
+        <field name="name">octa.cheque.endorsement.list</field>
+        <field name="model">octa.cheque.endorsement</field>
+        <field name="arch" type="xml">
+            <list string="Endorsements" class="o_octa_cheque" decoration-warning="state == 'delivered'"
+                  decoration-danger="state == 'bounced'" decoration-muted="state in ('cancelled', 'returned')"
+                  decoration-success="state == 'collected'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="cheque_id"/>
+                <field name="cheque_number" optional="hide"/>
+                <field name="drawer_partner_id" string="Customer (cheque drawer)"/>
+                <field name="supplier_id"/>
+                <field name="cheque_amount" sum="Cheques Amount"/>
+                <field name="covered_amount" sum="Covered of the Vendor Due" optional="show"/>
+                <field name="excess_amount" optional="show"/>
+                <field name="due_date_eff" optional="show"/>
+                <field name="state" widget="badge" decoration-warning="state == 'delivered'"
+                       decoration-success="state == 'collected'" decoration-danger="state == 'bounced'"
+                       decoration-muted="state in ('draft', 'cancelled', 'returned')"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_octa_endorsement_form" model="ir.ui.view">
+        <field name="name">octa.cheque.endorsement.form</field>
+        <field name="model">octa.cheque.endorsement</field>
+        <field name="arch" type="xml">
+            <form string="Endorse a cheque to a vendor" class="o_octa_cheque">
+                <header>
+                    <button name="action_deliver" type="object" string="Deliver the cheque to the vendor" class="btn-primary"
+                            invisible="state != 'draft'"
+                            confirm="The location of the original becomes &quot;With the vendor&quot; and the vendor payable allocations are fixed. Continue?"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_wizard" type="object" string="Collected by Vendor" class="btn-primary"
+                            context="{'wiz_key': 'endorse_collect'}" invisible="state != 'delivered'"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_wizard" type="object" string="Returned by Vendor"
+                            context="{'wiz_key': 'endorse_return'}" invisible="state != 'delivered'"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_wizard" type="object" string="Bank rejection after endorsement" class="btn-danger"
+                            context="{'wiz_key': 'endorse_bounce'}" invisible="state != 'delivered'"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_wizard" type="object" string="Original received from the vendor" class="btn-primary"
+                            context="{'wiz_key': 'endorse_paper_back'}" invisible="state != 'bounced' or paper_back_date"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_cancel_draft" type="object" string="Cancel Draft" invisible="state != 'draft'"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,delivered,collected"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_cheque" type="object" class="oe_stat_button" icon="fa-money">
+                            <div class="o_stat_info"><span class="o_stat_text">Cheque</span></div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Rejected" bg_color="text-bg-danger" invisible="state != 'bounced'"/>
+                    <widget name="web_ribbon" title="Collected by the vendor" invisible="state != 'collected'"/>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <div class="alert alert-info" role="alert">
+                        An endorsement hands the same cheque to a vendor and is not a new cheque: the amount is not doubled, and the vendor collects it on its date.
+                    </div>
+                    <group class="o_octa_panels">
+                        <group string="Cheque">
+                            <field name="cheque_id" readonly="state != 'draft'"
+                                   domain="[('direction', '=', 'in'), ('state', '=', 'open'), ('purpose', '=', 'payment'), ('custody_type', '=', 'company')]"
+                                   options="{'no_create': True}"/>
+                            <field name="cheque_number"/>
+                            <field name="cheque_date"/>
+                            <field name="drawer_partner_id"/>
+                            <field name="cheque_amount"/>
+                            <field name="due_date_eff"/>
+                            <field name="receivable_allocated"/>
+                        </group>
+                        <group string="Vendor">
+                            <field name="supplier_id" readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="covered_amount"/>
+                            <field name="excess_amount" invisible="excess_amount == 0"/>
+                            <field name="excess_note" invisible="excess_amount == 0"/>
+                            <field name="restricted_note"/>
+                            <field name="supplier_ref" invisible="state not in ('delivered', 'collected', 'returned', 'bounced')"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group string="Endorsement Result" class="o_octa_panel" invisible="state in ('draft', 'delivered', 'cancelled')">
+                        <field name="result_date"/>
+                        <field name="reject_text" invisible="state != 'bounced'"/>
+                        <field name="paper_back_date" invisible="state != 'bounced'"/>
+                    </group>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <notebook>
+                        <page string="Covered Vendor Payables" name="lines">
+                            <field name="line_ids" nolabel="1" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="obligation_id"
+                                           domain="[('direction', '=', 'payable'), ('state', '=', 'open'), ('partner_id.commercial_partner_id', '=', parent.supplier_id), ('company_id', '=', parent.company_id)]"
+                                           options="{'no_create': True}"/>
+                                    <field name="due_date"/>
+                                    <field name="obligation_open"/>
+                                    <field name="obligation_uncovered"/>
+                                    <field name="amount" sum="Covered"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Allocations" name="allocations">
+                            <field name="allocation_ids" nolabel="1" readonly="1">
+                                <list>
+                                    <field name="obligation_id"/>
+                                    <field name="direction"/>
+                                    <field name="amount"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_octa_endorsement_search" model="ir.ui.view">
+        <field name="name">octa.cheque.endorsement.search</field>
+        <field name="model">octa.cheque.endorsement</field>
+        <field name="arch" type="xml">
+            <search string="Search Endorsements">
+                <field name="name"/>
+                <field name="cheque_id"/>
+                <field name="cheque_number"/>
+                <field name="supplier_id"/>
+                <field name="drawer_partner_id"/>
+                <filter name="f_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="f_delivered" string="With the vendor (being followed up)" domain="[('state', '=', 'delivered')]"/>
+                <filter name="f_bounced" string="Rejected after Endorsement" domain="[('state', '=', 'bounced')]"/>
+                <filter name="f_collected" string="Collected by the vendor" domain="[('state', '=', 'collected')]"/>
+                <filter name="f_date" string="Delivery Date" date="date"/>
+                <group>
+                    <filter name="g_supplier" string="Vendor" context="{'group_by': 'supplier_id'}"/>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="g_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_octa_endorsement" model="ir.actions.act_window">
+        <field name="name">Endorsement</field>
+        <field name="res_model">octa.cheque.endorsement</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_f_delivered': 1}</field>
+        <field name="search_view_id" ref="view_octa_endorsement_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No endorsements yet</p>
+            <p>Open an incoming cheque that is in the safe and click "Endorse to Vendor".</p>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════ السداد البديل ═══════════════════════ -->
+    <record id="view_octa_alt_list" model="ir.ui.view">
+        <field name="name">octa.cheque.alt.settlement.list</field>
+        <field name="model">octa.cheque.alt.settlement</field>
+        <field name="arch" type="xml">
+            <list string="Substitute Settlement" class="o_octa_cheque" decoration-muted="state == 'cancelled'"
+                  decoration-danger="circulating">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="cheque_id"/>
+                <field name="partner_id"/>
+                <field name="kind"/>
+                <field name="amount" sum="Total"/>
+                <field name="cheque_state" widget="badge" optional="show"/>
+                <field name="cheque_place" optional="show"/>
+                <field name="link_state" optional="show"/>
+                <field name="circulating" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"
+                       decoration-muted="state in ('draft', 'cancelled')"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_octa_alt_form" model="ir.ui.view">
+        <field name="name">octa.cheque.alt.settlement.form</field>
+        <field name="model">octa.cheque.alt.settlement</field>
+        <field name="arch" type="xml">
+            <form string="Substitute Settlement" class="o_octa_cheque">
+                <header>
+                    <button name="action_confirm" type="object" string="Settlement Statement" class="btn-primary"
+                            invisible="state != 'draft'"
+                            confirm="A substitute settlement does not erase the rejection and does not close the custody of the cheque. Continue?"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_link_payment" type="object" string="Link Payment"
+                            invisible="state != 'done' or link_state != 'unlinked'"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_open_payment" type="object" string="Open Payment"
+                            invisible="state != 'done' or not payment_id"/>
+                    <button name="action_cancel" type="object" string="Cancel Settlement" invisible="state != 'done'"
+                            confirm="The effect of the substitute settlement will be reversed. Continue?"
+                            groups="octa_cheque_management.group_cheque_approver"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-secondary" invisible="state != 'cancelled'"/>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <div class="alert alert-danger" role="alert" invisible="not circulating">
+                        The original is still with a bank or a vendor: it must be recovered, as it could be collected or cashed a second time.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="kind != 'tripartite' or state != 'draft'">
+                        The customer pays the vendor directly: write the receipt or transfer reference in "Settlement Reference" or attach the document, and link each line to the matching vendor allocation. Do not record the same payment again on the customer invoice or the vendor bill.
+                    </div>
+                    <group class="o_octa_panels">
+                        <group string="Cheque">
+                            <field name="cheque_id" readonly="state != 'draft'"
+                                   domain="[('state', 'in', ('open', 'rejected')), ('purpose', '=', 'payment')]"
+                                   options="{'no_create': True}"/>
+                            <field name="partner_id"/>
+                            <field name="cheque_state"/>
+                            <field name="cheque_place"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Settlement">
+                            <field name="kind" readonly="state != 'draft'"/>
+                            <field name="journal_id" readonly="state != 'draft'" invisible="kind not in ('cash', 'transfer')"/>
+                            <field name="payment_id" invisible="kind not in ('cash', 'transfer')"
+                                   readonly="state == 'cancelled'" options="{'no_create': True}"/>
+                            <field name="payment_pending" invisible="kind not in ('cash', 'transfer')" readonly="state != 'draft'"/>
+                            <field name="memo"/>
+                            <field name="amount"/>
+                            <field name="link_state"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="circulating" invisible="1"/>
+                    <field name="payment_id" invisible="1"/>
+                    <notebook>
+                        <page string="Split over Installments" name="lines">
+                            <field name="line_ids" nolabel="1" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="allocation_id"
+                                           domain="[('cheque_id', '=', parent.cheque_id), ('state', '=', 'active')]"
+                                           options="{'no_create': True}"/>
+                                    <field name="allocation_amount"/>
+                                    <field name="allocation_settled"/>
+                                    <field name="counter_allocation_id" optional="hide"
+                                           domain="[('cheque_id', '=', parent.cheque_id), ('state', '=', 'active')]"
+                                           options="{'no_create': True}"/>
+                                    <field name="amount" sum="Settled"/>
+                                    <field name="state" widget="badge" optional="show"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <p class="text-muted small">
+                                Example: a cheque of 100,000 is rejected, then 60,000 of it is paid in cash ⇒ 40,000 stays rejected and unsettled.
+                            </p>
+                        </page>
+                        <page string="Settlement Document" name="docs">
+                            <field name="note" placeholder="Settlement Document / Notes"/>
+                            <field name="attachment_ids" widget="many2many_binary"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_octa_alt_search" model="ir.ui.view">
+        <field name="name">octa.cheque.alt.settlement.search</field>
+        <field name="model">octa.cheque.alt.settlement</field>
+        <field name="arch" type="xml">
+            <search string="Search Substitute Settlements">
+                <field name="name"/>
+                <field name="cheque_id"/>
+                <field name="partner_id"/>
+                <filter name="f_done" string="Confirmed" domain="[('state', '=', 'done')]"/>
+                <filter name="f_circ" string="Original in circulation" domain="[('circulating', '=', True)]"/>
+                <filter name="f_unlinked" string="Without a Linked Payment" domain="[('link_state', '=', 'unlinked')]"/>
+                <filter name="f_date" string="Date" date="date"/>
+                <group>
+                    <filter name="g_partner" string="Party" context="{'group_by': 'partner_id'}"/>
+                    <filter name="g_kind" string="Method" context="{'group_by': 'kind'}"/>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_octa_alt" model="ir.actions.act_window">
+        <field name="name">Substitute Settlement</field>
+        <field name="res_model">octa.cheque.alt.settlement</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_octa_alt_search"/>
+    </record>
+
+    <record id="action_octa_alt_circulating" model="ir.actions.act_window">
+        <field name="name">Settled by Substitute, Original in Circulation</field>
+        <field name="res_model">octa.cheque.alt.settlement</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('circulating', '=', True)]</field>
+        <field name="search_view_id" ref="view_octa_alt_search"/>
+    </record>
+
+    <!-- ═══════════════════════ الاستبدال ═══════════════════════ -->
+    <record id="view_octa_replacement_list" model="ir.ui.view">
+        <field name="name">octa.cheque.replacement.list</field>
+        <field name="model">octa.cheque.replacement</field>
+        <field name="arch" type="xml">
+            <list string="Replacement" class="o_octa_cheque" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="direction"/>
+                <field name="partner_id"/>
+                <field name="old_amount_total" sum="Old"/>
+                <field name="old_moved_total" sum="Moved"/>
+                <field name="new_total" sum="New"/>
+                <field name="difference"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"
+                       decoration-muted="state in ('draft', 'cancelled')"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_octa_replacement_form" model="ir.ui.view">
+        <field name="name">octa.cheque.replacement.form</field>
+        <field name="model">octa.cheque.replacement</field>
+        <field name="arch" type="xml">
+            <form string="Cheque Replacements" class="o_octa_cheque">
+                <header>
+                    <button name="action_auto_allocate" type="object" string="Distribute over the New Automatically"
+                            invisible="state != 'draft'"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_confirm" type="object" string="Carry Out Replacement" class="btn-primary"
+                            invisible="state != 'draft'"
+                            confirm="What is not settled by substitute moves from the old allocations to the new cheque, and the old one stays as a reference. Continue?"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'draft'"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-secondary" invisible="state != 'cancelled'"/>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group class="o_octa_panels">
+                        <group string="Replacement Data">
+                            <field name="direction" readonly="state != 'draft'"/>
+                            <field name="partner_id" readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Balances">
+                            <field name="old_amount_total"/>
+                            <field name="old_alt_total"/>
+                            <field name="old_moved_total"/>
+                            <field name="new_total"/>
+                            <field name="difference"/>
+                            <field name="difference_note" invisible="difference == 0"/>
+                        </group>
+                    </group>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <group string="Replacement Reason" class="o_octa_panel"><field name="reason" nolabel="1" colspan="2" readonly="state != 'draft'"/></group>
+                    <notebook>
+                        <page string="Old Cheques" name="old">
+                            <field name="old_cheque_ids" nolabel="1" readonly="state != 'draft'" options="{'no_create': True}">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="cheque_number"/>
+                                    <field name="cheque_date"/>
+                                    <field name="amount"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="alt_settled_total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="New Cheques" name="new">
+                            <field name="new_line_ids" nolabel="1" readonly="state != 'draft'">
+                                <list>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="cheque_id" optional="show"/>
+                                    <field name="cheque_number"/>
+                                    <field name="cheque_date"/>
+                                    <field name="amount" sum="New"/>
+                                    <field name="drawee_bank_id" optional="show"/>
+                                    <field name="drawee_branch" optional="hide"/>
+                                    <field name="drawer_account_no" optional="hide"/>
+                                    <field name="journal_id" optional="show"/>
+                                    <field name="allocated_amount" optional="show"/>
+                                    <field name="created_cheque_id" optional="show"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Result" name="result" invisible="state != 'done'">
+                            <field name="result_new_ids" nolabel="1" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_octa_replacement_new_form" model="ir.ui.view">
+        <field name="name">octa.cheque.replacement.new.form</field>
+        <field name="model">octa.cheque.replacement.new</field>
+        <field name="arch" type="xml">
+            <form string="New Cheque" class="o_octa_cheque">
+                <sheet>
+                    <group class="o_octa_panels">
+                        <group string="New Leaf">
+                            <field name="cheque_id"/>
+                            <field name="cheque_number"/>
+                            <field name="cheque_date"/>
+                            <field name="amount"/>
+                        </group>
+                        <group string="Bank and Account">
+                            <field name="drawee_bank_id"/>
+                            <field name="drawee_branch"/>
+                            <field name="drawer_account_no"/>
+                            <field name="drawer_id" invisible="direction != 'in'"/>
+                            <field name="journal_id" invisible="direction != 'out'"/>
+                        </group>
+                    </group>
+                    <field name="direction" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <group string="Split over Installments" class="o_octa_panel">
+                        <field name="alloc_ids" nolabel="1" colspan="2">
+                            <list editable="bottom">
+                                <field name="obligation_id" options="{'no_create': True}"/>
+                                <field name="amount" sum="Distributed"/>
+                                <field name="currency_id" column_invisible="1"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+
+    <record id="view_octa_replacement_search" model="ir.ui.view">
+        <field name="name">octa.cheque.replacement.search</field>
+        <field name="model">octa.cheque.replacement</field>
+        <field name="arch" type="xml">
+            <search string="Search Replacements">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <filter name="f_in" string="Incoming" domain="[('direction', '=', 'in')]"/>
+                <filter name="f_out" string="Outgoing" domain="[('direction', '=', 'out')]"/>
+                <filter name="f_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="f_done" string="Carried Out" domain="[('state', '=', 'done')]"/>
+                <filter name="f_date" string="Date" date="date"/>
+                <group>
+                    <filter name="g_partner" string="Party" context="{'group_by': 'partner_id'}"/>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_octa_replacement" model="ir.actions.act_window">
+        <field name="name">Replacement</field>
+        <field name="res_model">octa.cheque.replacement</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_octa_replacement_search"/>
+    </record>
+</odoo>

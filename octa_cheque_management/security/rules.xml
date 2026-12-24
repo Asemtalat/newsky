@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_octa_cheque_company" model="ir.rule">
+        <field name="name">octa.cheque: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_allocation_company" model="ir.rule">
+        <field name="name">octa.cheque.allocation: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_allocation"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_event_company" model="ir.rule">
+        <field name="name">octa.cheque.event: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_event"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_attempt_company" model="ir.rule">
+        <field name="name">octa.cheque.attempt: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_attempt"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_entry_company" model="ir.rule">
+        <field name="name">octa.cheque.entry: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_entry"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_obligation_company" model="ir.rule">
+        <field name="name">octa.cheque.obligation: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_obligation"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_settings_company" model="ir.rule">
+        <field name="name">octa.cheque.settings: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_settings"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_holiday_company" model="ir.rule">
+        <field name="name">octa.cheque.holiday: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_holiday"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_location_company" model="ir.rule">
+        <field name="name">octa.cheque.location: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_location"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_bank_policy_company" model="ir.rule">
+        <field name="name">octa.cheque.bank.policy: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_bank_policy"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_book_company" model="ir.rule">
+        <field name="name">octa.cheque.book: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_book"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_leaf_company" model="ir.rule">
+        <field name="name">octa.cheque.leaf: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_leaf"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_portfolio_company" model="ir.rule">
+        <field name="name">octa.cheque.portfolio: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_portfolio"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_portfolio_line_company" model="ir.rule">
+        <field name="name">octa.cheque.portfolio.line: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_portfolio_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_transfer_company" model="ir.rule">
+        <field name="name">octa.cheque.transfer: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_transfer"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_transfer_line_company" model="ir.rule">
+        <field name="name">octa.cheque.transfer.line: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_transfer_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_inventory_company" model="ir.rule">
+        <field name="name">octa.cheque.inventory: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_inventory"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_inventory_line_company" model="ir.rule">
+        <field name="name">octa.cheque.inventory.line: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_inventory_line"/>
+        <field name="domain_force">[('inventory_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_endorsement_company" model="ir.rule">
+        <field name="name">octa.cheque.endorsement: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_endorsement"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_endorsement_line_company" model="ir.rule">
+        <field name="name">octa.cheque.endorsement.line: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_endorsement_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_alt_settlement_company" model="ir.rule">
+        <field name="name">octa.cheque.alt.settlement: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_alt_settlement"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_alt_settlement_line_company" model="ir.rule">
+        <field name="name">octa.cheque.alt.settlement.line: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_alt_settlement_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_replacement_company" model="ir.rule">
+        <field name="name">octa.cheque.replacement: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_replacement"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_replacement_new_company" model="ir.rule">
+        <field name="name">octa.cheque.replacement.new: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_replacement_new"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_replacement_new_alloc_company" model="ir.rule">
+        <field name="name">octa.cheque.replacement.new.alloc: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_replacement_new_alloc"/>
+        <field name="domain_force">[('new_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_receipt_batch_company" model="ir.rule">
+        <field name="name">octa.cheque.receipt.batch: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_receipt_batch"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_receipt_batch_line_company" model="ir.rule">
+        <field name="name">octa.cheque.receipt.batch.line: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_receipt_batch_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_receipt_batch_alloc_company" model="ir.rule">
+        <field name="name">octa.cheque.receipt.batch.alloc: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_receipt_batch_alloc"/>
+        <field name="domain_force">[('batch_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_bank_import_company" model="ir.rule">
+        <field name="name">octa.cheque.bank.import: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_bank_import"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_bank_import_line_company" model="ir.rule">
+        <field name="name">octa.cheque.bank.import.line: multi-company</field>
+        <field name="model_id" ref="model_octa_cheque_bank_import_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_octa_cheque_leaf_wizard_owner" model="ir.rule">
+        <field name="name">octa.cheque.leaf.wizard: owner only</field>
+        <field name="model_id" ref="model_octa_cheque_leaf_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+    <record id="rule_octa_cheque_portfolio_result_owner" model="ir.rule">
+        <field name="name">octa.cheque.portfolio.result: owner only</field>
+        <field name="model_id" ref="model_octa_cheque_portfolio_result"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+    <record id="rule_octa_cheque_portfolio_result_line_owner" model="ir.rule">
+        <field name="name">octa.cheque.portfolio.result.line: owner only</field>
+        <field name="model_id" ref="model_octa_cheque_portfolio_result_line"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+    <record id="rule_octa_cheque_transfer_receive_owner" model="ir.rule">
+        <field name="name">octa.cheque.transfer.receive: owner only</field>
+        <field name="model_id" ref="model_octa_cheque_transfer_receive"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+    <record id="rule_octa_cheque_transfer_receive_line_owner" model="ir.rule">
+        <field name="name">octa.cheque.transfer.receive.line: owner only</field>
+        <field name="model_id" ref="model_octa_cheque_transfer_receive_line"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+    <record id="rule_octa_cheque_inventory_scan_owner" model="ir.rule">
+        <field name="name">octa.cheque.inventory.scan: owner only</field>
+        <field name="model_id" ref="model_octa_cheque_inventory_scan"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+    <record id="rule_octa_cheque_action_wizard_owner" model="ir.rule">
+        <field name="name">octa.cheque.action.wizard: owner only</field>
+        <field name="model_id" ref="model_octa_cheque_action_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+    <record id="rule_octa_cheque_receipt_suggest_owner" model="ir.rule">
+        <field name="name">octa.cheque.receipt.suggest: owner only</field>
+        <field name="model_id" ref="model_octa_cheque_receipt_suggest"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+    <record id="rule_octa_cheque_receipt_suggest_line_owner" model="ir.rule">
+        <field name="name">octa.cheque.receipt.suggest.line: owner only</field>
+        <field name="model_id" ref="model_octa_cheque_receipt_suggest_line"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+    <record id="rule_octa_cheque_receipt_import_owner" model="ir.rule">
+        <field name="name">octa.cheque.receipt.import: owner only</field>
+        <field name="model_id" ref="model_octa_cheque_receipt_import"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+    <record id="rule_octa_cheque_receipt_import_line_owner" model="ir.rule">
+        <field name="name">octa.cheque.receipt.import.line: owner only</field>
+        <field name="model_id" ref="model_octa_cheque_receipt_import_line"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+    <record id="rule_octa_cheque_report_wizard_owner" model="ir.rule">
+        <field name="name">octa.cheque.report.wizard: owner only</field>
+        <field name="model_id" ref="model_octa_cheque_report_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+</odoo>

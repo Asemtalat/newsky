@@ -1,0 +1,193 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: project_phase_building_floor
+#: model:ir.actions.act_window,name:project_phase_building_floor.project_building_tree_window_action
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_building_floor__building_id
+#: model_terms:ir.ui.view,arch_db:project_phase_building_floor.project_building_form
+#: model_terms:ir.ui.view,arch_db:project_phase_building_floor.view_building_search
+#: model_terms:ir.ui.view,arch_db:project_phase_building_floor.view_floor_search
+msgid "Building"
+msgstr "المبنى"
+
+#. module: project_phase_building_floor
+#: model:ir.model,name:project_phase_building_floor.model_building_floor
+msgid "Building Floor"
+msgstr "دور المبنى"
+
+#. module: project_phase_building_floor
+#: model_terms:ir.ui.view,arch_db:project_phase_building_floor.view_building_floor_kanban
+msgid "Building:"
+msgstr "المبنى:"
+
+#. module: project_phase_building_floor
+#: model:ir.ui.menu,name:project_phase_building_floor.project_building_menu
+msgid "Buildings"
+msgstr "المباني"
+
+#. module: project_phase_building_floor
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_building_floor__code
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_building__code
+msgid "Code"
+msgstr "الكود"
+
+#. module: project_phase_building_floor
+#: model:ir.model.constraint,message:project_phase_building_floor.constraint_project_building_code_unique
+msgid "Code of building Unique per project"
+msgstr "كود المبنى لا يتكرر داخل المشروع"
+
+#. module: project_phase_building_floor
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_building_floor__company_id
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_building__company_id
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_phase__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: project_phase_building_floor
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_building_floor__cost
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_building__cost
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_phase__cost
+msgid "Cost"
+msgstr "التكلفة"
+
+#. module: project_phase_building_floor
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_building_floor__create_uid
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_building__create_uid
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_phase__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: project_phase_building_floor
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_building_floor__create_date
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_building__create_date
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_phase__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: project_phase_building_floor
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_phase__delivery_date
+msgid "Delivery Date"
+msgstr "تاريخ التسليم"
+
+#. module: project_phase_building_floor
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_building_floor__description
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_building__description
+msgid "Description"
+msgstr "الوصف"
+
+#. module: project_phase_building_floor
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_building_floor__display_name
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_building__display_name
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_phase__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: project_phase_building_floor
+#: model:ir.actions.act_window,name:project_phase_building_floor.project_floor_tree_window_action
+#: model:ir.ui.menu,name:project_phase_building_floor.project_floor_menu
+#: model_terms:ir.ui.view,arch_db:project_phase_building_floor.project_floor_form
+#: model_terms:ir.ui.view,arch_db:project_phase_building_floor.view_floor_search
+msgid "Floor"
+msgstr "الدور"
+
+#. module: project_phase_building_floor
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_building_floor__id
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_building__id
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_phase__id
+msgid "ID"
+msgstr "المُعرف"
+
+#. module: project_phase_building_floor
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_building_floor__write_uid
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_building__write_uid
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_phase__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: project_phase_building_floor
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_building_floor__write_date
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_building__write_date
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_phase__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: project_phase_building_floor
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_building_floor__name
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_phase__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: project_phase_building_floor
+#: model_terms:ir.ui.view,arch_db:project_phase_building_floor.view_phase_kanban
+msgid "Name:"
+msgstr "الاسم:"
+
+#. module: project_phase_building_floor
+#: model:ir.model.constraint,message:project_phase_building_floor.constraint_building_floor_number_unique
+msgid "Number of floor Unique per building"
+msgstr "رقم الدور لا يتكرر داخل المبنى"
+
+#. module: project_phase_building_floor
+#: model:ir.actions.act_window,name:project_phase_building_floor.project_phase_tree_window_action
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_building__phase_id
+#: model:ir.ui.menu,name:project_phase_building_floor.project_phase_menu
+#: model_terms:ir.ui.view,arch_db:project_phase_building_floor.project_phase_form
+#: model_terms:ir.ui.view,arch_db:project_phase_building_floor.view_building_search
+#: model_terms:ir.ui.view,arch_db:project_phase_building_floor.view_phase_search
+msgid "Phase"
+msgstr "المرحلة"
+
+#. module: project_phase_building_floor
+#: model_terms:ir.ui.view,arch_db:project_phase_building_floor.view_building_kanban
+msgid "Phase:"
+msgstr "المرحلة:"
+
+#. module: project_phase_building_floor
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_building_floor__project_id
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_building__project_id
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_phase__project_id
+msgid "Project"
+msgstr "المشروع"
+
+#. module: project_phase_building_floor
+#: model:ir.model,name:project_phase_building_floor.model_project_building
+msgid "Project Building"
+msgstr "مبنى المشروع"
+
+#. module: project_phase_building_floor
+#: model:ir.ui.menu,name:project_phase_building_floor.project_details_categ_menu
+msgid "Project Layers"
+msgstr "طبقات المشروع"
+
+#. module: project_phase_building_floor
+#: model:ir.model,name:project_phase_building_floor.model_project_phase
+msgid "Project Phase"
+msgstr "مرحلة المشروع"
+
+#. module: project_phase_building_floor
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_building_floor__analytic_tag_id
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_building__analytic_tag_id
+#: model:ir.model.fields,field_description:project_phase_building_floor.field_project_phase__analytic_tag_id
+#: model_terms:ir.ui.view,arch_db:project_phase_building_floor.view_building_search
+#: model_terms:ir.ui.view,arch_db:project_phase_building_floor.view_floor_search
+#: model_terms:ir.ui.view,arch_db:project_phase_building_floor.view_phase_search
+msgid "Tag"
+msgstr "الوسم"
+
+#. module: project_phase_building_floor
+#: model_terms:ir.ui.view,arch_db:project_phase_building_floor.view_building_floor_kanban
+#: model_terms:ir.ui.view,arch_db:project_phase_building_floor.view_building_kanban
+#: model_terms:ir.ui.view,arch_db:project_phase_building_floor.view_phase_kanban
+msgid "Tag:"
+msgstr "الوسم:"
+
+#. module: project_phase_building_floor
+#: model_terms:ir.ui.view,arch_db:project_phase_building_floor.view_building_floor_kanban
+msgid "name:"
+msgstr "الاسم:"

@@ -1,0 +1,247 @@
+<odoo>
+    <menuitem id="sale.sale_menu_root"
+              name="Sales"
+              web_icon="sale_management,static/description/icon.png"
+              active="False"
+              sequence="30"/>
+
+    <record id="sale_order_view_tree2" model="ir.ui.view">
+        <field name="name">sale.order.form</field>
+        <field name="model">sale.order</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="sale.view_quotation_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="partner_category_id" widget="many2many_tags"/>
+            </xpath>
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="unit_id"/>
+                <field name="unit_price"/>
+                <field name="unit_state" string="Unit Status"/>
+                <field name="contract_date"/>
+
+                <field name="done_deal_date"/>
+                <field name="sign_state"/>
+            </xpath>
+            <xpath expr="//field[@name= 'name']" position="attributes">
+                <attribute name="string">Offer Number</attribute>
+            </xpath>
+            <xpath expr="//field[@name= 'amount_total']" position="before">
+                <field name="total_utilities"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Offers / contracts have their own form; orders without a unit keep the standard one -->
+    <record id="sale_order_view_tree_inherit_crm" model="ir.ui.view">
+        <field name="name">sale.order.form.unit</field>
+        <field name="model">sale.order</field>
+        <field name="mode">primary</field>
+        <field name="priority">50</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <!-- header -->
+            <xpath expr="//button[@id='create_invoice']" position="replace"/>
+            <xpath expr="//button[@id='create_invoice_percentage']" position="replace"/>
+            <xpath expr="//button[@id='quotation_send_primary']" position="replace"/>
+            <xpath expr="//button[@id='quotation_send']" position="replace"/>
+            <xpath expr="//button[@id='action_confirm']" position="replace"/>
+            <xpath expr="//header/button[@name='action_confirm']" position="replace"/>
+            <xpath expr="//button[@name='action_preview_sale_order']" position="replace"/>
+            <xpath expr="//header/button[@name='action_cancel']" position="attributes">
+                <attribute name="invisible">state == 'cancel' or not id or locked</attribute>
+            </xpath>
+            <xpath expr="//header/field[@name='state']" position="attributes">
+                <attribute name="statusbar_visible">draft,request_reserve,reservation,down_payment,sale</attribute>
+            </xpath>
+            <xpath expr="//header/field[@name='state']" position="before">
+                <field name="reserve" invisible="1"/>
+                <button name="calculate_payment_plan" type="object" string="Calculate Payment"
+                        groups="real_estate_security.group_manager,real_estate.group_calculate_payment"
+                        invisible="state not in ('draft', 'sent', 'reservation', 'down_payment')"/>
+                <button name="action_request_reserve" type="object" string="Reserve Request" class="oe_highlight"
+                        groups="real_estate_security.group_user"
+                        invisible="state not in ('draft', 'sent')"/>
+                <button name="sales_reserve_approve" type="object" string="Sales Director Approve" class="oe_highlight"
+                        groups="real_estate.sales_request_hold_approve"
+                        invisible="state != 'request_reserve'"/>
+                <button name="action_reserve_unit" type="object" string="Sales Operation Approve" class="oe_highlight"
+                        groups="real_estate.accounting_request_hold_approve,real_estate_security.group_manager"
+                        invisible="reserve or state != 'sales_reserve_approve'"/>
+                <button name="action_make_down_payment" type="object" string="DownPayment" class="btn-primary"
+                        groups="real_estate.group_offer_downpayment"
+                        invisible="installment_count != 0 or state not in ('draft', 'reservation')"/>
+                <button name="action_confirm_don_deal" type="object" string="Done Deal" class="btn-primary"
+                        groups="real_estate_security.group_so_confirm"
+                        invisible="state != 'down_payment'"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_checks" type="object" class="oe_stat_button" icon="fa-dollar"
+                        invisible="checks_count == 0">
+                    <field name="checks_count" widget="statinfo" string="Payments"/>
+                </button>
+                <button name="action_view_invoice_units" type="object" class="oe_stat_button"
+                        icon="fa-pencil-square-o" invisible="installment_count == 0">
+                    <field name="installment_count" widget="statinfo" string="Installments"/>
+                </button>
+            </xpath>
+            <!-- customer side -->
+            <xpath expr="//field[@name='partner_id']" position="attributes">
+                <attribute name="readonly">state not in ('draft', 'sent')</attribute>
+            </xpath>
+            <xpath expr="//field[@name='partner_id']" position="before">
+                <field name="unit_id" required="1" readonly="state not in ('draft', 'sent')"/>
+                <field name="total_attached_area"/>
+                <field name="total_area"/>
+                <field name="total_utilities"/>
+                <field name="request_reserve" invisible="1"/>
+                <field name="hold_amount" invisible="not request_reserve"/>
+                <field name="hold_currency_id" invisible="1"/>
+                <field name="opportunity_id" readonly="1" force_save="1" invisible="not opportunity_id"/>
+            </xpath>
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="broker_id" domain="[('broker', '=', True)]" options="{'no_create': True}"/>
+                <field name="broker_manager_id" options="{'no_create': True}"/>
+                <field name="broker_sales_id" options="{'no_create': True}" domain="[('broker', '=', True)]"/>
+                <field name="local_overseas"/>
+                <field name="country_id"/>
+                <field name="source"/>
+                <field name="sign_state"/>
+            </xpath>
+            <!-- contract side -->
+            <xpath expr="//group[@name='order_details']" position="before">
+                <group name="contract_details">
+                    <field name="unit_payment_plan_id" widget="many2many_tags" invisible="1"/>
+                    <field name="payment_plan_id" options="{'no_create': True, 'no_open': True}"
+                           readonly="state not in ('draft', 'sent', 'request_reserve', 'sales_reserve_approve', 'pending', 'reservation')"/>
+                    <field name="date_order" string="Offer Date" readonly="state not in ('draft', 'sent')"/>
+                    <field name="contract_date"/>
+                    <field name="done_deal_date"/>
+                    <field name="unit_delivery_date"/>
+                    <field name="expected_delivery_date"/>
+                    <field name="actual_delivery_date"/>
+                    <field name="user_id"/>
+                    <field name="sale_person2_id"/>
+                    <field name="sale_person3_id"/>
+                    <field name="price_before_discount"/>
+                    <field name="price_disc_percentage" force_save="1" readonly="state not in ('draft', 'sent')"/>
+                    <field name="price_disc" force_save="1" readonly="state not in ('draft', 'sent')"/>
+                    <field name="total_amount"/>
+                    <field name="reservation_date" readonly="1" force_save="1" invisible="not reservation_date"/>
+                    <field name="unreserve_date" invisible="not reservation_date"/>
+                    <field name="discount_request_id" readonly="1" force_save="1" invisible="not discount_request_id"/>
+                    <field name="discount_amount" invisible="not discount_request_id"/>
+                </group>
+            </xpath>
+            <xpath expr="//group[@name='order_details']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <!-- installments -->
+            <xpath expr="//field[@name='order_line']/list/control" position="replace">
+                <control>
+                    <create name="add_product_control" string="Add a Line"/>
+                </control>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_template_id']" position="after">
+                <field name="product_utility_ids" domain="[('included_price', '=', False), ('product_id', '=', parent.unit_id)]"/>
+                <field name="pay_type"/>
+                <field name="install_seq" readonly="1"/>
+                <field name="percentage"/>
+                <field name="duration" required="no_of_installements &gt; 1"/>
+                <field name="value" column_invisible="1"/>
+                <field name="schedule_period" column_invisible="1"/>
+                <field name="interset" column_invisible="1"/>
+                <field name="amount_percentage" column_invisible="1"/>
+                <field name="stop_per" column_invisible="1"/>
+                <field name="recerv_unit" column_invisible="1"/>
+                <field name="start_date" required="not display_type"/>
+                <!-- filled by the payment plan: without force_save the web client drops the number set on a readonly line -->
+                <field name="no_of_installements" force_save="1"
+                       readonly="pay_type not in ('contracting', 'installment', 'maintenance')"/>
+                <field name="unit_price"/>
+                <field name="install_inv_id" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_uom_qty']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='tax_ids']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='tax_totals']" position="before">
+                <field name="subtotal_amount"/>
+                <field name="utility_amount"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_offers_new" model="ir.actions.act_window">
+        <field name="name">Offer</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">form,list</field>
+        <field name="context">{'form_view_ref': 'real_estate.sale_order_view_tree_inherit_crm'}</field>
+        <field name="domain">[('opportunity_id', '=', active_id)]</field>
+    </record>
+
+    <record id="action_offers_menu" model="ir.actions.act_window">
+        <field name="name">Offers</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="context">{'form_view_ref': 'real_estate.sale_order_view_tree_inherit_crm'}</field>
+        <field name="view_id" ref="sale_order_view_tree2"/>
+        <field name="domain">[('unit_id', '!=', False), ('state', 'not in', ['sale'])]</field>
+    </record>
+    <record id="action_offers_accounting_menu" model="ir.actions.act_window">
+        <field name="name">Offers</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="context">{'form_view_ref': 'real_estate.sale_order_view_tree_inherit_crm'}</field>
+        <field name="view_id" ref="sale_order_view_tree2"/>
+    </record>
+
+    <record id="action_contract_menu" model="ir.actions.act_window">
+        <field name="name">Contract</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="context">{'form_view_ref': 'real_estate.sale_order_view_tree_inherit_crm'}</field>
+        <field name="view_id" ref="sale_order_view_tree2"/>
+        <field name="domain">[('state', 'in', ('sale', 'down_payment')), ('unit_id', '!=', False)]</field>
+    </record>
+
+    <record id="sale.action_quotations_with_onboarding" model="ir.actions.act_window">
+        <field name="domain">[('unit_id', '=', False)]</field>
+    </record>
+
+    <menuitem id="contracts_menu_categ" name="Contracts"
+              parent="realestate_project.real_estate_root_menu" sequence="5"/>
+
+    <menuitem id="offers_menu" name="Offers"
+              parent="contracts_menu_categ"
+              action="action_offers_menu" sequence="1"/>
+
+    <menuitem id="accounting_offers_menu" name="Offers"
+              parent="account.menu_finance_receivables"
+              action="action_offers_accounting_menu" sequence="-99"/>
+
+    <menuitem id="contracts_menu" name="Contracts"
+              parent="contracts_menu_categ"
+              action="action_contract_menu" sequence="2"/>
+
+    <menuitem id="realestate_report_sales_team"
+              name="Sales Teams"
+              parent="contracts_menu_categ"
+              groups="sales_team.group_sale_manager"
+              action="sales_team.crm_team_action_sales"
+              sequence="3"/>
+
+    <menuitem id="res_partner_menu"
+              parent="contracts_menu_categ"
+              action="account.res_partner_action_customer"
+              sequence="4" groups="real_estate.real_estate_group_customer_menu"/>
+
+</odoo>

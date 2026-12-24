@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_octa_batch_list" model="ir.ui.view">
+        <field name="name">octa.cheque.receipt.batch.list</field>
+        <field name="model">octa.cheque.receipt.batch</field>
+        <field name="arch" type="xml">
+            <list string="Cheque Receipts" class="o_octa_cheque" decoration-muted="state == 'cancelled'"
+                  decoration-warning="state == 'partial'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="partner_id"/>
+                <field name="delivered_by" optional="show"/>
+                <field name="line_count"/>
+                <field name="received_count"/>
+                <field name="pending_count"/>
+                <field name="received_total" sum="Total Received"/>
+                <field name="planned_total" optional="hide"/>
+                <field name="allocated_total" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"
+                       decoration-warning="state == 'partial'" decoration-muted="state in ('draft', 'cancelled')"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_octa_batch_form" model="ir.ui.view">
+        <field name="name">octa.cheque.receipt.batch.form</field>
+        <field name="model">octa.cheque.receipt.batch</field>
+        <field name="arch" type="xml">
+            <form string="Cheque Receipt" class="o_octa_cheque">
+                <header>
+                    <button name="action_open_suggest" type="object" string="Suggest Cheques from Installments"
+                            invisible="state == 'cancelled'"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_open_import" type="object" string="Import from File / Paste"
+                            invisible="state == 'cancelled'"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_receive" type="object" string="Confirm the receipt of the cheques entered" class="btn-primary"
+                            invisible="state == 'cancelled' or not entered_count"
+                            confirm="Approved cheques will be created in the custody of the company from the entered lines. Continue?"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_close_remaining" type="object" string="Close with What Was Received"
+                            invisible="state == 'cancelled' or not suggested_count or entered_count"
+                            confirm="The suggested cheques that did not arrive will be cancelled. Continue?"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_print" type="object" string="Print Receipt" invisible="state == 'cancelled'"/>
+                    <button name="action_cancel" type="object" string="Cancel Receipt"
+                            invisible="state in ('cancelled', 'partial', 'done')"
+                            confirm="Cancel this receipt?"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,partial,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_cheques" type="object" class="oe_stat_button" icon="fa-money"
+                                invisible="cheque_count == 0">
+                            <field name="cheque_count" widget="statinfo" string="Received Cheques"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-secondary" invisible="state != 'cancelled'"/>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group class="o_octa_panels">
+                        <group string="Customer and Delivery">
+                            <field name="partner_id" readonly="received_count > 0" required="1"/>
+                            <field name="date"/>
+                            <field name="delivered_by"/>
+                            <field name="delivery_note"/>
+                        </group>
+                        <group string="Receipt and Custody">
+                            <field name="location_id" domain="[('company_id', '=', company_id)]" options="{'no_create': True}"/>
+                            <field name="received_by_id"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="received_count > 0"/>
+                            <field name="currency_id" groups="base.group_multi_currency" readonly="received_count > 0"/>
+                        </group>
+                    </group>
+                    <div class="o_octa_stats">
+                        <div class="o_octa_stat"><span class="o_octa_stat_label">Number of Cheques</span><field name="line_count"/></div>
+                        <div class="o_octa_stat o_octa_stat_good"><span class="o_octa_stat_label">Actually Received</span><field name="received_count"/></div>
+                        <div class="o_octa_stat"><span class="o_octa_stat_label">Awaiting Receipt</span><field name="pending_count"/></div>
+                        <div class="o_octa_stat"><span class="o_octa_stat_label">Total Expected</span><field name="planned_total"/></div>
+                        <div class="o_octa_stat o_octa_stat_good"><span class="o_octa_stat_label">Total Received</span><field name="received_total"/></div>
+                        <div class="o_octa_stat"><span class="o_octa_stat_label">Allocated</span><field name="allocated_total"/></div>
+                    </div>
+                    <field name="entered_count" invisible="1"/>
+                    <field name="suggested_count" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="cheque_count" invisible="1"/>
+                    <notebook>
+                        <page string="Cheques" name="lines">
+                            <field name="line_ids" nolabel="1" readonly="state == 'cancelled'">
+                                <list editable="bottom" string="Cheques"
+                                      decoration-muted="state in ('cancelled',)" decoration-success="state == 'received'"
+                                      decoration-warning="state == 'suggested'" open_form_view="True">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="state" widget="badge" readonly="1"
+                                           decoration-success="state == 'received'" decoration-info="state == 'entered'"
+                                           decoration-warning="state == 'suggested'" decoration-muted="state == 'cancelled'"/>
+                                    <field name="purpose" readonly="state in ('received', 'cancelled')"/>
+                                    <field name="payment_kind" optional="show" readonly="state in ('received', 'cancelled')"
+                                           invisible="purpose != 'payment'"/>
+                                    <field name="cheque_number" readonly="state in ('received', 'cancelled')"/>
+                                    <field name="cheque_date" readonly="state in ('received', 'cancelled')"/>
+                                    <field name="amount" sum="Total Cheques" readonly="state in ('received', 'cancelled')"/>
+                                    <field name="drawee_bank_id" readonly="state in ('received', 'cancelled')"
+                                           options="{'no_create': True}"/>
+                                    <field name="drawee_branch" optional="hide" readonly="state in ('received', 'cancelled')"/>
+                                    <field name="drawer_account_no" optional="show" readonly="state in ('received', 'cancelled')"
+                                           groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                                    <field name="drawer_name" optional="hide" readonly="state in ('received', 'cancelled')"/>
+                                    <field name="drawer_id" optional="hide" readonly="state in ('received', 'cancelled')"/>
+                                    <field name="payee_name" optional="hide" readonly="state in ('received', 'cancelled')"/>
+                                    <field name="agreed_date" optional="hide" readonly="state in ('received', 'cancelled')"/>
+                                    <field name="guarantee_note" optional="hide" readonly="state in ('received', 'cancelled')"/>
+                                    <field name="dup_ack" optional="hide" readonly="state in ('received', 'cancelled')"/>
+                                    <field name="alloc_summary" readonly="1" optional="show"/>
+                                    <field name="allocated_amount" sum="Allocated" optional="show"/>
+                                    <field name="difference" optional="hide"/>
+                                    <field name="is_third_party" optional="hide"/>
+                                    <field name="note" optional="hide"/>
+                                    <field name="cheque_id" optional="hide" readonly="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <button name="action_open_line" type="object" icon="fa-link" title="Cheque Allocation to Installments"
+                                            invisible="state in ('received', 'cancelled')"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                                    <button name="action_cancel_line" type="object" icon="fa-times" title="Cancel Line"
+                                            invisible="state in ('received', 'cancelled')"
+                                            confirm="Cancel this line?"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                                </list>
+                            </field>
+                            <p class="text-muted small">
+                                A suggested line is not a cheque: it becomes one only after its real number, date and amount are entered from the cheque received and the receipt is confirmed. The cheque date does not change the installment date.
+                            </p>
+                        </page>
+                        <page string="Differences Statement" name="diff">
+                            <field name="diff_html" nolabel="1"/>
+                        </page>
+                        <page string="Signed Receipt and Attachments" name="attachments">
+                            <field name="attachment_ids" widget="many2many_binary" nolabel="1"/>
+                            <field name="note" placeholder="Notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- سطر المحضر: نموذج التخصيص على الأقساط -->
+    <record id="view_octa_batch_line_form" model="ir.ui.view">
+        <field name="name">octa.cheque.receipt.batch.line.form</field>
+        <field name="model">octa.cheque.receipt.batch.line</field>
+        <field name="arch" type="xml">
+            <form string="Receipt Cheque" class="o_octa_cheque">
+                <sheet>
+                    <group class="o_octa_panels">
+                        <group string="Cheque Leaf">
+                            <field name="purpose" readonly="state in ('received', 'cancelled')"/>
+                            <field name="payment_kind" readonly="state in ('received', 'cancelled')"
+                                   invisible="purpose != 'payment'"/>
+                            <field name="guarantee_note" invisible="purpose != 'guarantee'"
+                                   readonly="state in ('received', 'cancelled')"/>
+                            <field name="cheque_number" readonly="state in ('received', 'cancelled')"/>
+                            <field name="cheque_date" readonly="state in ('received', 'cancelled')"/>
+                            <field name="amount" readonly="state in ('received', 'cancelled')"/>
+                            <field name="agreed_date" readonly="state in ('received', 'cancelled')"/>
+                        </group>
+                        <group string="Bank and Drawer">
+                            <field name="drawee_bank_id" readonly="state in ('received', 'cancelled')"/>
+                            <field name="drawee_branch" readonly="state in ('received', 'cancelled')"/>
+                            <field name="drawer_account_no" readonly="state in ('received', 'cancelled')"
+                                   groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                            <field name="drawer_id" readonly="state in ('received', 'cancelled')"/>
+                            <field name="drawer_name" readonly="state in ('received', 'cancelled')"/>
+                            <field name="payee_name" readonly="state in ('received', 'cancelled')"/>
+                            <field name="dup_ack" readonly="state in ('received', 'cancelled')"/>
+                        </group>
+                    </group>
+                    <field name="state" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <group string="Cheque Allocation to Installments" class="o_octa_panel" invisible="purpose == 'guarantee'">
+                        <field name="alloc_ids" nolabel="1" colspan="2" readonly="state in ('received', 'cancelled')">
+                            <list editable="bottom">
+                                <field name="obligation_id" options="{'no_create': True}"/>
+                                <field name="due_date"/>
+                                <field name="obligation_open"/>
+                                <field name="obligation_uncovered"/>
+                                <field name="amount" sum="Allocated"/>
+                                <field name="suggested" optional="hide"/>
+                                <field name="batch_commercial_id" column_invisible="1"/>
+                                <field name="currency_id" column_invisible="1"/>
+                            </list>
+                        </field>
+                        <field name="allocated_amount"/>
+                        <field name="difference"/>
+                    </group>
+                    <field name="note" placeholder="Note"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_octa_batch_search" model="ir.ui.view">
+        <field name="name">octa.cheque.receipt.batch.search</field>
+        <field name="model">octa.cheque.receipt.batch</field>
+        <field name="arch" type="xml">
+            <search string="Search Receipts">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="delivered_by"/>
+                <filter name="f_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="f_partial" string="Partial Receipt" domain="[('state', '=', 'partial')]"/>
+                <filter name="f_done" string="Complete" domain="[('state', '=', 'done')]"/>
+                <filter name="f_date" string="Date" date="date"/>
+                <group>
+                    <filter name="g_partner" string="Customer" context="{'group_by': 'partner_id'}"/>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="g_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_octa_batch" model="ir.actions.act_window">
+        <field name="name">Customer Receipts</field>
+        <field name="res_model">octa.cheque.receipt.batch</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_octa_batch_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No receipts yet</p>
+            <p>Create a receipt when you receive a batch of cheques from a customer, then suggest the cheques from the installments or enter them as they arrived.</p>
+        </field>
+    </record>
+</odoo>

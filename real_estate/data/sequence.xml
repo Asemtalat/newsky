@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="sequence_hold_request" model="ir.sequence">
+            <field name="name">Hold Requests</field>
+            <field name="code">product.request</field>
+            <field name="prefix">HR/</field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="arch_eoi_request_seq" model="ir.sequence">
+            <field name="name">EOI Request Sequence</field>
+            <field name="code">arch.eoi.request.seq</field>
+            <field name="prefix">EOI</field>
+            <field name="padding">6</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="product_product_19_bom" model="product.product">
+            <field name="name">Interest</field>
+            <field name="categ_id" ref="product.product_category_services"/>
+            <field name="standard_price">0</field>
+            <field name="list_price">0</field>
+            <field name="is_interest">1</field>
+            <!-- shared: every company bills the interest with it -->
+            <field name="company_id" eval="False"/>
+            <field name="type">service</field>
+            <field name="description">Default Product</field>
+            <field name="default_code">Interest-123</field>
+        </record>
+
+    </data>
+
+</odoo>

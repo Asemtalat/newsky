@@ -1,0 +1,71 @@
+<odoo>
+
+    <record id="contract_give_away_wizard_form" model="ir.ui.view">
+        <field name="name">contract.give.away.wizard.form</field>
+        <field name="model">contract.give.away</field>
+        <field name="arch" type="xml">
+            <form string="">
+                <header>
+                    <button name="action_account_approve" string="Accounting Approve" type="object" class="oe_highlight"
+                            groups="customers_care.group_contract_give_away1" invisible="state != 'draft'"/>
+
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="contract_id" readonly="1"/>
+                            <field name="remaining_amount" readonly="1"/>
+                            <field name="installment_count" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="new_partner_id"/>
+                            <field name="unit_id" readonly="1"/>
+                            <field name="total_amount" readonly="1"/>
+                            <field name="waiver_date"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="amount_type"/>
+                            <field name="account_id"/>
+                        </group>
+                        <group>
+                            <field name="amount"/>
+                            <field name="invoice_id" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+                 <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="contract_give_away_wizard_tree" model="ir.ui.view">
+        <field name="name">contract.give.away.wizard.tree</field>
+        <field name="model">contract.give.away</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="partner_id"/>
+                <field name="contract_id"/>
+                <field name="remaining_amount"/>
+                <field name="installment_count"/>
+                <field name="new_partner_id"/>
+                <field name="unit_id"/>
+                <field name="total_amount"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="contract_give_away_action" model="ir.actions.act_window">
+        <field name="name">Contract Waiver</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">contract.give.away</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    
+    <menuitem id="contract_give_aways_menu" name="Waivers" parent="customers_care.customer_care_root" action="contract_give_away_action" sequence="90"
+              groups="base.group_no_one"/>
+</odoo>

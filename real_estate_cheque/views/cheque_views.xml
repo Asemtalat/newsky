@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="octa_cheque_search" model="ir.ui.view">
+        <field name="name">octa.cheque.search.unit</field>
+        <field name="model">octa.cheque</field>
+        <field name="inherit_id" ref="octa_cheque_management.view_octa_cheque_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="re_unit_ids"/>
+                <field name="re_project_ids"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="octa_cheque_list" model="ir.ui.view">
+        <field name="name">octa.cheque.list.unit</field>
+        <field name="model">octa.cheque</field>
+        <field name="inherit_id" ref="octa_cheque_management.view_octa_cheque_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="re_unit_ids" widget="many2many_tags" optional="show"/>
+                <field name="re_project_ids" widget="many2many_tags" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="octa_report_wizard_form" model="ir.ui.view">
+        <field name="name">octa.cheque.report.wizard.form.unit</field>
+        <field name="model">octa.cheque.report.wizard</field>
+        <field name="inherit_id" ref="octa_cheque_management.view_octa_report_wizard_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='group_text']" position="after">
+                <field name="re_project_id" options="{'no_create': True, 'no_open': True}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

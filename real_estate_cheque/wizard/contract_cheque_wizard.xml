@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="re_contract_cheque_wizard_form" model="ir.ui.view">
+        <field name="name">re.contract.cheque.wizard.form</field>
+        <field name="model">re.contract.cheque.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Handle Contract Cheques">
+                <field name="blocked_count" invisible="1"/>
+                <field name="release_count" invisible="1"/>
+                <div class="alert alert-success" role="alert" invisible="blocked_count or release_count">
+                    There are no open cheques on the contract.
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="not blocked_count">
+                    Some cheques are outside the safe or rejected. Carry out the "Required" step of each of them, then open this screen again.
+                </div>
+                <div class="alert alert-info" role="alert" invisible="blocked_count or not release_count">
+                    Stopping the coverage separates the cheques from the contract installments; they stay in the safe, to be returned to the customer or allocated to another contract.
+                </div>
+                <group>
+                    <group><field name="order_id"/></group>
+                    <group><field name="partner_id"/></group>
+                </group>
+                <field name="line_ids" nolabel="1">
+                    <list create="0" delete="0" decoration-danger="not releasable">
+                        <field name="cheque_id"/>
+                        <field name="cheque_number"/>
+                        <field name="cheque_date"/>
+                        <field name="obligation_id"/>
+                        <field name="currency_id" column_invisible="1"/>
+                        <field name="amount" sum="Total"/>
+                        <field name="status"/>
+                        <field name="releasable" column_invisible="1"/>
+                        <field name="todo"/>
+                    </list>
+                </field>
+                <group invisible="blocked_count or not release_count">
+                    <field name="reason" placeholder="Example: contract cancelled at the request of the customer"/>
+                </group>
+                <footer>
+                    <button name="action_release" type="object" string="Stop Coverage" class="btn-primary"
+                            invisible="blocked_count or not release_count"
+                            groups="octa_cheque_management.group_cheque_approver"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

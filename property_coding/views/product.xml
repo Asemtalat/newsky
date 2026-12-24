@@ -1,0 +1,23 @@
+<odoo>
+    
+    <record id="product_real_estate_ineherit" model="ir.ui.view">
+        <field name="name">product.template.inherit</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="real_estate.product_real_estate"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//div[@name='options']" position="inside">
+                <span class="d-inline-flex" invisible="not is_residential">
+                    <field name="manual_creation_name" force_save="1"/>
+                    <label for="manual_creation_name"/>
+                </span>
+
+            </xpath>
+            <xpath expr="//field[@name='name']" position="attributes">
+                <attribute name="readonly">manual_creation_name == False and (is_land == True or is_residential == True)
+                </attribute>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

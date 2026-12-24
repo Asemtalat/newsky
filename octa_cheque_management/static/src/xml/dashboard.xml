@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- رقم يعدّ تصاعديًا (انظر OctaCountUp في dashboard.js) -->
+    <t t-name="octa_cheque_management.CountUp"><span class="o_octa_count" t-esc="state.shown"/></t>
+
+    <t t-name="octa_cheque_management.Dashboard">
+        <div class="o_octa_cheque o_octa_dashboard">
+            <div class="o_octa_dash_inner">
+                <!-- الرأس: التحية والتاريخ والعنوان، وتحتها شرائح الأرقام الكبرى -->
+                <div class="o_octa_dash_head o_octa_hero">
+                    <!-- طبقة الزخرفة: تقصّ دوائرها بنفسها فلا يمتد الرأس بمحتوى خارج حدوده -->
+                    <span class="o_octa_hero_bg" aria-hidden="true"/>
+                    <div class="o_octa_hero_top">
+                        <div class="o_octa_hero_text">
+                            <span class="o_octa_hero_kicker">
+                                <i class="fa fa-calendar-o" aria-hidden="true"/>
+                                <span t-esc="todayLabel"/>
+                                <span class="o_octa_hero_dot" aria-hidden="true"/>
+                                <span t-esc="greeting"/>
+                            </span>
+                            <h2 class="o_octa_dash_title">Cheque Dashboard</h2>
+                            <p class="o_octa_dash_sub">Every figure here is a recorded fact, not a forecast: click any card to see its cheques.</p>
+                        </div>
+                        <button type="button" class="btn btn-secondary o_octa_dash_refresh" t-att-disabled="state.loading"
+                                t-on-click="() => this.load()">
+                            <i t-attf-class="fa fa-refresh me-1 #{state.loading ? 'fa-spin' : ''}" aria-hidden="true"/>Refresh
+                        </button>
+                    </div>
+
+                    <!-- أثناء التحميل: ثلاث شرائح فارغة بنفس المقاس فلا يقفز الرأس عند وصول الأرقام -->
+                    <div t-if="!state.data and !state.error" class="o_octa_hero_stats o_octa_hero_skel" aria-hidden="true">
+                        <div class="o_octa_hero_stat o_octa_hero_stat_main">
+                            <span class="o_octa_skel_bar o_octa_skel_short"/>
+                            <span class="o_octa_skel_bar o_octa_skel_big"/>
+                            <span class="o_octa_skel_bar"/>
+                        </div>
+                        <div t-foreach="[0, 1]" t-as="i" t-key="i" class="o_octa_hero_stat">
+                            <span class="o_octa_skel_bar o_octa_skel_short"/>
+                            <span class="o_octa_skel_bar o_octa_skel_big"/>
+                            <span class="o_octa_skel_bar"/>
+                        </div>
+                    </div>
+
+                    <div t-if="state.data" class="o_octa_hero_stats">
+                        <div class="o_octa_hero_stat o_octa_hero_stat_main">
+                            <span class="o_octa_hero_stat_label">
+                                <i class="fa fa-money" aria-hidden="true"/>Incoming cheques open now
+                            </span>
+                            <span class="o_octa_hero_figure"><OctaCountUp value="distribution.total"/></span>
+                            <span class="o_octa_hero_amounts">
+                                <t t-foreach="liveAmounts" t-as="row" t-key="row.currency_id">
+                                    <span class="o_octa_hero_amount" t-esc="formatAmount(row)"/>
+                                </t>
+                                <span t-if="liveHiddenCurrencies" class="o_octa_hero_more">+<t t-esc="liveHiddenCurrencies"/> currencies</span>
+                            </span>
+                        </div>
+                        <button t-foreach="headlineCards" t-as="card" t-key="card.key" type="button"
+                                t-attf-class="o_octa_hero_stat o_octa_hero_stat_btn o_octa_hero_#{card.tone} #{card.count ? '' : 'o_octa_hero_zero'}"
+                                t-on-click="() => this.openCard(card)">
+                            <span class="o_octa_hero_stat_label">
+                                <i t-attf-class="fa #{card.icon or 'fa-circle-o'}" aria-hidden="true"/><t t-esc="card.label"/>
+                            </span>
+                            <span class="o_octa_hero_figure"><OctaCountUp value="card.count"/></span>
+                            <span class="o_octa_hero_amounts">
+                                <t t-foreach="visibleAmounts(card).slice(0, 1)" t-as="row" t-key="row.currency_id">
+                                    <span class="o_octa_hero_amount" t-esc="formatAmount(row)"/>
+                                </t>
+                                <span t-if="!card.count" class="o_octa_hero_amount">No cheques</span>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="o_octa_dash_filters">
+                    <div class="o_octa_filter_group">
+                        <span class="o_octa_filter_label" id="octa_period_label">Period (by presentation date)</span>
+                        <div class="o_octa_seg" role="group" aria-labelledby="octa_period_label">
+                            <button t-foreach="presets" t-as="preset" t-key="preset.key" type="button"
+                                    t-attf-class="o_octa_seg_btn #{state.preset === preset.key ? 'active' : ''}"
+                                    t-att-aria-pressed="state.preset === preset.key ? 'true' : 'false'"
+                                    t-on-click="() => this.setPreset(preset.key)" t-esc="preset.label"/>
+                        </div>
+                    </div>
+                    <label class="o_octa_filter">
+                        <span>From</span>
+                        <DateTimeInput type="'date'" value="dateValue('date_from')" placeholder="datePlaceholder"
+                                       onApply="(value) => this.onDateApply('date_from', value)"/>
+                    </label>
+                    <label class="o_octa_filter">
+                        <span>To</span>
+                        <DateTimeInput type="'date'" value="dateValue('date_to')" placeholder="datePlaceholder"
+                                       onApply="(value) => this.onDateApply('date_to', value)"/>
+                    </label>
+                    <label class="o_octa_filter" t-if="state.data">
+                        <span>Bank</span>
+                        <select class="form-select form-select-sm" t-on-change="(ev) => this.onFilterChange('bank_id', ev)">
+                            <option value="">All Banks</option>
+                            <t t-foreach="state.data.banks" t-as="bank" t-key="bank.id">
+                                <option t-att-value="bank.id" t-att-selected="isSame(bank.id, state.filters.bank_id)"
+                                        t-esc="bank.name"/>
+                            </t>
+                        </select>
+                    </label>
+                    <label class="o_octa_filter" t-if="state.data and state.data.currencies.length > 1">
+                        <span>Currency</span>
+                        <select class="form-select form-select-sm" t-on-change="(ev) => this.onFilterChange('currency_id', ev)">
+                            <option value="">All Currencies</option>
+                            <t t-foreach="state.data.currencies" t-as="cur" t-key="cur.id">
+                                <option t-att-value="cur.id" t-att-selected="isSame(cur.id, state.filters.currency_id)"
+                                        t-esc="cur.name"/>
+                            </t>
+                        </select>
+                    </label>
+                    <t t-if="state.data">
+                        <label class="o_octa_filter" t-foreach="state.data.extra_filters" t-as="flt" t-key="flt.key">
+                            <span t-esc="flt.label"/>
+                            <select class="form-select form-select-sm"
+                                    t-att-data-filter="flt.key"
+                                    t-on-change="(ev) => this.onFilterChange(flt.key, ev)">
+                                <option value="">All</option>
+                                <t t-foreach="flt.options" t-as="opt" t-key="opt.id">
+                                    <option t-att-value="opt.id" t-att-selected="isSame(opt.id, state.filters[flt.key])"
+                                            t-esc="opt.name"/>
+                                </t>
+                            </select>
+                        </label>
+                    </t>
+                    <button t-if="hasFilters" type="button" class="btn btn-link o_octa_dash_reset"
+                            t-on-click="() => this.resetFilters()">
+                        <i class="fa fa-times me-1" aria-hidden="true"/>Clear Filters
+                    </button>
+                </div>
+
+                <t t-if="state.data">
+                    <t t-foreach="state.data.extra_filters" t-as="flt" t-key="flt.key">
+                        <div t-if="flt.note and state.filters[flt.key]" class="o_octa_dash_alert o_octa_dash_note" role="note">
+                            <i class="fa fa-info-circle" aria-hidden="true"/>
+                            <span t-esc="flt.note"/>
+                        </div>
+                    </t>
+                </t>
+
+                <div t-if="state.error" class="alert alert-danger" role="alert" t-esc="state.error"/>
+
+                <div t-if="state.data and state.data.accounting_pending" class="o_octa_dash_alert" role="status">
+                    <i class="fa fa-exclamation-triangle" aria-hidden="true"/>
+                    <span>There are <strong t-esc="state.data.accounting_pending"/> Accounting posting pending (locked period, missing setting or unposted invoice).</span>
+                    <button type="button" class="btn btn-sm btn-secondary" t-on-click="openPending">View Pending</button>
+                </div>
+
+                <!-- هيكل التحميل: يحجز مكان البطاقات فلا تقفز الصفحة عند وصول البيانات -->
+                <div t-if="state.loading and !state.data" class="o_octa_dash_loading o_octa_skel" role="status">
+                    <span class="visually-hidden">Loading…</span>
+                    <div class="o_octa_skel_grid" aria-hidden="true">
+                        <div t-foreach="skeletonCards" t-as="i" t-key="i" class="o_octa_skel_card">
+                            <span class="o_octa_skel_bar o_octa_skel_short"/>
+                            <span class="o_octa_skel_bar o_octa_skel_big"/>
+                            <span class="o_octa_skel_bar"/>
+                        </div>
+                    </div>
+                </div>
+
+                <t t-if="state.data">
+                    <section t-foreach="sections" t-as="section" t-key="section.key" class="o_octa_dash_section">
+                        <div class="o_octa_dash_section_head">
+                            <span t-attf-class="o_octa_dash_section_icon o_octa_sec_#{section.key}" aria-hidden="true">
+                                <i t-attf-class="fa #{section.icon}"/>
+                            </span>
+                            <h3 t-esc="section.title"/>
+                            <p t-if="section.hint" t-esc="section.hint"/>
+                        </div>
+
+                        <!-- حصة كل مكان من الأوراق الواردة القائمة: شريط واحد مجزأ + مفتاح بالأرقام -->
+                        <div t-if="section.key === 'where' and distribution.total" class="o_octa_dist" role="group"
+                             aria-label="Open Incoming Cheques by Location">
+                            <div class="o_octa_dist_bar" aria-hidden="true">
+                                <t t-foreach="distribution.parts" t-as="part" t-key="part.key">
+                                    <span t-if="part.count" class="o_octa_dist_seg"
+                                          t-attf-style="flex-grow: #{part.count}; background-color: #{part.color}"
+                                          t-att-title="part.label + ': ' + part.count + ' (' + part.percent + '%)'"/>
+                                </t>
+                            </div>
+                            <ul class="o_octa_dist_legend">
+                                <li t-foreach="distribution.parts" t-as="part" t-key="part.key">
+                                    <button type="button" class="o_octa_dist_item" t-on-click="() => this.openCard(part.card)">
+                                        <span class="o_octa_dist_dot" t-attf-style="background-color: #{part.color}" aria-hidden="true"/>
+                                        <span class="o_octa_dist_name" t-esc="part.label"/>
+                                        <span class="o_octa_dist_count" t-esc="part.count"/>
+                                        <span class="o_octa_dist_pct"><t t-esc="part.percent"/>%</span>
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div t-attf-class="o_octa_dash_grid #{state.loading ? 'o_octa_loading' : ''}">
+                            <t t-foreach="section.cards" t-as="card" t-key="card.key">
+                                <button type="button"
+                                        t-attf-class="o_octa_card o_octa_card_#{card.tone} #{card.count ? '' : 'o_octa_card_zero'}"
+                                        t-attf-style="--oc-i: #{card_index}"
+                                        t-on-click="() => this.openCard(card)">
+                                    <span class="o_octa_card_head">
+                                        <span class="o_octa_card_icon"><i t-attf-class="fa #{card.icon or 'fa-circle-o'}" aria-hidden="true"/></span>
+                                        <span class="o_octa_card_label" t-esc="card.label"/>
+                                        <span t-if="toneFlag(card)" class="o_octa_card_flag" t-esc="toneFlag(card)"/>
+                                    </span>
+                                    <span>
+                                        <span class="o_octa_card_count"><OctaCountUp value="card.count"/></span>
+                                        <span class="o_octa_card_unit">cheque(s)</span>
+                                    </span>
+                                    <span class="o_octa_card_amounts">
+                                        <t t-foreach="visibleAmounts(card)" t-as="row" t-key="row.currency_id">
+                                            <span class="o_octa_amount" t-esc="formatAmount(row)"/>
+                                        </t>
+                                        <span t-if="hiddenCurrencies(card)" class="o_octa_more">+<t t-esc="hiddenCurrencies(card)"/> currencies</span>
+                                        <span t-if="!card.count" class="o_octa_amount o_octa_muted">No cheques</span>
+                                    </span>
+                                    <span class="o_octa_card_hint" t-esc="card.hint"/>
+                                </button>
+                            </t>
+                        </div>
+                    </section>
+
+                    <div class="o_octa_dash_table">
+                        <div class="o_octa_table_head">
+                            <span class="o_octa_dash_section_icon o_octa_sec_upcoming" aria-hidden="true"><i class="fa fa-clock-o"/></span>
+                            <h3>Earliest Due</h3>
+                        </div>
+                        <p t-if="!state.data.upcoming.length" class="o_octa_empty">No open cheques are due in this period.</p>
+                        <div t-else="" class="o_octa_table_wrap">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Due Date</th>
+                                        <th>Cheque</th>
+                                        <th>Party</th>
+                                        <th>Direction</th>
+                                        <th>Location</th>
+                                        <th class="o_octa_num">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="state.data.upcoming" t-as="row" t-key="row.id" class="o_octa_row"
+                                        t-attf-style="--oc-i: #{row_index > 8 ? 8 : row_index}"
+                                        tabindex="0" role="link"
+                                        t-on-click="() => this.openCheque(row)"
+                                        t-on-keydown="(ev) => this.onRowKeydown(ev, row)">
+                                        <td>
+                                            <span t-esc="formatDueDate(row)"/>
+                                            <span t-attf-class="o_octa_when #{dueWhen(row).cls}" t-esc="dueWhen(row).label"/>
+                                        </td>
+                                        <td><span class="o_octa_row_no" t-esc="row.name"/> <span class="o_octa_muted" t-esc="row.cheque_number"/></td>
+                                        <td t-esc="row.partner"/>
+                                        <td>
+                                            <span t-attf-class="o_octa_pill o_octa_pill_#{row.direction}">
+                                                <i t-attf-class="fa #{row.direction === 'in' ? 'fa-arrow-down' : 'fa-arrow-up'}" aria-hidden="true"/>
+                                                <t t-esc="directionLabel(row.direction)"/>
+                                            </span>
+                                        </td>
+                                        <td t-esc="row.place_text"/>
+                                        <td class="o_octa_num" t-esc="formatUpcoming(row)"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,96 @@
+<odoo>
+    <record id="view_partner_realstate_form" model="ir.ui.view">
+        <field name="name">res.partner.stock.warning</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            
+
+            <xpath expr="//field[@name='category_id']" position="before">
+                <field name="partner_national_id"/>
+                <field name="partner_international_id"/>
+            </xpath>
+            <field name="vat" position="attributes">
+                <attribute name="invisible">not is_company</attribute>
+            </field>
+            <field name="vat" position="after">
+                <field name="ar_name" placeholder="Arabic Name"/>
+                <field name="lead_customer" invisible="1"/>
+                <field name="broker"/>
+
+                <field name="client2"/>
+                <field name="client3"/>
+                <field name="client4"/>
+                <field name="client5"/>
+                <field name="client6"/>
+                <field name="second_address"/>
+                <field name="def_type"
+                       invisible="not lead_customer or is_company"/>
+                <field name="per_id"
+                       invisible="not lead_customer or is_company"/>
+                <field name="release_date"
+                       invisible="not lead_customer or is_company"/>
+                <field name="expiry_date"
+                       invisible="not lead_customer or is_company"/>
+                <field name="work_phone" widget="phone"/>
+                <field name="issue_from"
+                       invisible="not lead_customer or is_company"/>
+                <field name="nationality"
+                       required="def_type != 'id' and lead_customer and not is_company"
+                       invisible="not lead_customer or is_company"
+                />
+            </field>
+            <page name="internal_notes" position="after">
+                <page string="Units">
+                    <field name="unit_ids" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="categ_id"/>
+                            <field name="list_price"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="Sales Users">
+                    <field name="sales_users_ids" nolabel="1"/>
+                </page>
+            </page>
+
+        </field>
+    </record>
+    
+    <record id="view_res_partner_filter_inherit" model="ir.ui.view">
+        <field name="name">res.partner.filter</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='category_id']" position="before">
+                <field name="broker_id_company_type" invisible="1"/>
+                <field name="unit_ids" string="Unit" filter_domain="[('unit_ids.name', 'ilike', self)]"/>
+            </xpath>
+
+        </field>
+    </record>
+
+    <record id="action_partner_broker_form" model="ir.actions.act_window">
+        <field name="name">Broker</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('broker', '=', True), '|', ('user_id', '=', uid), ('sales_users_ids', '=', uid)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a Contact in your address book
+            </p>
+            <p>
+                Odoo helps you track all activities related to your contacts.
+            </p>
+        </field>
+    </record>
+    <menuitem
+            id="res_partner_menu_broker"
+            name="Broker"
+            parent="crm.crm_menu_sales"
+            action="real_estate.action_partner_broker_form"
+            sequence="5"/>
+</odoo>

@@ -1,0 +1,483 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: realestate_project
+#: model_terms:ir.ui.view,arch_db:realestate_project.real_estate_project_view_form
+msgid "Accounting"
+msgstr "المحاسبة"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__message_needaction
+msgid "Action Needed"
+msgstr "الإجراء المطلوب"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__activity_ids
+msgid "Activities"
+msgstr "الأنشطة"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "زخرفة استثناء النشاط"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__activity_state
+msgid "Activity State"
+msgstr "حالة النشاط"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "أيقونة نوع النشاط"
+
+#. module: realestate_project
+#: model:ir.model,name:realestate_project.model_account_analytic_account
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__analytic_account_id
+#: model_terms:ir.ui.view,arch_db:realestate_project.view_account_analytic_account_search_project
+msgid "Analytic Account"
+msgstr "الحساب التحليلي"
+
+#. module: realestate_project
+#: model_terms:ir.ui.view,arch_db:realestate_project.view_account_analytic_account_search_project
+msgid "Archived"
+msgstr "مؤرشف"
+
+#. module: realestate_project
+#: model_terms:ir.ui.view,arch_db:realestate_project.view_account_analytic_account_search_project
+msgid "Associated Partner"
+msgstr "جهة الاتصال المرتبطة"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__message_attachment_count
+msgid "Attachment Count"
+msgstr "عدد المرفقات"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__code
+msgid "Code"
+msgstr "الكود"
+
+#. module: realestate_project
+#: model_terms:ir.ui.view,arch_db:realestate_project.real_estate_project_view_kanban
+msgid "Code:"
+msgstr "الكود:"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: realestate_project
+#: model:ir.ui.menu,name:realestate_project.real_estate_configuration_menu
+msgid "Configuration"
+msgstr "الإعدادات"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__cost_credit_account_id
+msgid "Costing Account"
+msgstr "حساب التكاليف"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__cost_journal_id
+msgid "Costing Journal"
+msgstr "دفتر التكاليف"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_lead_project__create_uid
+#: model:ir.model.fields,field_description:realestate_project.field_project_image__create_uid
+#: model:ir.model.fields,field_description:realestate_project.field_project_image_preview__create_uid
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_lead_project__create_date
+#: model:ir.model.fields,field_description:realestate_project.field_project_image__create_date
+#: model:ir.model.fields,field_description:realestate_project.field_project_image_preview__create_date
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__credit_account_id
+msgid "Credit Account"
+msgstr "الحساب الدائن"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__currency_id
+msgid "Currency"
+msgstr "العملة"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_project_image__display_image
+msgid "Display Image"
+msgstr "عرض الصورة"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_account_analytic_account__display_name
+#: model:ir.model.fields,field_description:realestate_project.field_lead_project__display_name
+#: model:ir.model.fields,field_description:realestate_project.field_project_image__display_name
+#: model:ir.model.fields,field_description:realestate_project.field_project_image_preview__display_name
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__eoi_account_id
+msgid "EOI Account"
+msgstr "حساب جدية الحجز"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__eoi_amount
+msgid "EOI Amount"
+msgstr "مبلغ جدية الحجز"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__message_follower_ids
+msgid "Followers"
+msgstr "المتابعون"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعون (الشركاء)"
+
+#. module: realestate_project
+#: model:ir.model.fields,help:realestate_project.field_real_estate_project__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "أيقونة من Font awesome مثال: fa-tasks"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__has_message
+msgid "Has Message"
+msgstr "يحتوي على رسالة"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_account_analytic_account__id
+#: model:ir.model.fields,field_description:realestate_project.field_lead_project__id
+#: model:ir.model.fields,field_description:realestate_project.field_project_image__id
+#: model:ir.model.fields,field_description:realestate_project.field_project_image_preview__id
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__id
+msgid "ID"
+msgstr "المُعرف"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__activity_exception_icon
+msgid "Icon"
+msgstr "الأيقونة"
+
+#. module: realestate_project
+#: model:ir.model.fields,help:realestate_project.field_real_estate_project__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "الأيقونة للإشارة إلى النشاط المستثنى."
+
+#. module: realestate_project
+#: model:ir.model.fields,help:realestate_project.field_real_estate_project__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "إذا كان محددًا، فهناك رسائل جديدة تحتاج لرؤيتها."
+
+#. module: realestate_project
+#: model:ir.model.fields,help:realestate_project.field_real_estate_project__message_has_error
+#: model:ir.model.fields,help:realestate_project.field_real_estate_project__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "إذا كان محددًا، فقد حدث خطأ في تسليم بعض الرسائل."
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_project_image__image
+#: model:ir.model.fields,field_description:realestate_project.field_project_image_preview__image_preview
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__image_128
+msgid "Image"
+msgstr "الصورة"
+
+#. module: realestate_project
+#: model_terms:ir.ui.view,arch_db:realestate_project.real_estate_project_view_form
+msgid "Images"
+msgstr "الصور"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__message_is_follower
+msgid "Is Follower"
+msgstr "متابع"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__journal_id
+msgid "Journal"
+msgstr "دفتر اليومية"
+
+#. module: realestate_project
+#: model_terms:ir.ui.view,arch_db:realestate_project.real_estate_project_view_form
+msgid "Journal (Costing)"
+msgstr "دفتر اليومية (التكاليف)"
+
+#. module: realestate_project
+#: model_terms:ir.ui.view,arch_db:realestate_project.real_estate_project_view_form
+msgid "Journal (Delivered Units)"
+msgstr "دفتر اليومية (الوحدات المسلَّمة)"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_lead_project__write_uid
+#: model:ir.model.fields,field_description:realestate_project.field_project_image__write_uid
+#: model:ir.model.fields,field_description:realestate_project.field_project_image_preview__write_uid
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_lead_project__write_date
+#: model:ir.model.fields,field_description:realestate_project.field_project_image__write_date
+#: model:ir.model.fields,field_description:realestate_project.field_project_image_preview__write_date
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: realestate_project
+#: model:ir.model,name:realestate_project.model_lead_project
+msgid "Lead Project"
+msgstr "مشروع الفرصة"
+
+#. module: realestate_project
+#: model_terms:ir.ui.view,arch_db:realestate_project.real_estate_project_view_form
+msgid "Location"
+msgstr "الموقع"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__map_url
+msgid "Map URL"
+msgstr "رابط الخريطة"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__message_has_error
+msgid "Message Delivery error"
+msgstr "خطأ في تسليم الرسائل"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__message_ids
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "الموعد النهائي لنشاطاتي"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_lead_project__name
+#: model:ir.model.fields,field_description:realestate_project.field_project_image__name
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: realestate_project
+#: model_terms:ir.ui.view,arch_db:realestate_project.real_image_preview_form
+msgid "Next"
+msgstr "التالي"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "الفعالية التالية في تقويم الأنشطة"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "الموعد النهائي للنشاط التالي"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__activity_summary
+msgid "Next Activity Summary"
+msgstr "ملخص النشاط التالي"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__activity_type_id
+msgid "Next Activity Type"
+msgstr "نوع النشاط التالي"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__message_needaction_counter
+msgid "Number of Actions"
+msgstr "عدد الإجراءات"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__message_has_error_counter
+msgid "Number of errors"
+msgstr "عدد الأخطاء"
+
+#. module: realestate_project
+#: model:ir.model.fields,help:realestate_project.field_real_estate_project__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "عدد الرسائل التي تتطلب إجراء"
+
+#. module: realestate_project
+#: model:ir.model.fields,help:realestate_project.field_real_estate_project__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "عدد الرسائل الحادث بها خطأ في التسليم"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__sale_order_id
+msgid "Offer"
+msgstr "العرض"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__docs_ids
+#: model_terms:ir.ui.view,arch_db:realestate_project.real_estate_project_view_form
+msgid "Other Materials"
+msgstr "مرفقات أخرى"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__penalty_percentage
+msgid "Penalty Percentage"
+msgstr "نسبة الغرامة"
+
+#. module: realestate_project
+#: model_terms:ir.ui.view,arch_db:realestate_project.real_estate_project_view_form
+msgid "Preview"
+msgstr "معاينة"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_lead_project__product_id
+msgid "Product"
+msgstr "المنتج"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_account_analytic_account__is_project
+#: model:ir.model.fields,field_description:realestate_project.field_project_image__project_id
+#: model:ir.model.fields,field_description:realestate_project.field_project_image_preview__project_id
+msgid "Project"
+msgstr "المشروع"
+
+#. module: realestate_project
+#: model:ir.model,name:realestate_project.model_project_image
+#: model_terms:ir.ui.view,arch_db:realestate_project.real_estate_project_view_form
+#: model_terms:ir.ui.view,arch_db:realestate_project.real_image_preview_form
+#: model_terms:ir.ui.view,arch_db:realestate_project.real_image_preview_tree
+msgid "Project Image"
+msgstr "صورة المشروع"
+
+#. module: realestate_project
+#: model:ir.model,name:realestate_project.model_project_image_preview
+msgid "Project Image Preview"
+msgstr "معاينة صورة المشروع"
+
+#. module: realestate_project
+#: model:ir.actions.act_window,name:realestate_project.real_image_preview_tree_view_all
+#: model:ir.model.fields,field_description:realestate_project.field_project_image__project_image_preview
+#: model:ir.model.fields,field_description:realestate_project.field_project_image_preview__image_id
+#: model:ir.model.fields,field_description:realestate_project.field_project_image_preview__image_ids
+#: model:ir.model.fields,field_description:realestate_project.field_project_image_preview__name
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__image_ids
+#: model_terms:ir.ui.view,arch_db:realestate_project.real_estate_project_view_form
+msgid "Project Images"
+msgstr "صور المشروع"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__cost_debit_account_id
+msgid "Project Under Construction"
+msgstr "مشروع تحت الإنشاء"
+
+#. module: realestate_project
+#: model:ir.actions.act_window,name:realestate_project.realestate_project_window_action
+#: model:ir.ui.menu,name:realestate_project.dashboard_menu
+#: model:ir.ui.menu,name:realestate_project.realestate_projects_menu
+msgid "Projects"
+msgstr "المشاريع"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__rating_ids
+msgid "Ratings"
+msgstr "التقييمات"
+
+#. module: realestate_project
+#: model:ir.ui.menu,name:realestate_project.real_estate_root_menu
+msgid "Real Estate"
+msgstr "العقارات"
+
+#. module: realestate_project
+#: model:ir.model,name:realestate_project.model_real_estate_project
+msgid "Real Estate Project"
+msgstr "مشروع عقاري"
+
+#. module: realestate_project
+#: model:res.groups,name:realestate_project.real_estate_project_menu_group
+msgid "Real estate (project Menu)"
+msgstr "العقارات (قائمة المشروع)"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_account_analytic_account__property_account_receivable_id
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__property_account_receivable_id
+msgid "Receivable Account"
+msgstr "حساب المدينين"
+
+#. module: realestate_project
+#: model_terms:ir.ui.view,arch_db:realestate_project.real_estate_project_view_form
+msgid "Receivables"
+msgstr "المدينون"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__activity_user_id
+msgid "Responsible User"
+msgstr "المستخدم المسئول"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "خطأ في تسليم الرسائل النصية القصيرة"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__sale_line_id
+msgid "Sales Order Item"
+msgstr "بند أمر البيع"
+
+#. module: realestate_project
+#: model:ir.model.fields,help:realestate_project.field_real_estate_project__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"الحالة على أساس الأنشطة\n"
+"المتأخرة: تاريخ الاستحقاق مر\n"
+"اليوم: تاريخ النشاط هو اليوم\n"
+"المخطط: الأنشطة المستقبلية."
+
+#. module: realestate_project
+#: model:ir.model.fields,help:realestate_project.field_real_estate_project__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "نوع النشاط المستثنى في السجل."
+
+#. module: realestate_project
+#: model_terms:ir.ui.view,arch_db:realestate_project.real_estate_project_view_form
+msgid "Units"
+msgstr "الوحدات"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__property_stock_valuation_account_id
+msgid "Valuation Account"
+msgstr "حساب تقييم المخزون"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_real_estate_project__website_message_ids
+msgid "Website Messages"
+msgstr "رسائل الموقع"
+
+#. module: realestate_project
+#: model:ir.model.fields,help:realestate_project.field_real_estate_project__website_message_ids
+msgid "Website communication history"
+msgstr "سجل تواصل الموقع"
+
+#. module: realestate_project
+#: model:ir.model.fields,field_description:realestate_project.field_lead_project__code
+msgid "code"
+msgstr "الكود"
+
+#. module: realestate_project
+#: model_terms:ir.ui.view,arch_db:realestate_project.real_estate_project_view_form
+msgid "e.g. Project XYZ"
+msgstr "مثال: مشروع الواحة"

@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ═══════════════ مواقع العهدة ═══════════════ -->
+    <record id="view_octa_location_list" model="ir.ui.view">
+        <field name="name">octa.cheque.location.list</field>
+        <field name="model">octa.cheque.location</field>
+        <field name="arch" type="xml">
+            <list string="Custody Locations" class="o_octa_cheque">
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="responsible_id"/>
+                <field name="cheque_count"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="note" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_octa_location_form" model="ir.ui.view">
+        <field name="name">octa.cheque.location.form</field>
+        <field name="model">octa.cheque.location</field>
+        <field name="arch" type="xml">
+            <form string="Custody Location" class="o_octa_cheque">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_cheques" type="object" class="oe_stat_button" icon="fa-money">
+                            <field name="cheque_count" widget="statinfo" string="Cheques"/>
+                        </button>
+                        <field name="active" widget="boolean_button" options="{'terminology': 'archive'}"/>
+                    </div>
+                    <group class="o_octa_panels">
+                        <group string="Location">
+                            <field name="name"/>
+                            <field name="kind"/>
+                            <field name="responsible_id"/>
+                        </group>
+                        <group string="Details">
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="note"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_octa_location" model="ir.actions.act_window">
+        <field name="name">Custody Locations</field>
+        <field name="res_model">octa.cheque.location</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ═══════════════ نقل العهدة ═══════════════ -->
+    <record id="view_octa_transfer_list" model="ir.ui.view">
+        <field name="name">octa.cheque.transfer.list</field>
+        <field name="model">octa.cheque.transfer</field>
+        <field name="arch" type="xml">
+            <list string="Custody Transfers" class="o_octa_cheque" decoration-muted="state == 'cancelled'"
+                  decoration-warning="state in ('sent', 'partial')">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="from_location_id"/>
+                <field name="to_location_id"/>
+                <field name="from_holder_id" optional="show"/>
+                <field name="to_holder_id" optional="show"/>
+                <field name="line_count"/>
+                <field name="total_amount" sum="Total"/>
+                <field name="state" widget="badge" decoration-warning="state in ('sent', 'partial')"
+                       decoration-success="state == 'received'" decoration-muted="state in ('draft', 'cancelled')"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_octa_transfer_form" model="ir.ui.view">
+        <field name="name">octa.cheque.transfer.form</field>
+        <field name="model">octa.cheque.transfer</field>
+        <field name="arch" type="xml">
+            <form string="Custody Transfer" class="o_octa_cheque">
+                <header>
+                    <button name="action_send" type="object" string="Send" class="btn-primary" invisible="state != 'draft'"
+                            confirm="The cheque becomes &quot;In transit&quot; and cannot be presented or endorsed until it is received. Continue?"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_open_receive_wizard" type="object" string="Confirm Receipt" class="btn-primary"
+                            invisible="state != 'sent'"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_cancel_transfer" type="object" string="Cancel Transfer"
+                            invisible="state not in ('draft', 'sent')"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,sent,received"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-secondary" invisible="state != 'cancelled'"/>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group class="o_octa_panels">
+                        <group string="From Where to Where">
+                            <field name="from_location_id" readonly="state != 'draft'"/>
+                            <field name="to_location_id" readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Sender and Receiver">
+                            <field name="from_holder_id" readonly="state != 'draft'"/>
+                            <field name="to_holder_id" readonly="state not in ('draft', 'sent')"/>
+                            <field name="sent_date"/>
+                            <field name="received_date" invisible="not received_date"/>
+                            <field name="received_by_id" invisible="not received_by_id"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <notebook>
+                        <page string="Cheques" name="lines">
+                            <field name="line_ids" nolabel="1" readonly="state != 'draft'">
+                                <list editable="bottom" decoration-danger="state == 'missing'"
+                                      decoration-success="state == 'received'" decoration-muted="state == 'cancelled'">
+                                    <field name="cheque_id"
+                                           domain="[('direction', 'in', ('in', 'out')), ('custody_type', '=', 'company'), ('state', 'in', ('open', 'rejected')), ('location_id', '=', parent.from_location_id), ('company_id', '=', parent.company_id)]"
+                                           options="{'no_create': True}"/>
+                                    <field name="partner_id"/>
+                                    <field name="cheque_number"/>
+                                    <field name="cheque_date"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'received'"
+                                           decoration-danger="state == 'missing'" decoration-warning="state == 'pending'"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <button name="action_found" type="object" icon="fa-check" title="Found / received"
+                                            invisible="state != 'missing'"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                                    <button name="action_not_found" type="object" icon="fa-exclamation-triangle"
+                                            title="Not found (dispute)" invisible="state != 'missing'"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_octa_transfer_search" model="ir.ui.view">
+        <field name="name">octa.cheque.transfer.search</field>
+        <field name="model">octa.cheque.transfer</field>
+        <field name="arch" type="xml">
+            <search string="Search Transfers">
+                <field name="name"/>
+                <field name="from_location_id"/>
+                <field name="to_location_id"/>
+                <filter name="f_sent" string="In Transit" domain="[('state', 'in', ('sent', 'partial'))]"/>
+                <filter name="f_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="f_received" string="Received" domain="[('state', '=', 'received')]"/>
+                <filter name="f_date" string="Date" date="date"/>
+                <group>
+                    <filter name="g_from" string="From" context="{'group_by': 'from_location_id'}"/>
+                    <filter name="g_to" string="To" context="{'group_by': 'to_location_id'}"/>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_octa_transfer" model="ir.actions.act_window">
+        <field name="name">Custody Transfers</field>
+        <field name="res_model">octa.cheque.transfer</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_octa_transfer_search"/>
+    </record>
+
+    <record id="view_octa_transfer_receive_form" model="ir.ui.view">
+        <field name="name">octa.cheque.transfer.receive.form</field>
+        <field name="model">octa.cheque.transfer.receive</field>
+        <field name="arch" type="xml">
+            <form string="Custody Receipt" class="o_octa_cheque o_octa_wizard">
+                <group><field name="transfer_id" readonly="1"/><field name="note"/></group>
+                <field name="line_ids" nolabel="1">
+                    <list editable="bottom" create="0" delete="0">
+                        <field name="cheque_id" readonly="1"/>
+                        <field name="amount" readonly="1"/>
+                        <field name="received"/>
+                        <field name="currency_id" column_invisible="1"/>
+                    </list>
+                </field>
+                <p class="text-muted small">
+                    Untick "Received" for the cheque that did not arrive: it stays "Not received" and in dispute until it is found or recorded as lost.
+                </p>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm Receipt" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ═══════════════ الجرد ═══════════════ -->
+    <record id="view_octa_inventory_list" model="ir.ui.view">
+        <field name="name">octa.cheque.inventory.list</field>
+        <field name="model">octa.cheque.inventory</field>
+        <field name="arch" type="xml">
+            <list string="Custody Counts" class="o_octa_cheque" decoration-muted="state == 'cancelled'"
+                  decoration-danger="missing_count > 0 and state == 'closed'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="location_id"/>
+                <field name="user_id"/>
+                <field name="expected_count"/>
+                <field name="found_count"/>
+                <field name="missing_count"/>
+                <field name="extra_count"/>
+                <field name="state" widget="badge" decoration-info="state == 'counting'"
+                       decoration-success="state == 'closed'" decoration-muted="state in ('draft', 'cancelled')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_octa_inventory_form" model="ir.ui.view">
+        <field name="name">octa.cheque.inventory.form</field>
+        <field name="model">octa.cheque.inventory</field>
+        <field name="arch" type="xml">
+            <form string="Custody Count" class="o_octa_cheque">
+                <header>
+                    <button name="action_start" type="object" string="Start Count" class="btn-primary" invisible="state != 'draft'"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_open_scan_wizard" type="object" string="Enter the Numbers Found" class="btn-primary"
+                            invisible="state != 'counting'"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <button name="action_close" type="object" string="Close Count" invisible="state != 'counting'"
+                            confirm="Whatever was not counted will be recorded as &quot;Missing&quot; on the cheque. Continue?"
+                            groups="octa_cheque_management.group_cheque_accountant"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('closed', 'cancelled')"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,counting,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group class="o_octa_panels">
+                        <group string="Count Data">
+                            <field name="location_id" readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="user_id"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Count Result">
+                            <field name="expected_count"/>
+                            <field name="found_count"/>
+                            <field name="missing_count"/>
+                            <field name="extra_count"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Lines" name="lines">
+                            <field name="line_ids" nolabel="1" readonly="state != 'counting'">
+                                <list create="0" delete="0" decoration-danger="state == 'missing'"
+                                      decoration-success="state == 'found'" decoration-warning="state == 'extra'">
+                                    <field name="cheque_id"/>
+                                    <field name="partner_id"/>
+                                    <field name="cheque_number"/>
+                                    <field name="amount"/>
+                                    <field name="place_text"/>
+                                    <field name="expected"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'found'"
+                                           decoration-danger="state == 'missing'" decoration-warning="state == 'extra'"/>
+                                    <field name="note"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <button name="action_set_found" type="object" icon="fa-check" title="Found"
+                                            invisible="state in ('found', 'extra')"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                                    <button name="action_set_missing" type="object" icon="fa-times" title="Missing"
+                                            invisible="state == 'missing' or not expected"
+                            groups="octa_cheque_management.group_cheque_accountant,octa_cheque_management.group_cheque_custodian"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_octa_inventory" model="ir.actions.act_window">
+        <field name="name">Custody Counts</field>
+        <field name="res_model">octa.cheque.inventory</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_octa_inventory_scan_form" model="ir.ui.view">
+        <field name="name">octa.cheque.inventory.scan.form</field>
+        <field name="model">octa.cheque.inventory.scan</field>
+        <field name="arch" type="xml">
+            <form string="Enter Count Numbers" class="o_octa_cheque o_octa_wizard">
+                <group>
+                    <field name="inventory_id" readonly="1"/>
+                    <field name="numbers" placeholder="One cheque number per line, or paste a column from Excel"/>
+                    <field name="result_text" readonly="1" invisible="not result_text"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Record" class="btn-primary"/>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

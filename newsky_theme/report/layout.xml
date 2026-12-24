@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- wkhtmltopdf has no flex / grid: everything below is laid out with tables -->
+    <record id="paperformat_newsky" model="report.paperformat">
+        <field name="name">NewSky A4</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">27</field>
+        <field name="margin_bottom">20</field>
+        <field name="margin_left">9</field>
+        <field name="margin_right">9</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">18</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <template id="doc_header">
+        <div class="header" style="padding-top:0 !important;">
+            <div t-attf-style="font-family:Arial, 'DejaVu Sans', sans-serif; direction:#{dir};">
+                <table style="width:100%; border-collapse:collapse; border:0;">
+                    <tr>
+                        <td t-attf-style="border:0; padding:0 0 8px 0; vertical-align:middle; text-align:#{start};">
+                            <div style="font-size:22px; font-weight:bold; color:#0F2F57; line-height:1.2;" t-out="company.name"/>
+                            <div style="font-size:11px; color:#64748B;" t-out="company.partner_id._ns_address()"/>
+                        </td>
+                        <td t-attf-style="border:0; padding:0 0 8px 0; vertical-align:middle; text-align:#{end}; width:35%;">
+                            <img t-if="company.logo and not company.uses_default_logo" t-att-src="image_data_uri(company.logo)"
+                                 alt="Logo" style="max-height:58px; max-width:210px;"/>
+                        </td>
+                    </tr>
+                </table>
+                <table style="width:100%; border-collapse:collapse; border:0;">
+                    <tr>
+                        <td style="border:0; padding:0; height:5px; width:62%; background:#0F2F57;"/>
+                        <td style="border:0; padding:0; height:5px; width:26%; background:#1F7FBF;"/>
+                        <td style="border:0; padding:0; height:5px; width:12%; background:#C79A3B;"/>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </template>
+
+    <template id="doc_footer">
+        <div class="footer">
+            <table t-attf-style="width:100%; direction:#{dir}; border:0; border-top:2px solid #C79A3B; border-collapse:collapse; font-size:10px; color:#64748B; font-family:Arial, 'DejaVu Sans', sans-serif;">
+                <tr>
+                    <td t-attf-style="text-align:#{start}; padding-top:5px; border:0; width:70%;">
+                        <t t-foreach="[v for v in (company.phone, company.email, company.website) if v]" t-as="v"><span style="display:inline-block; direction:ltr;" t-out="v"/><t t-if="not v_last"> &#160;|&#160; </t></t>
+                        <t t-if="company.vat"> |  Tax ID: <span t-out="company.vat"/></t>
+                    </td>
+                    <td t-attf-style="text-align:#{end}; padding-top:5px; border:0;">
+                        Page <span class="page"/> of <span class="topage"/>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </template>
+
+    <template id="doc_layout">
+        <t t-set="rtl" t-value="(res_company.env.lang or '').startswith('ar')"/><t t-set="start" t-value="'right' if rtl else 'left'"/><t t-set="end" t-value="'left' if rtl else 'right'"/><t t-set="dir" t-value="'rtl' if rtl else 'ltr'"/>
+        <t t-set="company" t-value="o.company_id or res_company"/>
+        <t t-call="newsky_theme.doc_header"/>
+        <div class="article ns-doc" t-att-dir="dir" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
+            <style>
+                .ns-doc { font-family:Arial, 'DejaVu Sans', sans-serif; color:#1E293B; font-size:14px; line-height:1.5; direction:<t t-out="dir"/>; text-align:<t t-out="start"/>; }
+                .ns-doc table { border-collapse:separate; border-spacing:0; width:100%; }
+                .ns-doc td, .ns-doc th { border:0; }
+                .ns-title { background:#0F2F57; border-radius:8px; margin-bottom:12px; }
+                .ns-title td { padding:12px 18px; color:#FFFFFF; vertical-align:middle; }
+                .ns-title .t { font-size:25px; font-weight:bold; line-height:1.2; }
+                .ns-title .s { font-size:12px; color:#CFE3F5; }
+                .ns-title .r { font-size:18px; font-weight:bold; color:#F3D690; }
+                .ns-pill { display:inline-block; padding:1px 11px; border-radius:10px; font-size:12px; font-weight:bold; white-space:nowrap; }
+                .ns-paid { background:#DCFCE7; color:#166534; }
+                .ns-late { background:#FEE2E2; color:#991B1B; }
+                .ns-partial { background:#FEF3C7; color:#92400E; }
+                .ns-next { background:#E0F0FB; color:#17608F; }
+                .ns-draft { background:#E2E8F0; color:#334155; }
+                .ns-h { font-size:16px; font-weight:bold; color:#0F2F57; margin:14px 0 6px 0; border-<t t-out="start"/>:5px solid #C79A3B; padding-<t t-out="start"/>:9px; line-height:1.3; page-break-after:avoid; }
+                .ns-box { border:1px solid #D5DFEA !important; border-radius:8px; page-break-inside:avoid; }
+                .ns-box td { padding:6px 12px; border-bottom:1px solid #E8EEF5; vertical-align:top; }
+                .ns-box tr:last-child td { border-bottom:0; }
+                .ns-box td.k { color:#64748B; width:17%; background:#F5F9FD; }
+                .ns-box td.v { font-weight:bold; width:33%; }
+                .ns-kpi { table-layout:fixed; border-spacing:0; margin-top:4px; page-break-inside:avoid; }
+                .ns-kpi td.c { text-align:center; padding:9px 6px 7px 6px; border-radius:8px; color:#FFFFFF; }
+                .ns-kpi td.g { width:9px; padding:0; }
+                .ns-kpi .l { font-size:12px; }
+                .ns-kpi .n { font-size:18px; font-weight:bold; line-height:1.3; }
+                .ns-navy { background:#0F2F57; } .ns-sky { background:#1B6FA8; } .ns-gold { background:#8F6A1C; }
+                .ns-green { background:#18794A; } .ns-red { background:#B42323; }
+                .ns-tbl { border:1px solid #D5DFEA !important; border-radius:8px; }
+                .ns-tbl thead { display:table-header-group; }
+                .ns-tbl tr { page-break-inside:avoid; }
+                .ns-tbl th { background:#1B6FA8; color:#FFFFFF; padding:7px 9px; font-size:13px; font-weight:bold; text-align:center; }
+                .ns-tbl td { padding:6px 9px; border-top:1px solid #E8EEF5; text-align:center; font-size:13px; vertical-align:middle; }
+                .ns-tbl tr.alt td { background:#F5F9FD; }
+                .ns-tbl tr.sum td { background:#E6EFF8; color:#0F2F57; font-weight:bold; border-top:2px solid #0F2F57; }
+                .ns-tbl td.r, .ns-tbl th.r { text-align:<t t-out="start"/>; padding-<t t-out="start"/>:14px; }
+                .ns-ltr { direction:ltr; display:inline-block; white-space:nowrap; }
+                .ns-words { background:#FBF6EA; border:1px solid #E7D5A9; border-radius:8px; padding:8px 14px; margin-top:10px; font-weight:bold; color:#5E4511; page-break-inside:avoid; }
+                .ns-note { background:#F5F9FD; border:1px solid #D5DFEA; border-radius:8px; padding:9px 14px; font-size:13px; line-height:1.75; page-break-inside:avoid; }
+                .ns-alert { border-radius:8px; padding:9px 14px; font-weight:bold; page-break-inside:avoid; }
+                .ns-sign { margin-top:26px; page-break-inside:avoid; }
+                .ns-sign td { text-align:center; padding:0 12px; font-weight:bold; color:#0F2F57; }
+                .ns-sign .line { border-bottom:1px dashed #64748B; height:44px; }
+            </style>
+            <table class="ns-title">
+                <tr>
+                    <td>
+                        <div class="t" t-out="doc_title"/>
+                        <div class="s" t-if="doc_subtitle" t-out="doc_subtitle"/>
+                    </td>
+                    <td t-attf-style="text-align:#{end}; width:38%;">
+                        <div class="r"><span class="ns-ltr" t-out="doc_ref"/></div>
+                        <div class="s">Date: <span class="ns-ltr" t-out="doc_date" t-options="{'widget': 'date', 'format': 'dd/MM/yyyy'}"/></div>
+                    </td>
+                </tr>
+            </table>
+            <t t-out="0"/>
+        </div>
+        <t t-call="newsky_theme.doc_footer"/>
+    </template>
+
+    <template id="signatures">
+        <table class="ns-sign">
+            <tr>
+                <t t-set="names" t-value="[name for name in (sign1, sign2, sign3, sign4) if name]"/>
+                <td t-foreach="names" t-as="name" t-attf-style="width:#{100 / len(names)}%;">
+                    <t t-out="name"/>
+                    <div class="line"/>
+                </td>
+            </tr>
+        </table>
+    </template>
+
+    <template id="customer_unit">
+        <!-- partner, unit -->
+        <div class="ns-h">Customer Data</div>
+        <table class="ns-box">
+            <tr>
+                <td class="k">Name</td><td class="v" t-out="partner.name"/>
+                <td class="k">Mobile</td><td class="v"><span class="ns-ltr" t-out="partner.mobile or partner.phone or '—'"/></td>
+            </tr>
+            <tr>
+                <td class="k">National ID / Passport</td><td class="v"><span class="ns-ltr" t-out="partner._ns_national_id() or '—'"/></td>
+                <td class="k">Email</td><td class="v"><span class="ns-ltr" t-out="partner.email or '—'"/></td>
+            </tr>
+            <tr>
+                <td class="k">Address</td><td class="v" colspan="3" t-out="partner._ns_address() or '—'"/>
+            </tr>
+        </table>
+        <t t-if="unit">
+            <div class="ns-h">Unit Data</div>
+            <table class="ns-box">
+                <tr>
+                    <td class="k">Project</td><td class="v" t-out="unit.re_project_id.name or '—'"/>
+                    <td class="k">Unit Code</td><td class="v"><span class="ns-ltr" t-out="unit.name"/></td>
+                </tr>
+                <tr>
+                    <td class="k">Unit Type</td><td class="v" t-out="unit.unit_type_id.name or '—'"/>
+                    <td class="k">Area</td><td class="v"><span t-out="'%g' % unit.total_Area"/> m²</td>
+                </tr>
+                <tr>
+                    <td class="k">Building</td><td class="v" t-out="unit.building_code.display_name or '—'"/>
+                    <td class="k">Floor</td><td class="v" t-out="unit.floor.name or '—'"/>
+                </tr>
+            </table>
+        </t>
+    </template>
+</odoo>

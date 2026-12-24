@@ -1,0 +1,469 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: real_estate_crm
+#: model_terms:ir.ui.view,arch_db:real_estate_crm.crm_lead_view_form_inherit
+msgid "<span class=\"o_stat_text\">Contracts</span>"
+msgstr "<span class=\"o_stat_text\">العقود</span>"
+
+#. module: real_estate_crm
+#: model_terms:ir.ui.view,arch_db:real_estate_crm.crm_lead_view_form
+msgid "<span class=\"oe_inline\">㎡</span>"
+msgstr "<span class=\"oe_inline\">م²</span>"
+
+#. module: real_estate_crm
+#: model_terms:ir.ui.view,arch_db:real_estate_crm.crm_lead_view_form
+msgid "<span>㎡</span>"
+msgstr "<span>م²</span>"
+
+#. module: real_estate_crm
+#. odoo-python
+#: code:addons/real_estate_crm/models/crm_lead.py:0
+msgid "A lead with this number already exists: %s"
+msgstr "يوجد عميل محتمل بهذا الرقم بالفعل: %s"
+
+#. module: real_estate_crm
+#. odoo-python
+#: code:addons/real_estate_crm/models/crm_lead.py:0
+msgid "A partner with this number already exists: %s"
+msgstr "توجد جهة اتصال بهذا الرقم بالفعل: %s"
+
+#. module: real_estate_crm
+#: model:res.groups,name:real_estate_crm.won_opportunity_access_group
+msgid "Access Won Opportunity"
+msgstr "صلاحية الفرص المكسوبة"
+
+#. module: real_estate_crm
+#: model:res.groups,name:real_estate_crm.group_access_lead
+msgid "Access lead"
+msgstr "صلاحية العملاء المحتملين"
+
+#. module: real_estate_crm
+#: model:ir.model.fields.selection,name:real_estate_crm.selection__crm_lead__unit_type__administrative
+msgid "Administrative"
+msgstr "إداري"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__age
+msgid "Age"
+msgstr "السن"
+
+#. module: real_estate_crm
+#: model_terms:ir.ui.view,arch_db:real_estate_crm.crm_lead_view_form
+msgid "Area"
+msgstr "المساحة"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__area_max
+msgid "Area Max"
+msgstr "أقصى مساحة"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__area_min
+msgid "Area Min"
+msgstr "أقل مساحة"
+
+#. module: real_estate_crm
+#: model:ir.model.fields.selection,name:real_estate_crm.selection__crm_lead__unit_type__commercial
+msgid "Commercial"
+msgstr "تجاري"
+
+#. module: real_estate_crm
+#: model_terms:ir.ui.view,arch_db:real_estate_crm.select_unit_wizard_form
+msgid "Confirm"
+msgstr "تأكيد"
+
+#. module: real_estate_crm
+#: model:ir.model,name:real_estate_crm.model_res_partner
+msgid "Contact"
+msgstr "جهة الاتصال"
+
+#. module: real_estate_crm
+#. odoo-python
+#: code:addons/real_estate_crm/models/crm_lead.py:0
+msgid "Contracts"
+msgstr "العقود"
+
+#. module: real_estate_crm
+#: model:res.groups,name:real_estate_crm.group_leads_create
+msgid "Create Leads & Opportunities"
+msgstr "إنشاء العملاء المحتملين والفرص"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_select_unit_wizard__create_uid
+#: model:ir.model.fields,field_description:real_estate_crm.field_select_unit_wizard_line__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_select_unit_wizard__create_date
+#: model:ir.model.fields,field_description:real_estate_crm.field_select_unit_wizard_line__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__partner_id
+msgid "Customer"
+msgstr "العميل"
+
+#. module: real_estate_crm
+#: model:crm.stage,name:real_estate_crm.stage_done_deal
+msgid "Deal"
+msgstr "تم التعاقد"
+
+#. module: real_estate_crm
+#: model_terms:ir.ui.view,arch_db:real_estate_crm.select_unit_wizard_form
+msgid "Discard"
+msgstr "تجاهل"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__display_name
+#: model:ir.model.fields,field_description:real_estate_crm.field_res_partner__display_name
+#: model:ir.model.fields,field_description:real_estate_crm.field_sale_order__display_name
+#: model:ir.model.fields,field_description:real_estate_crm.field_select_unit_wizard__display_name
+#: model:ir.model.fields,field_description:real_estate_crm.field_select_unit_wizard_line__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: real_estate_crm
+#: model:ir.model.fields.selection,name:real_estate_crm.selection__crm_lead__marital__divorced
+msgid "Divorced"
+msgstr "مطلّق"
+
+#. module: real_estate_crm
+#: model:res.groups,name:real_estate_crm.edit_customer_data
+msgid "Edit Customer Data"
+msgstr "تعديل بيانات العميل"
+
+#. module: real_estate_crm
+#: model:res.groups,name:real_estate_crm.group_leads_edit
+msgid "Edit Leads & Opportunities"
+msgstr "تعديل العملاء المحتملين والفرص"
+
+#. module: real_estate_crm
+#: model_terms:ir.ui.view,arch_db:real_estate_crm.crm_lead_view_form
+msgid "Floor"
+msgstr "الدور"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__floor_max
+msgid "Floor Max"
+msgstr "أعلى دور"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__floor_min
+msgid "Floor Min"
+msgstr "أقل دور"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__from_existing_partner
+msgid "From Existing Partner"
+msgstr "من جهة اتصال موجودة"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__id
+#: model:ir.model.fields,field_description:real_estate_crm.field_res_partner__id
+#: model:ir.model.fields,field_description:real_estate_crm.field_sale_order__id
+#: model:ir.model.fields,field_description:real_estate_crm.field_select_unit_wizard__id
+#: model:ir.model.fields,field_description:real_estate_crm.field_select_unit_wizard_line__id
+msgid "ID"
+msgstr "المُعرف"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__industry_id
+msgid "Industry"
+msgstr "مجال العمل"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__function
+#: model:ir.model.fields,field_description:real_estate_crm.field_res_partner__function
+#: model:ir.model.fields,field_description:real_estate_crm.field_res_users__function
+msgid "Job Position"
+msgstr "الوظيفة"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_select_unit_wizard__write_uid
+#: model:ir.model.fields,field_description:real_estate_crm.field_select_unit_wizard_line__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_select_unit_wizard__write_date
+#: model:ir.model.fields,field_description:real_estate_crm.field_select_unit_wizard_line__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: real_estate_crm
+#: model:ir.model,name:real_estate_crm.model_crm_lead
+#: model:ir.model.fields,field_description:real_estate_crm.field_select_unit_wizard__lead_id
+msgid "Lead"
+msgstr "العميل المحتمل"
+
+#. module: real_estate_crm
+#: model:ir.ui.menu,name:real_estate_crm.crm_menu_leads
+msgid "Leads"
+msgstr "العملاء المحتملون"
+
+#. module: real_estate_crm
+#: model:ir.model.fields.selection,name:real_estate_crm.selection__crm_lead__marital__cohabitant
+msgid "Legal Cohabitant"
+msgstr "شريك قانوني"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,help:real_estate_crm.field_crm_lead__partner_id
+msgid ""
+"Linked partner (optional). Usually created when converting the lead. You can find a partner by its"
+" Name, TIN, Email or Internal Reference."
+msgstr ""
+"جهة الاتصال المرتبطة (اختياري). تُنشأ عادةً عند تحويل العميل المحتمل، ويمكن البحث عنها بالاسم أو "
+"الرقم الضريبي أو البريد أو المرجع الداخلي."
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__marital
+msgid "Marital Status"
+msgstr "الحالة الاجتماعية"
+
+#. module: real_estate_crm
+#: model:ir.model.fields.selection,name:real_estate_crm.selection__crm_lead__marital__married
+msgid "Married"
+msgstr "متزوج"
+
+#. module: real_estate_crm
+#: model:ir.model.fields.selection,name:real_estate_crm.selection__crm_lead__unit_type__medical
+msgid "Medical"
+msgstr "طبي"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__log_date
+msgid "Note Date"
+msgstr "تاريخ الملاحظة"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__log_notes
+msgid "Notes"
+msgstr "ملاحظات"
+
+#. module: real_estate_crm
+#. odoo-python
+#: code:addons/real_estate_crm/models/crm_lead.py:0
+#: model_terms:ir.ui.view,arch_db:real_estate_crm.crm_lead_view_form_inherit
+msgid "Offers"
+msgstr "العروض"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__optional_project_id
+msgid "Optional Project"
+msgstr "مشروع بديل"
+
+#. module: real_estate_crm
+#: model_terms:ir.ui.view,arch_db:real_estate_crm.crm_lead_view_form
+msgid "Price"
+msgstr "السعر"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__price_max
+msgid "Price Max"
+msgstr "أقصى سعر"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__price_min
+msgid "Price Min"
+msgstr "أقل سعر"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,help:real_estate_crm.field_select_unit_wizard_line__list_price
+msgid "Price at which the product is sold to customers."
+msgstr "السعر الذي يُباع به المنتج للعملاء."
+
+#. module: real_estate_crm
+#: model:ir.ui.menu,name:real_estate_crm.menu_product_template_proker
+msgid "Properties"
+msgstr "الوحدات العقارية"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_select_unit_wizard_line__project_id
+msgid "Real Estate Project"
+msgstr "مشروع عقاري"
+
+#. module: real_estate_crm
+#: model:crm.stage,name:real_estate_crm.stage_reserved
+msgid "Reserved"
+msgstr "محجوز"
+
+#. module: real_estate_crm
+#: model:ir.model.fields.selection,name:real_estate_crm.selection__crm_lead__unit_type__residential
+msgid "Residential"
+msgstr "سكني"
+
+#. module: real_estate_crm
+#: model_terms:ir.ui.view,arch_db:real_estate_crm.crm_lead_view_form
+msgid "Room"
+msgstr "الغرف"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__room_max
+msgid "Room Max"
+msgstr "أقصى عدد غرف"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__room_min
+msgid "Room Min"
+msgstr "أقل عدد غرف"
+
+#. module: real_estate_crm
+#: model:ir.model,name:real_estate_crm.model_sale_order
+msgid "Sales Order"
+msgstr "أمر البيع"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_select_unit_wizard_line__list_price
+msgid "Sales Price"
+msgstr "سعر البيع"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__sales_person2_sale_team
+#: model:ir.model.fields,field_description:real_estate_crm.field_sale_order__sale_person2_sale_team
+msgid "Sales Team 2"
+msgstr "فريق المبيعات الثاني"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__sales_person3_sale_team
+#: model:ir.model.fields,field_description:real_estate_crm.field_sale_order__sale_person3_sale_team
+msgid "Sales Team 3"
+msgstr "فريق المبيعات الثالث"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__user_id
+msgid "Salesperson"
+msgstr "مسئول البيع"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__sale_person2_id
+#: model:ir.model.fields,field_description:real_estate_crm.field_sale_order__sale_person2_id
+msgid "Salesperson 2"
+msgstr "مسئول البيع الثاني"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__sale_person3_id
+#: model:ir.model.fields,field_description:real_estate_crm.field_sale_order__sale_person3_id
+msgid "Salesperson 3"
+msgstr "مسئول البيع الثالث"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__team_member_ids
+msgid "Salespersons"
+msgstr "مسئولو البيع"
+
+#. module: real_estate_crm
+#: model_terms:ir.ui.view,arch_db:real_estate_crm.crm_lead_view_form
+msgid "Search On Available Units"
+msgstr "بحث في الوحدات المتاحة"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_select_unit_wizard_line__is_select
+msgid "Select"
+msgstr "اختيار"
+
+#. module: real_estate_crm
+#: model:ir.model,name:real_estate_crm.model_select_unit_wizard
+msgid "Select Unit Wizard"
+msgstr "معالج اختيار الوحدة"
+
+#. module: real_estate_crm
+#: model:ir.model,name:real_estate_crm.model_select_unit_wizard_line
+msgid "Select Unit Wizard Line"
+msgstr "سطر معالج اختيار الوحدة"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_select_unit_wizard_line__select_wizard_id
+msgid "Select Wizard"
+msgstr "معالج الاختيار"
+
+#. module: real_estate_crm
+#: model:ir.model.fields.selection,name:real_estate_crm.selection__crm_lead__marital__single
+msgid "Single"
+msgstr "أعزب"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__filter_singularity_ids
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__singularity_ids
+msgid "Singularities"
+msgstr "المميزات"
+
+#. module: real_estate_crm
+#: model_terms:ir.ui.view,arch_db:real_estate_crm.product_template_search_view
+msgid "State"
+msgstr "الحالة"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_select_unit_wizard__unit_ids
+#: model:ir.model.fields,field_description:real_estate_crm.field_select_unit_wizard_line__unit_id
+msgid "Unit"
+msgstr "الوحدة"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_select_unit_wizard_line__total_Area
+msgid "Unit Area"
+msgstr "مساحة الوحدة"
+
+#. module: real_estate_crm
+#: model_terms:ir.ui.view,arch_db:real_estate_crm.crm_lead_view_form
+msgid "Unit Info"
+msgstr "بيانات الوحدة"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__unit_state
+msgid "Unit Status"
+msgstr "حالة الوحدة"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__unit_type
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__unit_type_id
+msgid "Unit Type"
+msgstr "نوع الوحدة"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__filter_unit_type_ids
+#: model:ir.model.fields,field_description:real_estate_crm.field_crm_lead__unit_type_ids
+msgid "Unit Types"
+msgstr "أنواع الوحدات"
+
+#. module: real_estate_crm
+#: model:ir.actions.act_window,name:real_estate_crm.product_template_action
+#: model_terms:ir.ui.view,arch_db:real_estate_crm.select_unit_wizard_form
+msgid "Units"
+msgstr "الوحدات"
+
+#. module: real_estate_crm
+#: model:ir.model.fields,help:real_estate_crm.field_crm_lead__team_member_ids
+msgid "Users assigned to this team."
+msgstr "المستخدمون المعيَّنون لهذا الفريق."
+
+#. module: real_estate_crm
+#: model:ir.model.fields.selection,name:real_estate_crm.selection__crm_lead__marital__widower
+msgid "Widower"
+msgstr "أرمل"
+
+#. module: real_estate_crm
+#. odoo-python
+#: code:addons/real_estate_crm/models/crm_lead.py:0
+msgid "You cannot edit this stage because it is in a restricted stage."
+msgstr "لا يمكنك التعديل في هذه المرحلة لأنها مرحلة مقيَّدة."
+
+#. module: real_estate_crm
+#. odoo-python
+#: code:addons/real_estate_crm/models/crm_lead.py:0
+msgid "draft"
+msgstr "مسودة"
+
+#. module: real_estate_crm
+#. odoo-python
+#: code:addons/real_estate_crm/models/crm_lead.py:0
+msgid "state"
+msgstr "الحالة"

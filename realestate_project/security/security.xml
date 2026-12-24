@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="rule_project_multi_company" model="ir.rule">
+            <field name="name">projectMulti Company</field>
+            <field name="model_id" ref="model_real_estate_project"/>
+            <field eval="True" name="global"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="real_estate_project_menu_group" model="res.groups">
+        <field name="name">Real estate (project Menu)</field>
+    </record>
+    </data>
+</odoo>

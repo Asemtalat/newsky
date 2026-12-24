@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="contract_document">
+        <t t-set="o" t-value="doc"/>
+        <t t-set="is_contract" t-value="o.state in ('down_payment', 'sale', 'cancel_request', 'sales_director_cancel', 'accounting_approve', 'cfo_cancel')"/>
+        <t t-call="newsky_theme.doc_layout">
+            <t t-set="doc_title"><t t-if="is_contract">Contract Statement and Payment Plan</t><t t-else="">Unit Offer</t></t>
+            <t t-set="doc_subtitle" t-value="o.unit_id.re_project_id.name"/>
+            <t t-set="doc_ref" t-value="o.name"/>
+            <t t-set="doc_date" t-value="(is_contract and o.contract_date) or o.date_order"/>
+            <t t-set="money" t-value="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+            <t t-set="rows" t-value="o._ns_schedule()"/>
+            <t t-set="paid" t-value="sum(r['paid'] for r in rows)"/>
+            <t t-set="credit" t-value="is_contract and o._ns_unallocated_payments() or 0"/>
+            <t t-set="late" t-value="sum(r['residual'] for r in rows if r['status'] == 'late')"/>
+
+            <div t-if="o.state == 'cancel'" class="ns-alert ns-late">This document is cancelled and not valid.</div>
+
+            <t t-call="newsky_theme.customer_unit">
+                <t t-set="partner" t-value="o.partner_id"/>
+                <t t-set="unit" t-value="o.unit_id"/>
+            </t>
+
+            <div class="ns-h">Financial Summary</div>
+            <table class="ns-kpi">
+                <tr>
+                    <td class="c ns-navy"><div class="l">Unit Price</div><div class="n" t-out="o.total_amount + o.price_disc" t-options="money"/></td>
+                    <td class="g"/>
+                    <td class="c ns-gold"><div class="l">Discount</div><div class="n" t-out="o.price_disc" t-options="money"/></td>
+                    <td class="g"/>
+                    <td class="c ns-sky"><div class="l">Payment Plan Total</div><div class="n" t-out="o.amount_total" t-options="money"/></td>
+                    <t t-if="is_contract">
+                        <td class="g"/>
+                        <td class="c ns-green"><div class="l">Settled</div><div class="n" t-out="paid + credit" t-options="money"/></td>
+                    </t>
+                </tr>
+            </table>
+            <table t-if="is_contract" class="ns-box" style="margin-top:8px;">
+                <tr>
+                    <td class="k">Balance Due from Customer</td><td class="v" t-out="o.amount_total - paid - credit" t-options="money"/>
+                    <td class="k">Overdue to Date</td><td class="v" t-attf-style="#{'color:#991B1B;' if late else ''}" t-out="late" t-options="money"/>
+                </tr>
+                <tr t-if="credit">
+                    <td class="k">Paid, Not Allocated</td><td class="v" colspan="3"><span t-out="credit" t-options="money"/> <span style="font-weight:normal; color:#64748B;">(payments not linked to an installment yet)</span></td>
+                </tr>
+            </table>
+
+            <div class="ns-h">Payment Schedule</div>
+            <table class="ns-tbl">
+                <thead>
+                    <tr>
+                        <th style="width:6%;">No.</th>
+                        <th class="r">Description</th>
+                        <th>Due Date</th>
+                        <th>Percentage</th>
+                        <th>Amount</th>
+                        <t t-if="is_contract"><th>Settled</th><th>Status</th></t>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="rows" t-as="r" t-att-class="'alt' if r_index % 2 else ''">
+                        <td t-out="r_index + 1"/>
+                        <td class="r"><t t-out="r['label']"/><t t-if="r['utility']"> — <t t-out="r['utility']"/></t><t t-if="r['count'] &gt; 1"> (<t t-out="r['count']"/> payments)</t></td>
+                        <td><span t-if="r['due']" class="ns-ltr" t-out="r['due']" t-options="{'widget': 'date', 'format': 'dd/MM/yyyy'}"/></td>
+                        <td><span class="ns-ltr"><t t-out="'%.4g' % r['percentage']"/>%</span></td>
+                        <td t-out="r['amount']" t-options="money"/>
+                        <t t-if="is_contract">
+                            <td t-out="r['paid']" t-options="money"/>
+                            <td><span t-attf-class="ns-pill ns-#{r['status']}" t-out="r['status_label']"/></td>
+                        </t>
+                    </tr>
+                    <tr class="sum">
+                        <td colspan="4" class="r">Total</td>
+                        <td t-out="sum(r['amount'] for r in rows)" t-options="money"/>
+                        <t t-if="is_contract"><td t-out="paid" t-options="money"/><td/></t>
+                    </tr>
+                </tbody>
+            </table>
+            <t t-set="in_words" t-value="o.env['octa.cheque.report.base']._amount_words(o.amount_total, o.currency_id)"/>
+            <div t-if="in_words" class="ns-words">Total: <t t-out="in_words"/></div>
+
+            <div t-if="not is_html_empty(o.note)" class="ns-note" style="margin-top:10px;" t-out="o.note"/>
+            <div t-if="not is_contract" class="ns-note" style="margin-top:10px;">
+                This offer is indicative and does not reserve the unit<t t-if="o.validity_date">, valid until <span class="ns-ltr" t-out="o.validity_date" t-options="{'widget': 'date', 'format': 'dd/MM/yyyy'}"/></t>.
+            </div>
+            <t t-call="newsky_theme.signatures">
+                <t t-set="sign1"><t t-if="is_contract">Customer Signature</t><t t-else="">Customer</t></t>
+                <t t-set="sign2"><t t-if="is_contract">Sales Management</t><t t-else="">Sales Representative</t></t>
+                <t t-if="is_contract" t-set="sign3">Finance</t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_saleorder_raw" inherit_id="sale.report_saleorder_raw">
+        <xpath expr="//t[@t-call='sale.report_saleorder_document']" position="attributes">
+            <attribute name="t-if">not doc.unit_id</attribute>
+        </xpath>
+        <xpath expr="//t[@t-call='sale.report_saleorder_document']" position="after">
+            <t t-if="doc.unit_id" t-call="newsky_theme.contract_document"/>
+        </xpath>
+    </template>
+    <template id="report_saleorder_pro_forma" inherit_id="sale.report_saleorder_pro_forma">
+        <xpath expr="//t[@t-call='sale.report_saleorder_document']" position="attributes">
+            <attribute name="t-if">not doc.unit_id</attribute>
+        </xpath>
+        <xpath expr="//t[@t-call='sale.report_saleorder_document']" position="after">
+            <t t-if="doc.unit_id" t-call="newsky_theme.contract_document"/>
+        </xpath>
+    </template>
+</odoo>

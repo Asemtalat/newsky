@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="octa_obligation_list" model="ir.ui.view">
+        <field name="name">octa.cheque.obligation.list.unit</field>
+        <field name="model">octa.cheque.obligation</field>
+        <field name="inherit_id" ref="octa_cheque_management.view_octa_obligation_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='source_group']" position="after">
+                <field name="re_project_id" optional="hide"/>
+                <field name="re_pay_type" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="octa_obligation_form" model="ir.ui.view">
+        <field name="name">octa.cheque.obligation.form.unit</field>
+        <field name="model">octa.cheque.obligation</field>
+        <field name="inherit_id" ref="octa_cheque_management.view_octa_obligation_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='source_group']" position="after">
+                <field name="re_order_id" invisible="not re_order_id"/>
+                <field name="re_unit_id" invisible="not re_order_id"/>
+                <field name="re_project_id" invisible="not re_order_id"/>
+                <field name="re_pay_type" invisible="not re_order_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="octa_obligation_search" model="ir.ui.view">
+        <field name="name">octa.cheque.obligation.search.unit</field>
+        <field name="model">octa.cheque.obligation</field>
+        <field name="inherit_id" ref="octa_cheque_management.view_octa_obligation_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='description']" position="after">
+                <field name="re_order_id"/>
+                <field name="re_unit_id"/>
+                <field name="re_project_id"/>
+            </xpath>
+            <xpath expr="//filter[@name='f_due']" position="after">
+                <separator/>
+                <filter name="f_unit" string="Unit Contract Installments" domain="[('source_kind', '=', 're_installment')]"/>
+            </xpath>
+            <xpath expr="//filter[@name='g_kind']" position="after">
+                <filter name="g_re_project" string="Project" context="{'group_by': 're_project_id'}"/>
+                <filter name="g_re_order" string="Unit Contract" context="{'group_by': 're_order_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="octa_receipt_suggest_form" model="ir.ui.view">
+        <field name="name">octa.cheque.receipt.suggest.form.unit</field>
+        <field name="model">octa.cheque.receipt.suggest</field>
+        <field name="inherit_id" ref="octa_cheque_management.view_octa_receipt_suggest_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='group_filter']" position="before">
+                <field name="re_order_id" options="{'no_create': True}"
+                       domain="[('partner_id', '=', partner_id), ('unit_id', '!=', False)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="octa_batch_form" model="ir.ui.view">
+        <field name="name">octa.cheque.receipt.batch.form.unit</field>
+        <field name="model">octa.cheque.receipt.batch</field>
+        <field name="inherit_id" ref="octa_cheque_management.view_octa_batch_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='delivery_note']" position="after">
+                <field name="re_order_id" invisible="not re_order_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

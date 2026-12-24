@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ═══════════════ سجل الأحداث (غير قابل للتعديل) ═══════════════ -->
+    <record id="view_octa_event_list" model="ir.ui.view">
+        <field name="name">octa.cheque.event.list</field>
+        <field name="model">octa.cheque.event</field>
+        <field name="arch" type="xml">
+            <list string="Event Log" class="o_octa_cheque" create="0" edit="0" delete="0">
+                <field name="event_date"/>
+                <field name="cheque_id"/>
+                <field name="event_type"/>
+                <field name="user_id"/>
+                <field name="from_state" optional="show"/>
+                <field name="to_state" optional="show"/>
+                <field name="from_place" optional="hide"/>
+                <field name="to_place" optional="show"/>
+                <field name="ref" optional="show"/>
+                <field name="reason"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_octa_event_form" model="ir.ui.view">
+        <field name="name">octa.cheque.event.form</field>
+        <field name="model">octa.cheque.event</field>
+        <field name="arch" type="xml">
+            <form string="Event" create="0" edit="0" delete="0" class="o_octa_cheque">
+                <sheet>
+                    <group class="o_octa_panels">
+                        <group string="Event">
+                            <field name="cheque_id"/>
+                            <field name="event_type"/>
+                            <field name="event_date"/>
+                            <field name="user_id"/>
+                            <field name="ref"/>
+                            <field name="attempt_id" invisible="not attempt_id"/>
+                            <field name="obligation_id" invisible="not obligation_id"/>
+                            <field name="correction_of_id" invisible="not correction_of_id"/>
+                        </group>
+                        <group string="Transition">
+                            <field name="from_state"/>
+                            <field name="to_state"/>
+                            <field name="from_place"/>
+                            <field name="to_place"/>
+                            <field name="note"/>
+                        </group>
+                    </group>
+                    <group string="Reason / Details" class="o_octa_panel" invisible="not reason"><field name="reason" nolabel="1" colspan="2"/></group>
+                    <group string="Related Entries" class="o_octa_panel" invisible="not entry_ids"><field name="entry_ids" nolabel="1" colspan="2"/></group>
+                    <group string="attachments" class="o_octa_panel" invisible="not attachment_ids">
+                        <field name="attachment_ids" widget="many2many_binary" nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_octa_event_search" model="ir.ui.view">
+        <field name="name">octa.cheque.event.search</field>
+        <field name="model">octa.cheque.event</field>
+        <field name="arch" type="xml">
+            <search string="Search Events">
+                <field name="cheque_id"/>
+                <field name="event_type"/>
+                <field name="user_id"/>
+                <field name="ref"/>
+                <field name="reason"/>
+                <filter name="f_today" string="Today" domain="[('event_date', '&gt;=', context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
+                <filter name="f_date" string="Date" date="event_date"/>
+                <filter name="f_accounting" string="Accounting" domain="[('event_type', 'in', ('accounting_posted', 'accounting_reversed', 'accounting_pending'))]"/>
+                <filter name="f_corrections" string="Corrections" domain="[('event_type', '=', 'correction')]"/>
+                <group>
+                    <filter name="g_type" string="Action" context="{'group_by': 'event_type'}"/>
+                    <filter name="g_user" string="Done by" context="{'group_by': 'user_id'}"/>
+                    <filter name="g_cheque" string="Cheque" context="{'group_by': 'cheque_id'}"/>
+                    <filter name="g_day" string="Today" context="{'group_by': 'event_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_octa_event" model="ir.actions.act_window">
+        <field name="name">Event Log</field>
+        <field name="res_model">octa.cheque.event</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_octa_event_search"/>
+    </record>
+
+    <!-- ═══════════════ محاولات التحصيل ═══════════════ -->
+    <record id="view_octa_attempt_list" model="ir.ui.view">
+        <field name="name">octa.cheque.attempt.list</field>
+        <field name="model">octa.cheque.attempt</field>
+        <field name="arch" type="xml">
+            <list string="Collection Attempts" class="o_octa_cheque" create="0" edit="0" delete="0"
+                  decoration-danger="state == 'rejected'" decoration-success="state == 'collected'"
+                  decoration-muted="state in ('withdrawn', 'cancelled')">
+                <field name="cheque_id"/>
+                <field name="attempt_no"/>
+                <field name="collecting_bank_id"/>
+                <field name="journal_id" optional="hide"/>
+                <field name="presented_date"/>
+                <field name="expected_date"/>
+                <field name="result_date"/>
+                <field name="state" widget="badge" decoration-success="state == 'collected'"
+                       decoration-danger="state == 'rejected'" decoration-info="state == 'presented'"/>
+                <field name="bank_ref"/>
+                <field name="reject_reason_id" optional="show"/>
+                <field name="reject_text" optional="hide"/>
+                <field name="fees" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_octa_attempt_form" model="ir.ui.view">
+        <field name="name">octa.cheque.attempt.form</field>
+        <field name="model">octa.cheque.attempt</field>
+        <field name="arch" type="xml">
+            <form string="Collection Attempt" create="0" edit="0" delete="0" class="o_octa_cheque">
+                <header><field name="state" widget="statusbar" statusbar_visible="presented,collected"/></header>
+                <sheet>
+                    <group class="o_octa_panels">
+                        <group string="Presentation">
+                            <field name="cheque_id"/>
+                            <field name="attempt_no"/>
+                            <field name="kind"/>
+                            <field name="collecting_bank_id"/>
+                            <field name="journal_id"/>
+                            <field name="portfolio_line_id" invisible="not portfolio_line_id"/>
+                        </group>
+                        <group string="Result and Charges">
+                            <field name="presented_date"/>
+                            <field name="expected_date"/>
+                            <field name="result_date"/>
+                            <field name="bank_ref"/>
+                            <field name="fees"/>
+                            <field name="fee_note"/>
+                            <field name="payment_id" invisible="not payment_id"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Rejection" class="o_octa_panel" invisible="state != 'rejected'">
+                        <field name="reject_reason_id"/>
+                        <field name="reject_text"/>
+                    </group>
+                    <field name="notes" placeholder="Notes"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_octa_attempt_search" model="ir.ui.view">
+        <field name="name">octa.cheque.attempt.search</field>
+        <field name="model">octa.cheque.attempt</field>
+        <field name="arch" type="xml">
+            <search string="Search Attempts">
+                <field name="cheque_id"/>
+                <field name="collecting_bank_id"/>
+                <field name="bank_ref"/>
+                <filter name="f_presented" string="Collection Entry" domain="[('state', '=', 'presented')]"/>
+                <filter name="f_late" string="Past the Expected Collection"
+                        domain="[('state', '=', 'presented'), ('expected_date', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="f_rejected" string="Rejected" domain="[('state', '=', 'rejected')]"/>
+                <filter name="f_collected" string="Collected" domain="[('state', '=', 'collected')]"/>
+                <filter name="f_presented_date" string="Presentation Date" date="presented_date"/>
+                <group>
+                    <filter name="g_bank" string="Bank" context="{'group_by': 'collecting_bank_id'}"/>
+                    <filter name="g_state" string="Result" context="{'group_by': 'state'}"/>
+                    <filter name="g_reason" string="Rejection Category" context="{'group_by': 'reject_reason_id'}"/>
+                    <filter name="g_month" string="Presentation Month" context="{'group_by': 'presented_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_octa_attempt" model="ir.actions.act_window">
+        <field name="name">Collection Attempts</field>
+        <field name="res_model">octa.cheque.attempt</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="search_view_id" ref="view_octa_attempt_search"/>
+    </record>
+
+    <record id="view_octa_attempt_pivot" model="ir.ui.view">
+        <field name="name">octa.cheque.attempt.pivot</field>
+        <field name="model">octa.cheque.attempt</field>
+        <field name="arch" type="xml">
+            <pivot string="Attempts Analysis" class="o_octa_cheque">
+                <field name="collecting_bank_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="fees" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- ═══════════════ الأثر المحاسبي ═══════════════ -->
+    <record id="view_octa_entry_list" model="ir.ui.view">
+        <field name="name">octa.cheque.entry.list</field>
+        <field name="model">octa.cheque.entry</field>
+        <field name="arch" type="xml">
+            <list string="Accounting Entry" class="o_octa_cheque" create="0" edit="0" delete="0"
+                  decoration-muted="reversed">
+                <field name="date"/>
+                <field name="cheque_id"/>
+                <field name="kind"/>
+                <field name="move_id"/>
+                <field name="payment_id" optional="show"/>
+                <field name="amount" sum="Total"/>
+                <field name="reversed"/>
+                <field name="note"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_octa_entry_search" model="ir.ui.view">
+        <field name="name">octa.cheque.entry.search</field>
+        <field name="model">octa.cheque.entry</field>
+        <field name="arch" type="xml">
+            <search string="Search Entries">
+                <field name="cheque_id"/>
+                <field name="move_id"/>
+                <field name="payment_id"/>
+                <filter name="f_live" string="Open (not reversed)" domain="[('reversed', '=', False)]"/>
+                <filter name="f_reversed" string="Reversed" domain="[('reversed', '=', True)]"/>
+                <filter name="f_date" string="Date" date="date"/>
+                <group>
+                    <filter name="g_kind" string="Type" context="{'group_by': 'kind'}"/>
+                    <filter name="g_cheque" string="Cheque" context="{'group_by': 'cheque_id'}"/>
+                    <filter name="g_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_octa_entry" model="ir.actions.act_window">
+        <field name="name">Accounting Entries of Cheques</field>
+        <field name="res_model">octa.cheque.entry</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="view_octa_entry_search"/>
+    </record>
+</odoo>

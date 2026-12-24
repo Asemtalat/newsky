@@ -1,0 +1,114 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: partner_custom
+#: model:ir.model,name:partner_custom.model_mail_activity
+msgid "Activity"
+msgstr "النشاط"
+
+#. module: partner_custom
+#: model:ir.model.fields,field_description:partner_custom.field_res_partner__age
+#: model:ir.model.fields,field_description:partner_custom.field_res_users__age
+msgid "Age"
+msgstr "السن"
+
+#. module: partner_custom
+#: model:ir.model.fields.selection,name:partner_custom.selection__mail_activity__type__complain
+msgid "Complain"
+msgstr "شكوى"
+
+#. module: partner_custom
+#: model:ir.model,name:partner_custom.model_res_partner
+msgid "Contact"
+msgstr "جهة الاتصال"
+
+#. module: partner_custom
+#: model:ir.model.fields,field_description:partner_custom.field_res_partner__date_of_birth
+#: model:ir.model.fields,field_description:partner_custom.field_res_users__date_of_birth
+msgid "Date Of Birth"
+msgstr "تاريخ الميلاد"
+
+#. module: partner_custom
+#. odoo-javascript
+#: code:addons/partner_custom/static/src/components/activity/activity.xml:0
+#: model:ir.model.fields,field_description:partner_custom.field_mail_activity__department_id
+msgid "Department"
+msgstr "القسم"
+
+#. module: partner_custom
+#: model:ir.model.fields,field_description:partner_custom.field_mail_activity__display_name
+#: model:ir.model.fields,field_description:partner_custom.field_res_partner__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: partner_custom
+#: model:ir.model.fields,field_description:partner_custom.field_mail_activity__id
+#: model:ir.model.fields,field_description:partner_custom.field_res_partner__id
+msgid "ID"
+msgstr "المُعرف"
+
+#. module: partner_custom
+#: model:ir.model.fields.selection,name:partner_custom.selection__res_partner__lead_type__inbound
+msgid "Inbound"
+msgstr "وارد"
+
+#. module: partner_custom
+#: model:ir.model.fields.selection,name:partner_custom.selection__mail_activity__type__inquery
+msgid "Inquery"
+msgstr "استفسار"
+
+#. module: partner_custom
+#: model:ir.model.fields,field_description:partner_custom.field_res_partner__lead_type
+#: model:ir.model.fields,field_description:partner_custom.field_res_users__lead_type
+msgid "Lead Type"
+msgstr "نوع العميل المحتمل"
+
+#. module: partner_custom
+#: model:ir.model.fields,field_description:partner_custom.field_res_partner__lead_customer
+#: model:ir.model.fields,field_description:partner_custom.field_res_users__lead_customer
+msgid "Lead/Customer"
+msgstr "العميل المحتمل / العميل"
+
+#. module: partner_custom
+#: model:ir.model.fields,field_description:partner_custom.field_res_partner__mobile
+#: model:ir.model.fields,field_description:partner_custom.field_res_users__mobile
+msgid "Mobile"
+msgstr "الموبايل"
+
+#. module: partner_custom
+#: model:ir.model.fields,field_description:partner_custom.field_res_partner__mobile2
+#: model:ir.model.fields,field_description:partner_custom.field_res_users__mobile2
+msgid "Mobile 2"
+msgstr "موبايل 2"
+
+#. module: partner_custom
+#: model:ir.model.fields,field_description:partner_custom.field_res_partner__national_no
+#: model:ir.model.fields,field_description:partner_custom.field_res_users__national_no
+msgid "National Number"
+msgstr "الرقم القومي"
+
+#. module: partner_custom
+#: model:ir.model.fields.selection,name:partner_custom.selection__res_partner__lead_type__outbound
+msgid "Outbound"
+msgstr "صادر"
+
+#. module: partner_custom
+#: model:ir.model.fields.selection,name:partner_custom.selection__mail_activity__type__request
+msgid "Request"
+msgstr "طلب"
+
+#. module: partner_custom
+#: model:ir.model.fields,field_description:partner_custom.field_mail_activity__type
+msgid "Type"
+msgstr "النوع"
+
+#. module: partner_custom
+#: model:ir.model.fields.selection,name:partner_custom.selection__res_partner__lead_type__walk_in
+msgid "Walk-in"
+msgstr "زيارة مباشرة"

@@ -1,0 +1,191 @@
+<odoo>
+
+    <record id="product_edit_view" model="ir.ui.view">
+        <field name="name">product.edit</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_normal_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='sale_ok']" position="after">
+                <label for="is_penalty"/>
+                <field name="is_penalty"/>
+            </xpath>
+
+        </field>
+    </record>
+
+    <record id="sale_order_view_tree_inherit_crm_inherit" model="ir.ui.view">
+        <field name="name">sale_order_view_tree_inherit_crm_inherit</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="real_estate.sale_order_view_tree_inherit_crm"/>
+        <field name="arch" type="xml">
+
+            <!-- from the reservation on, cancelling goes through the approvals of the Customer Care contract -->
+            <xpath expr="//header/button[@name='action_cancel']" position="attributes">
+                <attribute name="invisible">state not in ('draft', 'sent', 'request_reserve', 'sales_reserve_approve', 'pending') or not id</attribute>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <button name="confirm_reschedule" type="object"
+                        string="Confirm Reschedule" class="oe_highlight"
+                        invisible="request_reschedule == False or reschedule_confirmed == True"
+                />
+            </xpath>
+
+            <xpath expr="//field[@name='unit_delivery_date']" position="after">
+                <field name="request_downgrade" invisible="1"/>
+                <field name="request_upgrade" invisible="1"/>
+                <field name="request_reschedule" invisible="1"/>
+                <field name="contract_rescheduled" invisible="1"/>
+                <field name="reschedule_confirmed" invisible="1"/>
+                <field name="original_contract_id" readonly="1" force_save="1"
+                       context="{'form_view_ref': 'real_estate.sale_order_view_tree_inherit_crm'}"
+                       invisible="not original_contract_id"/>
+                
+            </xpath>
+            <xpath expr="//field[@name='reservation_date']" position="after">
+                <field name="cancel_date" invisible="not cancel_date"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="after">
+                <widget name="web_ribbon" title="Downgraded" bg_color="text-bg-info"
+                        invisible="not request_downgrade"
+                />
+                <widget name="web_ribbon" title="Upgraded" bg_color="text-bg-info"
+                        invisible="request_upgrade == False"
+                />
+            </xpath>
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="rescheduled_contract_id"
+                       context="{'form_view_ref': 'real_estate.sale_order_view_tree_inherit_crm'}"
+                       invisible="contract_rescheduled == False"
+                />
+            </xpath>
+
+        </field>
+    </record>
+
+    <record id="contract_form_view" model="ir.ui.view">
+        <field name="name">sale.order.form</field>
+        <field name="model">sale.order</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="real_estate.sale_order_view_tree_inherit_crm"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="attributes">
+                <attribute name="create">0</attribute>
+                
+            </xpath>
+            <xpath expr="//header/button[@name='action_cancel']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                    <button name="action_sales_director_cancel" groups="sales_team.group_sale_manager"
+                            string="Sale director Approve"
+                            class="btn btn-info" type="object"
+                            invisible="state != 'cancel_request'"
+
+                    />
+
+                    <button name="action_accounting_approve" string="Accounting Approve"
+                            groups="account.group_account_invoice"
+                            class="btn btn-info" type="object"
+                            invisible="state != 'accounting_approve'"
+
+                    />
+                    <button name="action_cancel_request" type="object"
+                            string="Cancel Request" invisible="state not in ('sale','reservation','down_payment')"/>
+
+                    <button name="action_cfo_approve_upgrade" type="object" invisible="state != 'cfo_cancel'"
+                            groups="real_estate.group_cfo_director"
+                            class="btn btn-primary"
+                            string="CFO Approve"/>
+                    <button name="action_rufus_cancel" invisible="state not in ['cancel_request','cfo_cancel','accounting_approve']"
+                            type="object"
+                            class="btn-danger"
+                            groups="real_estate_security.group_manager,account.group_account_invoice,account.group_account_manager,account.group_account_user"
+                            string="Refuse Cancel"/>
+
+                    <button name="action_downgrade" type="object"
+                            invisible="state not in ['sale','reservation','down_payment'] or rescheduled_contract_id"
+
+                            string="Downgrade"/>
+
+                    <button name="action_upgrade"
+                            invisible="state not in ['sale','reservation','down_payment'] or rescheduled_contract_id != False"
+                            type="object"
+                            string="Upgrade" class="oe_highlight"/>
+
+                    <!-- Waiver and reschedule are not implemented past the accounting approval (as in the original
+                         module): the button and the menus stay hidden until the procedure is agreed -->
+                    <button name="action_give_away" type="object" string="Waiver" groups="base.group_no_one"
+                            invisible="state not in ('sale', 'reservation')"/>
+                    
+                
+            </xpath>
+            <xpath expr="//field[@name='unit_delivery_date']" position="after">
+                <field name="is_upgrade" invisible="1"/>
+                <field name="is_downgrade" invisible="1"/>
+                <field name="penalty_id" context="{'default_is_penalty': True}"/>
+                <field name="new_unit_id"/>
+                <field name="penalty_type" invisible="penalty_id == False"/>
+                <field name="penalty_percentage"
+                       invisible="penalty_type != 'percentage'"
+                       required="penalty_type == 'percentage'"
+                />
+                <field name="penalty_amount"
+                       invisible="penalty_type != 'amount'"
+                       required="penalty_type == 'amount'"
+                />
+                <field name="total_penality"/>
+                <field name="cancellation_reason_id" readonly="1" force_save="1"
+                       invisible="cancellation_reason_id == False"
+                />
+            </xpath>
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="cancellation_credit_note_id"
+                       invisible="cancellation_credit_note_id == False"
+                />
+                <field name="cancellation_penalty_invoice_id" invisible="not cancellation_penalty_invoice_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="contract_tree_view" model="ir.ui.view">
+        <field name="name">sale.order.form</field>
+        <field name="model">sale.order</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="real_estate.sale_order_view_tree2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="create">0</attribute>
+                <attribute name="edit">0</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_contract_menu" model="ir.actions.act_window">
+        <field name="name">Contract</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'form_view_ref': 'customers_care.contract_form_view'}</field>
+        <field name="view_id" ref="customers_care.contract_tree_view"/>
+        <field name="domain">[('state', 'in', ['sale', 'reservation', 'upgraded', 'downgraded', 'rescheduled',
+            'cancel','down_payment',
+            'cancel_request','accounting_approve','cfo_cancel','cancel_request']), ('unit_id', '!=',
+            False)]
+        </field>
+    </record>
+
+    <menuitem id="customer_care_root"
+              name="Customer Care"
+              web_icon="customers_care,static/description/icon.png"
+              sequence="7"
+
+    />
+
+    <menuitem id="contract_menu" name="Contracts"
+              parent="customers_care.customer_care_root"
+              action="customers_care.action_contract_menu" sequence="1"/>
+
+    <menuitem id="customer_care_config" name="Configuration"
+              parent="customer_care_root" sequence="100"/>
+
+</odoo>

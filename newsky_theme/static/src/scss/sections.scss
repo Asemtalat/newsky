@@ -1,0 +1,80 @@
+// NewSky sections: every titled group of the real estate forms is a card with a coloured title.
+
+// name: (title text, title background, line, icon)
+$ns-cards: (
+    'blue':   (#1E40AF, #E8EFFD, #2563EB, '\f015'),
+    'teal':   (#0B5C55, #E0F4F1, #0F766E, '\f007'),
+    'green':  (#14532D, #E3F5E9, #15803D, '\f0d6'),
+    'orange': (#8A2F09, #FDEEE3, #C2410C, '\f073'),
+    'violet': (#5B21B6, #F0EAFD, #7C3AED, '\f0c0'),
+    'pink':   (#8F1246, #FCE8F1, #BE185D, '\f02e'),
+    'red':    (#991B1B, #FDEAEA, #DC2626, '\f0e3'),
+    'slate':  (#334155, #EDF1F6, #57657A, '\f044'),
+);
+
+// the sections flow in 2 columns (3 on a wide screen, 1 on a phone), and those of a row get the same height
+.o_form_view .o_group:has(> .ns-card) {
+    clear: both; // below the picture of the record, not beside it
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(#{"min(100%, 24rem)"}, 1fr));
+    gap: 1rem;
+    align-items: stretch !important;
+    margin: .5rem 0 1rem !important;
+
+    > * { width: auto; max-width: none; min-width: 0; }
+    > .o_newline { display: none; }
+    > .o_inner_group:not(.ns-card) { grid-column: 1 / -1; }
+}
+
+.o_form_view .o_inner_group.ns-card {
+    align-content: start;
+    grid-template-rows: none; // one row per line of fields: the first one must not take the free height
+    margin: 0 !important;
+    padding: 0 1rem .75rem;
+    background: #fff;
+    border: 1px solid #DDE5EE;
+    border-radius: .75rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 6px 16px -8px rgba(15, 23, 42, .18);
+    overflow: visible;
+
+    // the title is not one more row of fields: no gap around it
+    > div:has(> .o_horizontal_separator) { padding: 0; }
+    .o_horizontal_separator {
+        display: flex;
+        align-items: center;
+        margin: 0 -1rem .5rem !important;
+        padding: .55rem 1rem;
+        font-size: .95rem;
+        font-weight: 700;
+        text-transform: none !important;
+        border: 0;
+        border-radius: .7rem .7rem 0 0;
+
+        &::before {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            width: 1.7rem;
+            height: 1.7rem;
+            margin-inline-end: .55rem;
+            font-family: FontAwesome;
+            font-size: .9rem;
+            font-weight: normal;
+            color: #fff;
+            border-radius: .5rem;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 2px 4px rgba(15, 23, 42, .25);
+        }
+    }
+
+    @each $name, $card in $ns-cards {
+        &.ns-card-#{$name} {
+            border-top: 3px solid nth($card, 3);
+            .o_horizontal_separator {
+                color: nth($card, 1);
+                background: nth($card, 2);
+                &::before { content: nth($card, 4); background: nth($card, 3); }
+            }
+        }
+    }
+}
