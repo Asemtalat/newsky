@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="newsky_dashboard.CountUp"><span t-esc="text"/></t>
+
+    <t t-name="newsky_dashboard.ProjectScene">
+        <div class="ns3-scene">
+            <canvas t-ref="canvas" role="img" aria-label="3D model of the project. The number of units of each zone is listed next to it."
+                    t-att-class="state.tip ? 'is-pointing' : ''"
+                    t-on-pointerdown="onPointerDown" t-on-pointermove="onPointerMove" t-on-pointerup="onPointerUp"
+                    t-on-pointerleave="onPointerLeave" t-on-pointercancel="onPointerCancel"/>
+            <div class="ns3-scene-tools">
+                <button type="button" title="Turn one way" aria-label="Turn one way" t-on-click="() => this.turn(-0.4)"><i class="fa fa-rotate-left"/></button>
+                <button type="button" t-att-aria-pressed="state.turning ? 'true' : 'false'" title="Automatic rotation" aria-label="Automatic rotation" t-on-click="toggleTurning">
+                    <i t-attf-class="fa {{state.turning ? 'fa-pause' : 'fa-play'}}"/>
+                </button>
+                <button type="button" title="Turn the other way" aria-label="Turn the other way" t-on-click="() => this.turn(0.4)"><i class="fa fa-rotate-right"/></button>
+            </div>
+            <div t-if="state.tip" t-attf-class="ns3-scene-tip {{state.tip.below ? 'is-below' : ''}}" t-attf-style="left:{{state.tip.left}}px;top:{{state.tip.top}}px">
+                <strong><t t-esc="state.tip.unit.type"/> <bdi t-esc="state.tip.unit.code"/></strong>
+                <span class="ns3-tip-state"><i t-attf-style="background:{{state.tip.color}}"/><t t-esc="state.tip.label"/></span>
+                <span t-esc="props.formatMoney(state.tip.unit.price)"/>
+                <span t-if="state.tip.unit.area"><t t-esc="state.tip.unit.area"/> m²</span>
+                <small t-esc="state.tip.place"/>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="newsky_dashboard.MonthColumns">
+        <div t-attf-class="ns3-columns ns3-{{props.tone}}">
+            <div class="ns3-axis" aria-hidden="true">
+                <span t-foreach="ticks" t-as="tick" t-key="tick.part" t-attf-style="bottom:{{tick.part * 100}}%"><bdi t-esc="tick.label"/></span>
+            </div>
+            <div class="ns3-plot">
+                <i t-foreach="ticks" t-as="tick" t-key="tick.part" class="ns3-grid" t-attf-style="bottom:{{tick.part * 100}}%"/>
+                <button t-foreach="columns" t-as="column" t-key="column.month" type="button" class="ns3-column"
+                        t-attf-aria-label="{{column.long}}: {{compact(column.amount)}} ({{column.count}})"
+                        t-on-click="() => column.count and props.onOpen(column.action)"
+                        t-on-pointerenter="(ev) => props.onTip(ev, column, column.long)" t-on-pointerleave="(ev) => props.onTip(ev)"
+                        t-on-focus="(ev) => props.onTip(ev, column, column.long)" t-on-blur="(ev) => props.onTip(ev)">
+                    <span class="ns3-bar3d" t-if="column.amount" t-attf-style="height:{{column.height}}%;animation-delay:{{column.delay}}ms">
+                        <em t-if="column.best"><bdi t-esc="compact(column.amount)"/></em>
+                    </span>
+                    <span class="ns3-month"><t t-esc="column.short"/><small t-if="column.year" t-esc="column.year"/></span>
+                </button>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="newsky_dashboard.BarList">
+        <div t-attf-class="ns3-bars ns3-{{props.tone}}">
+            <button t-foreach="rows" t-as="row" t-key="row_index" type="button" class="ns3-bar-row"
+                    t-on-click="() => props.onOpen(row.action)"
+                    t-on-pointerenter="(ev) => props.onTip(ev, row)" t-on-pointerleave="(ev) => props.onTip(ev)"
+                    t-on-focus="(ev) => props.onTip(ev, row)" t-on-blur="(ev) => props.onTip(ev)">
+                <span class="ns3-bar-label" t-esc="row.label"/>
+                <span class="ns3-bar-value"><bdi t-esc="row.text"/></span>
+                <span class="ns3-track"><i t-attf-style="width:{{row.width}}%;animation-delay:{{row.delay}}ms"/></span>
+            </button>
+        </div>
+    </t>
+
+    <t t-name="newsky_dashboard.CardHead">
+        <header class="ns3-card-head">
+            <span t-attf-class="ns3-icon ns3-{{tone}}"><i t-attf-class="fa {{icon}}"/></span>
+            <div><h3 t-esc="title"/><p t-esc="hint"/></div>
+        </header>
+    </t>
+
+    <t t-name="newsky_dashboard.Dashboard">
+        <div class="ns3-dashboard" t-att-aria-busy="state.loading ? 'true' : 'false'">
+            <div class="ns3-page">
+                <header class="ns3-top">
+                    <div>
+                        <h1 t-esc="greeting"/>
+                        <p><t t-esc="today"/><t t-if="state.data"> · Amounts in <t t-esc="state.data.currency"/></t></p>
+                    </div>
+                    <div class="ns3-filters" t-if="state.data">
+                        <label>
+                            <span>Project</span>
+                            <select class="form-select" t-on-change="onProject">
+                                <option value="0" t-att-selected="!state.data.project_id">All projects</option>
+                                <option t-foreach="state.data.projects" t-as="project" t-key="project.id" t-att-value="project.id"
+                                        t-att-selected="project.id === state.data.project_id" t-esc="project.name"/>
+                            </select>
+                        </label>
+                        <button type="button" class="ns3-refresh" title="Refresh" aria-label="Refresh" t-on-click="() => this.load()">
+                            <i t-attf-class="fa fa-refresh {{state.loading ? 'fa-spin' : ''}}"/>
+                        </button>
+                    </div>
+                </header>
+
+                <div t-if="state.error" class="alert alert-danger" role="alert">
+                    <t t-esc="state.error"/> <button type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.load()">Try again</button>
+                </div>
+                <div t-if="!state.data and state.loading" class="ns3-loading"><i/><i/><i/><i/><i/></div>
+
+                <t t-if="state.data">
+                    <!-- the project -->
+                    <section class="ns3-hero" t-if="state.data.units and state.data.units.total">
+                        <div class="ns3-hero-scene">
+                            <div class="ns3-hero-title">
+                                <h2 t-esc="state.data.scene ? state.data.scene.project : ''"/>
+                                <p>Drag to turn the model, click a unit to open it</p>
+                            </div>
+                            <ProjectScene t-if="state.data.scene" scene="state.data.scene" highlight="state.highlight" labels="stateLabels"
+                                          formatMoney="money" onOpen="openUnit"/>
+                            <p class="ns3-hero-note" t-if="state.data.scene and state.data.scene.hidden"><t t-esc="state.data.scene.hidden"/> more units are not drawn</p>
+                        </div>
+                        <aside class="ns3-hero-side">
+                            <div class="ns3-ring-row">
+                                <div class="ns3-ring">
+                                    <svg viewBox="0 0 120 120" aria-hidden="true">
+                                        <circle cx="60" cy="60" r="48" class="ns3-ring-track"/>
+                                        <circle t-foreach="ring" t-as="arc" t-key="arc.key" cx="60" cy="60" r="48" pathLength="100"
+                                                t-att-stroke="arc.color" t-attf-stroke-dasharray="{{arc.length}} 100" t-attf-stroke-dashoffset="{{-arc.start}}"/>
+                                    </svg>
+                                    <div><strong><CountUp value="soldRate"/>%</strong><span>sold</span></div>
+                                </div>
+                                <div class="ns3-total">
+                                    <strong><CountUp value="state.data.units.total"/></strong><span>units</span>
+                                    <small>worth <bdi t-esc="compact(state.data.units.value)"/></small>
+                                </div>
+                            </div>
+                            <ul class="ns3-states">
+                                <li t-foreach="state.data.units.states" t-as="item" t-key="item.key">
+                                    <button type="button" t-on-click="() => this.open(item.action)"
+                                            t-on-pointerenter="() => this.state.highlight = item_index" t-on-pointerleave="() => this.state.highlight = -1"
+                                            t-on-focus="() => this.state.highlight = item_index" t-on-blur="() => this.state.highlight = -1">
+                                        <i t-attf-style="background:{{stateColors[item_index]}}"/>
+                                        <span t-esc="item.label"/><strong><CountUp value="item.count"/></strong>
+                                        <small><bdi t-esc="compact(item.value)"/></small>
+                                    </button>
+                                </li>
+                            </ul>
+                            <div class="ns3-zones">
+                                <button type="button" t-foreach="state.data.units.zones" t-as="zone" t-key="zone.key" t-on-click="() => this.open(zone.action)">
+                                    <span class="ns3-zone-name"><span t-esc="zone.label"/><b><t t-esc="zone.counts.sold"/> <small>sold of</small> <t t-esc="zone.total"/></b></span>
+                                    <span class="ns3-zone-bar">
+                                        <i t-foreach="zoneParts(zone)" t-as="part" t-key="part.key" t-attf-style="width:{{part.width}}%;background:{{part.color}}"
+                                           t-attf-title="{{part.label}}: {{part.count}}"/>
+                                    </span>
+                                </button>
+                            </div>
+                        </aside>
+                    </section>
+
+                    <!-- the main figures -->
+                    <section class="ns3-tiles">
+                        <button t-foreach="state.data.kpis" t-as="kpi" t-key="kpi.key" type="button" t-attf-class="ns3-tile ns3-{{kpi.tone}}"
+                                t-attf-style="animation-delay:{{kpi_index * 60}}ms"
+                                t-on-click="() => this.open(kpi.action)" t-on-pointermove="tilt" t-on-pointerleave="untilt"
+                                t-att-title="kpi.kind === 'money' ? money(kpi.value) : ''">
+                            <span class="ns3-tile-icon"><i t-attf-class="fa {{kpi.icon}}"/></span>
+                            <span class="ns3-tile-label" t-esc="kpi.label"/>
+                            <strong><bdi><CountUp t-if="kpi.kind === 'money'" value="kpi.value" format="compact"/><CountUp t-else="" value="kpi.value"/></bdi></strong>
+                            <span class="ns3-tile-note" t-esc="kpi.note"/>
+                        </button>
+                    </section>
+
+                    <!-- what the figures say -->
+                    <section t-if="state.data.insights.length">
+                        <h2 class="ns3-title">What the figures say</h2>
+                        <div class="ns3-insights">
+                            <p t-foreach="state.data.insights" t-as="insight" t-key="insight_index" t-attf-style="animation-delay:{{insight_index * 80}}ms">
+                                <span t-attf-class="ns3-icon ns3-{{insight.tone}}"><i t-attf-class="fa {{insight.icon}}"/></span>
+                                <span t-esc="insight.text"/>
+                            </p>
+                        </div>
+                    </section>
+
+                    <!-- follow-up -->
+                    <h2 class="ns3-title">Follow-up</h2>
+                    <section class="ns3-follow">
+                        <article class="ns3-card">
+                            <t t-call="newsky_dashboard.CardHead">
+                                <t t-set="tone" t-value="'orange'"/><t t-set="icon" t-value="'fa-bell-o'"/>
+                                <t t-set="title">Waiting for an Action</t><t t-set="hint">Click a line to open its records</t>
+                            </t>
+                            <ul class="ns3-todo">
+                                <li t-foreach="state.data.todo" t-as="todo" t-key="todo_index">
+                                    <button type="button" t-att-class="todo.count ? '' : 'is-empty'" t-on-click="() => this.open(todo.action)">
+                                        <span t-attf-class="ns3-icon ns3-{{todo.count ? todo.tone : 'slate'}}"><i t-attf-class="fa {{todo.icon}}"/></span>
+                                        <span t-esc="todo.label"/><strong t-esc="todo.count"/>
+                                    </button>
+                                </li>
+                            </ul>
+                        </article>
+                        <article class="ns3-card" t-if="state.data.latest">
+                            <t t-call="newsky_dashboard.CardHead">
+                                <t t-set="tone" t-value="'blue'"/><t t-set="icon" t-value="'fa-history'"/>
+                                <t t-set="title">Latest Offers and Contracts</t><t t-set="hint">Newest first</t>
+                            </t>
+                            <div class="ns3-table">
+                                <table>
+                                    <thead><tr><th>Number</th><th>Customer</th><th>Unit</th><th>Date</th><th class="text-end">Value</th><th>Status</th></tr></thead>
+                                    <tbody>
+                                        <tr t-foreach="state.data.latest" t-as="order" t-key="order.id" t-on-click="() => this.open(order.action)">
+                                            <td><a href="#" t-on-click.prevent.stop="() => this.open(order.action)" t-esc="order.name"/></td>
+                                            <td t-esc="order.customer"/><td><bdi t-esc="order.unit"/></td><td t-esc="shortDate(order.date)"/>
+                                            <td class="text-end"><bdi t-esc="compact(order.amount)"/></td>
+                                            <td><span t-attf-class="ns3-badge ns3-{{order.tone}}" t-esc="order.state"/></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </article>
+                    </section>
+
+                    <!-- money -->
+                    <h2 class="ns3-title" t-if="state.data.sales_months or state.data.money">Sales and collections</h2>
+                    <section class="ns3-grid-2">
+                        <article class="ns3-card" t-if="state.data.sales_months">
+                            <t t-call="newsky_dashboard.CardHead">
+                                <t t-set="tone" t-value="'blue'"/><t t-set="icon" t-value="'fa-line-chart'"/>
+                                <t t-set="title">Contracts by Month</t><t t-set="hint">Value of the contracts signed in the last 12 months</t>
+                            </t>
+                            <MonthColumns months="state.data.sales_months" tone="'blue'" onOpen="open" onTip="showTip"/>
+                        </article>
+                        <article class="ns3-card" t-if="state.data.money">
+                            <t t-call="newsky_dashboard.CardHead">
+                                <t t-set="tone" t-value="'teal'"/><t t-set="icon" t-value="'fa-calendar'"/>
+                                <t t-set="title">Expected Installments</t><t t-set="hint">What falls due from today over the next 12 months</t>
+                            </t>
+                            <MonthColumns months="state.data.money.months" tone="'teal'" onOpen="open" onTip="showTip"/>
+                        </article>
+                        <article class="ns3-card" t-if="state.data.money">
+                            <t t-call="newsky_dashboard.CardHead">
+                                <t t-set="tone" t-value="'red'"/><t t-set="icon" t-value="'fa-exclamation-triangle'"/>
+                                <t t-set="title">Age of the Overdue Installments</t><t t-set="hint">Not collected, by days past the due date</t>
+                            </t>
+                            <BarList rows="state.data.money.aging" tone="'red'" onOpen="open" onTip="showTip"/>
+                        </article>
+                        <article class="ns3-card" t-if="state.data.cheques">
+                            <t t-call="newsky_dashboard.CardHead">
+                                <t t-set="tone" t-value="'indigo'"/><t t-set="icon" t-value="'fa-university'"/>
+                                <t t-set="title">Where the Cheques Are</t><t t-set="hint">Value of the incoming cheques not collected yet</t>
+                            </t>
+                            <BarList rows="chequePlaces" tone="'indigo'" onOpen="open" onTip="showTip"/>
+                        </article>
+                    </section>
+
+                    <!-- teams -->
+                    <t t-if="state.data.teams and state.data.teams.length">
+                        <h2 class="ns3-title">Sales teams</h2>
+                        <section class="ns3-teams">
+                            <button t-foreach="teams" t-as="team" t-key="team.id" type="button" class="ns3-card ns3-team" t-on-click="() => this.open(team.action)">
+                                <span class="ns3-team-head"><strong t-esc="team.label"/><small><t t-if="team.leader"><t t-esc="team.leader"/> · </t>Members: <t t-esc="team.people"/></small></span>
+                                <span class="ns3-team-value"><bdi t-esc="compact(team.amount)"/><small>Contracts: <t t-esc="team.count"/></small></span>
+                                <span class="ns3-team-target" t-if="team.target">
+                                    <span>This month: <bdi t-esc="compact(team.month)"/> of <bdi t-esc="compact(team.target)"/> target<b><t t-esc="team.rate"/>%</b></span>
+                                    <span class="ns3-track ns3-violet"><i t-attf-style="width:{{Math.min(team.rate, 100)}}%"/></span>
+                                </span>
+                                <span class="ns3-team-target" t-else="">No monthly target set</span>
+                            </button>
+                        </section>
+                    </t>
+
+                    <!-- analysis -->
+                    <t t-if="state.data.rankings.length">
+                        <h2 class="ns3-title">Analysis</h2>
+                        <section class="ns3-grid-3">
+                            <article class="ns3-card" t-foreach="state.data.rankings" t-as="card" t-key="card.key">
+                                <t t-call="newsky_dashboard.CardHead">
+                                    <t t-set="tone" t-value="card.tone"/><t t-set="icon" t-value="card.icon"/>
+                                    <t t-set="title" t-value="card.title"/><t t-set="hint" t-value="card.hint"/>
+                                </t>
+                                <BarList rows="card.rows" tone="card.tone" unit="card.unit" onOpen="open" onTip="showTip"/>
+                            </article>
+                        </section>
+                    </t>
+
+                    <!-- opportunities -->
+                    <t t-if="state.data.crm">
+                        <h2 class="ns3-title">Opportunities</h2>
+                        <section class="ns3-crm">
+                            <article class="ns3-card">
+                                <t t-call="newsky_dashboard.CardHead">
+                                    <t t-set="tone" t-value="'pink'"/><t t-set="icon" t-value="'fa-filter'"/>
+                                    <t t-set="title">Sales Pipeline</t><t t-set="hint">Number of opportunities in each stage now</t>
+                                </t>
+                                <div class="ns3-funnel">
+                                    <button t-foreach="funnel" t-as="stage" t-key="stage_index" type="button" t-attf-class="ns3-step ns3-step-{{Math.min(stage.step, 6)}}"
+                                            t-attf-style="width:{{stage.width}}%;animation-delay:{{stage.delay}}ms" t-on-click="() => this.open(stage.action)"
+                                            t-on-pointerenter="(ev) => this.showTip(ev, stage)" t-on-pointerleave="hideTip"
+                                            t-on-focus="(ev) => this.showTip(ev, stage)" t-on-blur="hideTip">
+                                        <span t-esc="stage.label"/><strong t-esc="stage.count"/>
+                                    </button>
+                                </div>
+                            </article>
+                            <article class="ns3-card" t-if="state.data.crm.sources.length">
+                                <t t-call="newsky_dashboard.CardHead">
+                                    <t t-set="tone" t-value="'cyan'"/><t t-set="icon" t-value="'fa-share-alt'"/>
+                                    <t t-set="title">Where Customers Come From</t><t t-set="hint">Number of opportunities, including lost ones</t>
+                                </t>
+                                <BarList rows="state.data.crm.sources" tone="'cyan'" unit="'count'" onOpen="open" onTip="showTip"/>
+                            </article>
+                            <article class="ns3-card" t-if="state.data.crm.lost.length">
+                                <t t-call="newsky_dashboard.CardHead">
+                                    <t t-set="tone" t-value="'amber'"/><t t-set="icon" t-value="'fa-thumbs-o-down'"/>
+                                    <t t-set="title">Why Opportunities Are Lost</t><t t-set="hint">Number of lost opportunities</t>
+                                </t>
+                                <BarList rows="state.data.crm.lost" tone="'amber'" unit="'count'" onOpen="open" onTip="showTip"/>
+                            </article>
+                        </section>
+                    </t>
+
+                </t>
+            </div>
+            <div t-if="state.tip" class="ns3-tip" role="status" t-attf-style="left:{{state.tip.left}}px;top:{{state.tip.top}}px">
+                <span t-esc="state.tip.title"/><strong><bdi t-esc="state.tip.amount"/></strong>
+                <small>Records: <t t-esc="state.tip.count"/></small>
+            </div>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,795 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* newsky_dashboard
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 20:49+0000\n"
+"PO-Revision-Date: 2026-12-24 20:49+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid ""
+"%(count)s installments fall due in the next 90 days: %(rate)s%% of "
+"everything still to be collected."
+msgstr ""
+"أقساط تستحق خلال التسعين يومًا القادمة: %(count)s، بنسبة %(rate)s%% من كل "
+"المتبقي تحصيله."
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "%(name)s brought %(rate)s%% of the value of the contracts."
+msgstr "حقق %(name)s نسبة %(rate)s%% من قيمة العقود."
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid ""
+"%(rate)s%% of what fell due until today is still not collected (%(count)s "
+"installments)."
+msgstr ""
+"%(rate)s%% مما استحق حتى اليوم لم يُحصَّل بعد (عدد الأقساط: %(count)s)."
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid ""
+"%(zone)s sells fastest: %(rate)s%% of its units are sold, against %(low)s%% "
+"in %(other)s."
+msgstr ""
+"%(zone)s هي الأسرع بيعًا: بيع %(rate)s%% من وحداتها، مقابل %(low)s%% في "
+"%(other)s."
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "%s contracts"
+msgstr "عدد العقود: %s"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "%s contracts are not signed by the customer yet."
+msgstr "عقود لم يوقّعها العميل بعد: %s."
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "%s installments"
+msgstr "عدد الأقساط: %s"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "%s installments past their date"
+msgstr "أقساط تجاوزت موعدها: %s"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "%s offers with customers"
+msgstr "عروض لدى العملاء: %s"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "%s reservations not contracted yet"
+msgstr "حجوزات لم يتم التعاقد عليها: %s"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "%s units for sale"
+msgstr "وحدات معروضة للبيع: %s"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "1 – 30 days"
+msgstr "من 1 إلى 30 يومًا"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "31 – 60 days"
+msgstr "من 31 إلى 60 يومًا"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid ""
+"3D model of the project. The number of units of each zone is listed next to "
+"it."
+msgstr "مجسم ثلاثي الأبعاد للمشروع. عدد وحدات كل منطقة مذكور بجانبه."
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "61 – 90 days"
+msgstr "من 61 إلى 90 يومًا"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Age of the Overdue Installments"
+msgstr "أعمار الأقساط المتأخرة"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "All projects"
+msgstr "كل المشاريع"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Analysis"
+msgstr "التحليل"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid ""
+"At the pace of the last 6 months (%(pace)s contracts a month), the %(units)s"
+" available units need about %(months)s months to sell."
+msgstr ""
+"بمعدل آخر 6 أشهر (%(pace)s عقد شهريًا) تحتاج الوحدات المتاحة وعددها "
+"%(units)s إلى نحو %(months)s شهرًا حتى تُباع."
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Automatic rotation"
+msgstr "دوران تلقائي"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Available"
+msgstr "متاح"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Available Units"
+msgstr "الوحدات المتاحة"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Available Units by Finishing"
+msgstr "الوحدات المتاحة حسب التشطيب"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Average Price per m²"
+msgstr "متوسط سعر المتر"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Best Salespeople"
+msgstr "الأعلى مبيعًا"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Blocked"
+msgstr "محظور"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Brokers"
+msgstr "الوسطاء"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid ""
+"Brokers brought %(rate)s%% of the value of the contracts (%(count)s of "
+"%(all)s contracts)."
+msgstr ""
+"جاء الوسطاء بنسبة %(rate)s%% من قيمة العقود (عدد عقودهم: %(count)s من "
+"%(all)s)."
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Cancellations in progress"
+msgstr "إلغاءات قيد الإجراء"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Cheques due soon"
+msgstr "شيكات تستحق قريبًا"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Click a line to open its records"
+msgstr "اضغط على أي سطر لفتح سجلاته"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Collected from Installments"
+msgstr "المحصَّل من الأقساط"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Contracts"
+msgstr "العقود"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Contracts by Month"
+msgstr "العقود حسب الشهر"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Contracts not signed yet"
+msgstr "عقود لم تُوقَّع بعد"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Contracts:"
+msgstr "العقود:"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Customer"
+msgstr "العميل"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Customers in the sales pipeline"
+msgstr "العملاء في مسار المبيعات"
+
+#. module: newsky_dashboard
+#: model:ir.ui.menu,name:newsky_dashboard.menu_dashboard
+msgid "Dashboard"
+msgstr "لوحة المتابعة"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Deliveries %s"
+msgstr "تسليمات %s"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Discounts waiting for approval"
+msgstr "خصومات في انتظار الموافقة"
+
+#. module: newsky_dashboard
+#: model:ir.model.fields,field_description:newsky_dashboard.field_newsky_dashboard__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Drag to turn the model, click a unit to open it"
+msgstr "اسحب لتدوير المجسم، واضغط على أي وحدة لفتحها"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Expected Installments"
+msgstr "الأقساط المتوقعة"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Expressions of interest to validate"
+msgstr "طلبات جدية حجز في انتظار التأكيد"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Follow-up"
+msgstr "المتابعة"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/dashboard.js:0
+msgid "Good evening"
+msgstr "مساء الخير"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/dashboard.js:0
+msgid "Good morning"
+msgstr "صباح الخير"
+
+#. module: newsky_dashboard
+#: model:ir.model.fields,field_description:newsky_dashboard.field_newsky_dashboard__id
+msgid "ID"
+msgstr "المعرف"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Late Penalties"
+msgstr "غرامات التأخير"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Late penalties charged"
+msgstr "غرامات تأخير محتسبة"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Latest Offers and Contracts"
+msgstr "أحدث العروض والعقود"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Members:"
+msgstr "الأعضاء:"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "More than 90 days"
+msgstr "أكثر من 90 يومًا"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Newest first"
+msgstr "الأحدث أولًا"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "No monthly target set"
+msgstr "لا يوجد هدف شهري محدد"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "No reason given"
+msgstr "بدون سبب مسجل"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Not collected, by days past the due date"
+msgstr "غير محصَّلة، حسب عدد أيام التأخير"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Not set"
+msgstr "غير محدد"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Number"
+msgstr "الرقم"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Number of lost opportunities"
+msgstr "عدد الفرص الخاسرة"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Number of opportunities in each stage now"
+msgstr "عدد الفرص في كل مرحلة الآن"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Number of opportunities, including lost ones"
+msgstr "عدد الفرص، شاملة الخاسرة"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Number of sold units by delivery year"
+msgstr "عدد الوحدات المباعة حسب سنة التسليم"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Offers"
+msgstr "العروض"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Open Offers"
+msgstr "العروض المفتوحة"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Opportunities"
+msgstr "الفرص"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Other"
+msgstr "أخرى"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Overdue"
+msgstr "المتأخرات"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Overdue Installments"
+msgstr "الأقساط المتأخرة"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Paid on posted installments"
+msgstr "المدفوع من الأقساط المرحّلة"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Payment Plans Customers Choose"
+msgstr "خطط السداد التي يختارها العملاء"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Price of the units divided by their area"
+msgstr "سعر الوحدات مقسومًا على مساحتها"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Project"
+msgstr "المشروع"
+
+#. module: newsky_dashboard
+#: model:ir.actions.client,name:newsky_dashboard.action_dashboard
+#: model:ir.model,name:newsky_dashboard.model_newsky_dashboard
+msgid "Real Estate Dashboard"
+msgstr "لوحة متابعة العقارات"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Records:"
+msgstr "عدد السجلات:"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Refresh"
+msgstr "تحديث"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Rejected cheques"
+msgstr "شيكات مرفوضة"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Remaining Installments"
+msgstr "الأقساط المتبقية"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Reservations"
+msgstr "الحجوزات"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Reservations expiring within 7 days"
+msgstr "حجوزات تنتهي خلال 7 أيام"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Reservations waiting for approval"
+msgstr "حجوزات في انتظار الموافقة"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Reserved"
+msgstr "محجوز"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Sales Pipeline"
+msgstr "مسار المبيعات"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Sales and collections"
+msgstr "المبيعات والتحصيل"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Sales by Unit Type"
+msgstr "المبيعات حسب نوع الوحدة"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Sales teams"
+msgstr "فرق المبيعات"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Signed Contracts"
+msgstr "العقود المبرمة"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Sold"
+msgstr "مباع"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Sold Units to Deliver"
+msgstr "وحدات مباعة مطلوب تسليمها"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Status"
+msgstr "الحالة"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/dashboard.js:0
+msgid "The dashboard could not be loaded."
+msgstr "تعذر تحميل لوحة المتابعة."
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "This month:"
+msgstr "هذا الشهر:"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Try again"
+msgstr "إعادة المحاولة"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Turn one way"
+msgstr "تدوير في اتجاه"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Turn the other way"
+msgstr "تدوير في الاتجاه الآخر"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Unit"
+msgstr "الوحدة"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Unit hold requests"
+msgstr "طلبات حجز مؤقت للوحدات"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Value"
+msgstr "القيمة"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Value of Available Units"
+msgstr "قيمة الوحدات المتاحة"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Value of the contracts signed in the last 12 months"
+msgstr "قيمة العقود المبرمة خلال آخر 12 شهرًا"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Value of the incoming cheques not collected yet"
+msgstr "قيمة الشيكات الواردة التي لم تُحصَّل بعد"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Value of the signed contracts"
+msgstr "قيمة العقود المبرمة"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Value of the units still for sale"
+msgstr "قيمة الوحدات المعروضة للبيع"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Waiting for an Action"
+msgstr "في انتظار إجراء"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "What falls due from today over the next 12 months"
+msgstr "ما يستحق من اليوم وخلال 12 شهرًا"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "What the figures say"
+msgstr "ماذا تقول الأرقام"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Where Customers Come From"
+msgstr "من أين يأتي العملاء"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Where Sales Come From"
+msgstr "من أين تأتي المبيعات"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Where the Cheques Are"
+msgstr "أين الشيكات الآن"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Why Opportunities Are Lost"
+msgstr "أسباب خسارة الفرص"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Without a broker"
+msgstr "بدون وسيط"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Without a delivery date"
+msgstr "بدون تاريخ تسليم"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Without a plan"
+msgstr "بدون خطة سداد"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Without a salesperson"
+msgstr "بدون مندوب"
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "Without a zone"
+msgstr "بدون منطقة"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "more units are not drawn"
+msgstr "وحدة أخرى غير مرسومة"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "m²"
+msgstr "م²"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "of"
+msgstr "من"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "sold"
+msgstr "مباع"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "sold of"
+msgstr "مباع من"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "target"
+msgstr "هدف"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "units"
+msgstr "وحدة"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "worth"
+msgstr "بقيمة"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "· Amounts in"
+msgstr "· المبالغ بعملة"

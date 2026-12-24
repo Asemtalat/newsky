@@ -1,0 +1,300 @@
+// Real estate dashboard. The tones are the ones of the NewSky buttons: white text on them has a contrast of 4.5:1.
+// Each tone: (light side, dark side, edge below)
+$ns3-tones: (
+    'blue': (#2563EB, #1D4ED8, #15367F),
+    'violet': (#7C3AED, #6425D0, #431593),
+    'teal': (#0F766E, #0B625B, #053F3A),
+    'orange': (#C2410C, #A83508, #6E2104),
+    'pink': (#BE185D, #A3124E, #6B0A32),
+    'indigo': (#4F46E5, #4036C8, #282087),
+    'green': (#15803D, #106B32, #08431E),
+    'cyan': (#0E7490, #0A6079, #053E4F),
+    'red': (#DC2626, #B91C1C, #791010),
+    'amber': (#B45309, #974407, #612A03),
+    'slate': (#57657A, #475569, #2B3646),
+);
+
+.ns3-dashboard {
+    flex: 1 1 0;
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    background: $o-webclient-background-color;
+    color: $body-color;
+
+    @each $name, $tone in $ns3-tones {
+        .ns3-#{$name} {
+            --top: #{nth($tone, 1)};
+            --bottom: #{nth($tone, 2)};
+            --edge: #{nth($tone, 3)};
+        }
+    }
+    button { font: inherit; color: inherit; text-align: start; border: 0; background: none; padding: 0; }
+    button:focus-visible, a:focus-visible, canvas:focus-visible { outline: 3px solid #338ced; outline-offset: 2px; }
+    h1, h2, h3, p, ul { margin: 0; }
+    ul { padding: 0; list-style: none; }
+    .ns3-page { max-width: 1560px; margin: 0 auto; padding: 1.25rem clamp(.75rem, 2vw, 2rem) 3rem; }
+
+    .ns3-top {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem;
+        h1 { font-size: 1.6rem; font-weight: 700; }
+        p { color: $text-muted; }
+    }
+    .ns3-filters {
+        display: flex; align-items: center; gap: .75rem;
+        label { display: flex; align-items: center; gap: .5rem; }
+        select { min-width: 12rem; }
+    }
+    .ns3-refresh {
+        width: 2.4rem; height: 2.4rem; text-align: center; border-radius: .75rem; color: #fff;
+        background: linear-gradient(#2563EB, #1D4ED8); box-shadow: 0 4px 0 #15367F, 0 7px 12px rgba(15, 23, 42, .25);
+        transition: transform .12s, box-shadow .12s;
+        &:active { transform: translateY(3px); box-shadow: 0 1px 0 #15367F; }
+    }
+    .ns3-title { font-size: 1.2rem; font-weight: 700; margin: 2rem 0 .9rem; }
+
+    // ── project ────────────────────────────────────────────────
+    .ns3-hero {
+        display: grid; grid-template-columns: minmax(0, 1fr) 23rem; overflow: hidden; border-radius: 1.5rem; color: #eef3ff;
+        background: radial-gradient(60rem 30rem at 25% 110%, #1f4b8f 0, transparent 65%),
+            radial-gradient(40rem 24rem at 80% -20%, #4b2a86 0, transparent 60%), #101a3a;
+        box-shadow: 0 8px 0 #080e22, 0 22px 40px rgba(15, 23, 42, .35);
+    }
+    .ns3-hero-scene { position: relative; min-width: 0; }
+    .ns3-hero-title {
+        position: absolute; inset-block-start: 1.1rem; inset-inline-start: 1.4rem; z-index: 1; pointer-events: none;
+        h2 { font-size: 1.5rem; font-weight: 700; color: #fff; }
+        p { color: #b9c6ea; font-size: .85rem; }
+    }
+    .ns3-hero-note { position: absolute; inset-block-end: .8rem; inset-inline-start: 1.4rem; color: #b9c6ea; font-size: .8rem; }
+    .ns3-scene {
+        position: relative; height: 31rem; direction: ltr;
+        canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+        canvas:active { cursor: grabbing; }
+        canvas.is-pointing { cursor: pointer; }
+    }
+    .ns3-scene-tools {
+        position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%); display: flex; gap: .4rem;
+        button {
+            width: 2.2rem; height: 2.2rem; text-align: center; border-radius: 50%; color: #fff; background: rgba(255, 255, 255, .14);
+            transition: background .15s;
+            &:hover { background: rgba(255, 255, 255, .28); }
+        }
+    }
+    .ns3-scene-tip {
+        position: absolute; z-index: 2; display: grid; gap: .1rem; width: max-content; max-width: 15rem; padding: .6rem .8rem; border-radius: .75rem;
+        transform: translate(-50%, calc(-100% - 14px)); pointer-events: none; direction: inherit; unicode-bidi: plaintext;
+        background: #fff; color: #14213d; box-shadow: 0 12px 28px rgba(0, 0, 0, .4); font-size: .85rem;
+        &.is-below { transform: translate(-50%, 20px); }
+        small { color: #55617c; }
+    }
+    .ns3-tip-state { display: flex; align-items: center; gap: .35rem; i { width: .7rem; height: .7rem; border-radius: .2rem; } }
+    .ns3-hero-side { display: flex; flex-direction: column; gap: 1.1rem; padding: 1.4rem; background: rgba(255, 255, 255, .06); }
+    .ns3-ring-row { display: flex; align-items: center; gap: 1.25rem; }
+    .ns3-ring {
+        position: relative; width: 8.5rem; flex: none; filter: drop-shadow(0 7px 5px rgba(0, 0, 0, .45));
+        svg { display: block; transform: rotate(-90deg); animation: ns3-spin 1.1s cubic-bezier(.2, .8, .2, 1) both; }
+        circle { fill: none; stroke-width: 15; }
+        .ns3-ring-track { stroke: rgba(255, 255, 255, .1); }
+        > div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+        strong { font-size: 1.6rem; }
+        span:not(strong span) { color: #b9c6ea; font-size: .85rem; }
+    }
+    .ns3-total {
+        line-height: 1.2;
+        strong { font-size: 3rem; font-weight: 700; margin-inline-end: .4rem; }
+        small { display: block; color: #b9c6ea; font-size: .9rem; }
+    }
+    .ns3-states {
+        display: grid; grid-template-columns: 1fr 1fr; gap: .5rem;
+        button {
+            display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: .5rem; width: 100%; height: 100%; padding: .55rem .7rem;
+            border-radius: .8rem; background: rgba(255, 255, 255, .08); transition: background .15s, transform .15s;
+            &:hover { background: rgba(255, 255, 255, .18); transform: translateY(-2px); }
+        }
+        i { width: .85rem; height: .85rem; border-radius: .25rem; box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
+        strong { font-size: 1.15rem; }
+        small { grid-column: 2 / -1; color: #b9c6ea; }
+    }
+    .ns3-zones {
+        display: grid; gap: .8rem;
+        button { width: 100%; border-radius: .4rem; &:hover .ns3-zone-bar { filter: brightness(1.15); } }
+        .ns3-zone-name { display: flex; justify-content: space-between; gap: .5rem; font-size: .88rem; margin-bottom: .3rem; }
+        b { white-space: nowrap; }
+        small { font-weight: 400; color: #b9c6ea; }
+    }
+    .ns3-zone-bar {
+        display: flex; gap: 2px; height: .75rem;
+        i { min-width: 3px; border-radius: 3px; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .28), inset 0 -2px 0 rgba(0, 0, 0, .22); }
+        animation: ns3-wipe .9s cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    // ── main figures ───────────────────────────────────────────
+    .ns3-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem 1.1rem; margin-top: 1.9rem; perspective: 1100px; }
+    .ns3-tile {
+        position: relative; display: flex; flex-direction: column; padding: 1.1rem 1.2rem 1rem; border-radius: 1.1rem; color: #fff; overflow: hidden;
+        background: radial-gradient(14rem 9rem at var(--gx, 20%) var(--gy, 0%), rgba(255, 255, 255, .24), transparent 70%), linear-gradient(150deg, var(--top), var(--bottom));
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 7px 0 var(--edge), 0 15px 22px rgba(15, 23, 42, .28);
+        transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .18s ease-out, box-shadow .18s ease-out;
+        animation: ns3-rise .6s cubic-bezier(.2, .8, .2, 1) backwards;
+        &:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 9px 0 var(--edge), 0 24px 34px rgba(15, 23, 42, .36); }
+        &:active { transform: translateY(5px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 2px 0 var(--edge); }
+        strong { font-size: 1.95rem; font-weight: 700; line-height: 1.35; text-shadow: 0 2px 0 rgba(0, 0, 0, .2); }
+    }
+    .ns3-tile-icon {
+        position: absolute; inset-block-start: .9rem; inset-inline-end: 1rem; width: 2.9rem; height: 2.9rem; display: grid; place-items: center; font-size: 1.35rem;
+        border-radius: .9rem; background: rgba(255, 255, 255, .18); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 4px 0 rgba(0, 0, 0, .2);
+    }
+    .ns3-tile-label { font-weight: 600; padding-inline-end: 3.4rem; }
+    .ns3-tile-note { font-size: .88rem; }
+
+    .ns3-icon {
+        flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: .75rem; color: #fff; font-size: 1.05rem;
+        background: linear-gradient(160deg, var(--top), var(--bottom)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 3px 0 var(--edge);
+    }
+    .ns3-insights {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: .9rem;
+        p {
+            display: flex; align-items: center; gap: .8rem; padding: .8rem 1rem; border-radius: 1rem; background: $o-view-background-color;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, .12), 0 8px 18px rgba(15, 23, 42, .07); animation: ns3-rise .5s ease-out backwards;
+        }
+    }
+
+    // ── cards ──────────────────────────────────────────────────
+    .ns3-card {
+        min-width: 0; padding: 1.1rem 1.2rem 1.2rem; border-radius: 1.1rem; background: $o-view-background-color;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, .14), 0 10px 24px rgba(15, 23, 42, .09); transition: transform .2s ease-out, box-shadow .2s ease-out;
+        &:hover { transform: translateY(-3px); box-shadow: 0 2px 3px rgba(15, 23, 42, .14), 0 18px 34px rgba(15, 23, 42, .15); }
+    }
+    .ns3-card-head {
+        display: flex; align-items: center; gap: .8rem; margin-bottom: 1.1rem;
+        h3 { font-size: 1.05rem; font-weight: 700; }
+        p { font-size: .85rem; color: $text-muted; }
+    }
+    .ns3-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
+    .ns3-grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 1.1rem; }
+
+    // columns with a side and a top of fixed depth: only the front face carries the value
+    .ns3-columns { display: flex; gap: .6rem; height: 15rem; padding: 1.6rem 0 2.6rem; }
+    .ns3-axis {
+        position: relative; width: 4.6rem; flex: none; font-size: .75rem; color: $text-muted; font-variant-numeric: tabular-nums;
+        span { position: absolute; inset-inline-end: 0; transform: translateY(50%); white-space: nowrap; }
+    }
+    .ns3-plot { position: relative; flex: 1; display: flex; min-width: 0; }
+    .ns3-grid { position: absolute; inset-inline: 0; height: 1px; background: $border-color; opacity: .7; }
+    .ns3-column {
+        position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; min-width: 0;
+        &:hover .ns3-bar3d { filter: brightness(1.15); }
+    }
+    .ns3-bar3d {
+        position: relative; display: block; width: 46%; max-width: 24px; min-height: 3px; background: linear-gradient(var(--top), var(--bottom));
+        transform-origin: bottom; animation: ns3-grow .8s cubic-bezier(.2, .9, .25, 1.08) backwards;
+        &::before, &::after { content: ""; position: absolute; }
+        &::before { left: 0; right: 0; bottom: 100%; height: 6px; background: var(--top); filter: brightness(1.4); transform: skewX(-45deg); transform-origin: bottom; }
+        &::after { left: 100%; top: 0; bottom: 0; width: 6px; background: var(--edge); transform: skewY(-45deg); transform-origin: left; }
+        em { position: absolute; bottom: calc(100% + 9px); left: 50%; transform: translateX(-50%); font-style: normal; font-weight: 700; font-size: .8rem; white-space: nowrap; }
+    }
+    .ns3-month {
+        position: absolute; top: calc(100% + .45rem); left: 50%; transform: translateX(-50%); font-size: .75rem; color: $text-muted; text-align: center; white-space: nowrap; line-height: 1.25;
+        small { display: block; }
+    }
+
+    .ns3-bars { display: grid; gap: .8rem; }
+    .ns3-bar-row {
+        display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem .75rem; width: 100%; border-radius: .4rem;
+        &:hover .ns3-track i { filter: brightness(1.15); }
+    }
+    .ns3-bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ns3-bar-value { font-weight: 700; }
+    .ns3-track {
+        grid-column: 1 / -1; display: block; height: .8rem; border-radius: 3px; background: rgba(120, 134, 165, .16); box-shadow: inset 0 2px 3px rgba(15, 23, 42, .1);
+        i {
+            display: block; height: 100%; border-start-end-radius: 4px; border-end-end-radius: 4px; background: linear-gradient(var(--top), var(--bottom));
+            box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3), 0 3px 0 var(--edge); animation: ns3-fill .9s cubic-bezier(.2, .8, .2, 1) backwards;
+        }
+    }
+
+    .ns3-teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 1.1rem; }
+    .ns3-team {
+        display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .9rem 1rem;
+        small { display: block; color: $text-muted; font-weight: 400; font-size: .85rem; }
+    }
+    .ns3-team-head strong { font-size: 1.05rem; }
+    .ns3-team-value { font-size: 1.35rem; font-weight: 700; text-align: end; line-height: 1.2; }
+    .ns3-team-target { grid-column: 1 / -1; font-size: .88rem; > span:first-child { display: block; margin-bottom: .35rem; } b { float: inline-end; } }
+
+    .ns3-crm { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 1.1rem; }
+    .ns3-funnel { display: grid; justify-items: center; gap: .65rem; perspective: 700px; }
+    // stages are ordered: one hue, darker as the customer gets closer to the contract
+    $ns3-steps: (#C2336F, #B02A62, #9E2256, #8C1B4A, #79153F, #671034, #550B2A);
+    .ns3-step {
+        display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 2.5rem; padding: .35rem 1.1rem; border-radius: .8rem; color: #fff;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 5px 0 rgba(60, 6, 28, .75), 0 9px 14px rgba(15, 23, 42, .22);
+        transition: transform .15s; animation: ns3-flip .6s cubic-bezier(.2, .8, .2, 1) backwards;
+        strong { font-size: 1.15rem; }
+        &:hover { transform: translateY(-2px) scale(1.015); }
+        @for $i from 1 through length($ns3-steps) {
+            &.ns3-step-#{$i - 1} { background: linear-gradient(rgba(255, 255, 255, .1), transparent), nth($ns3-steps, $i); }
+        }
+    }
+
+    .ns3-follow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 1.1rem; align-items: start; }
+    .ns3-todo {
+        display: grid; gap: .3rem;
+        button {
+            display: flex; align-items: center; gap: .8rem; width: 100%; padding: .4rem .5rem; border-radius: .75rem; transition: background .15s;
+            &:hover { background: rgba(120, 134, 165, .14); }
+            &.is-empty { color: $text-muted; }
+        }
+        .ns3-icon { width: 2rem; height: 2rem; font-size: .9rem; }
+        strong { margin-inline-start: auto; font-size: 1.15rem; }
+    }
+    .ns3-table { overflow-x: auto; }
+    table {
+        width: 100%;
+        th { font-size: .82rem; font-weight: 600; color: $text-muted; }
+        th, td { padding: .55rem .5rem; white-space: nowrap; border-bottom: 1px solid $border-color; }
+        tbody tr { cursor: pointer; &:hover { background: rgba(120, 134, 165, .1); } }
+    }
+    .ns3-badge { padding: .2rem .65rem; border-radius: 1rem; color: #fff; font-size: .8rem; background: linear-gradient(var(--top), var(--bottom)); box-shadow: 0 2px 0 var(--edge); }
+
+    .ns3-tip {
+        position: fixed; z-index: 1050; display: grid; padding: .5rem .8rem; border-radius: .7rem; background: #14213d; color: #fff; pointer-events: none;
+        transform: translate(-50%, -100%); box-shadow: 0 10px 24px rgba(0, 0, 0, .35); font-size: .85rem; max-width: 17rem;
+        small { color: #c3cdea; }
+    }
+    .ns3-loading {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.1rem;
+        i { height: 8rem; border-radius: 1.1rem; background: rgba(120, 134, 165, .25); animation: ns3-pulse 1.2s ease-in-out infinite alternate; }
+        i:first-child { grid-column: 1 / -1; height: 26rem; }
+    }
+
+    @media (max-width: 1199px) {
+        .ns3-hero { grid-template-columns: minmax(0, 1fr); }
+        .ns3-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .ns3-crm, .ns3-follow { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 767px) {
+        .ns3-grid-2, .ns3-grid-3 { grid-template-columns: minmax(0, 1fr); }
+        .ns3-scene { height: 24rem; }
+        .ns3-insights, .ns3-teams { grid-template-columns: minmax(0, 1fr); }
+        .ns3-tiles { gap: 1.1rem .7rem; }
+        .ns3-tile { padding: .9rem; strong { font-size: 1.35rem; } }
+        .ns3-tile-icon { width: 2.1rem; height: 2.1rem; font-size: 1rem; inset-block-start: .7rem; inset-inline-end: .7rem; }
+        .ns3-tile-label { padding-inline-end: 2.3rem; font-size: .9rem; }
+        .ns3-axis { width: 3.4rem; font-size: .68rem; }
+        .ns3-column:nth-of-type(even) .ns3-month { display: none; }
+        .ns3-card:hover { transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+}
+
+@keyframes ns3-rise { from { opacity: 0; transform: translateY(26px) rotateX(-22deg); } }
+@keyframes ns3-grow { from { transform: scaleY(0); } }
+@keyframes ns3-fill { from { width: 0; } }
+@keyframes ns3-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(-4px); } }
+@keyframes ns3-spin { from { transform: rotate(-270deg) scale(.7); opacity: 0; } }
+@keyframes ns3-flip { from { opacity: 0; transform: rotateX(-75deg); } }
+@keyframes ns3-pulse { to { opacity: .45; } }

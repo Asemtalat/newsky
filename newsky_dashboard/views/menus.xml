@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_dashboard" model="ir.actions.client">
+        <field name="name">Real Estate Dashboard</field>
+        <field name="tag">newsky_dashboard</field>
+    </record>
+    <!-- first entry of the app, so that opening Real Estate shows the dashboard -->
+    <menuitem id="menu_dashboard" name="Dashboard" parent="realestate_project.real_estate_root_menu"
+              action="action_dashboard" sequence="-200"/>
+</odoo>

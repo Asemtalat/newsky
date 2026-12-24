@@ -12,7 +12,7 @@ from odoo.addons.customers_care.tests import test_contract_cycle
 ARABIC = re.compile('[\u0600-\u06ff]')
 MODULES = (
     'octa_cheque_management', 'real_estate', 'realestate_project', 'project_phase_building_floor', 'real_estate_crm',
-    'property_coding', 'customers_care', 'archer_installment_penalty', 'real_estate_cheque', 'newsky_theme')
+    'property_coding', 'customers_care', 'archer_installment_penalty', 'real_estate_cheque', 'newsky_theme', 'newsky_dashboard')
 
 
 @tagged('post_install', '-at_install')
