@@ -26,9 +26,33 @@ msgstr "الغرف"
 
 #. module: real_estate
 #. odoo-python
+#: code:addons/real_estate/models/product_template.py:0
+msgid "%(unit)s is kept by %(order)s. Cancel it first."
+msgstr "الوحدة %(unit)s محجوزة في %(order)s. ألغِه أولًا."
+
+#. module: real_estate
+#. odoo-python
 #: code:addons/real_estate/models/utility.py:0
 msgid "%s (copy)"
 msgstr "%s (نسخة)"
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/sales_order.py:0
+msgid "%s is already reserved or contracted on another offer."
+msgstr "الوحدة %s محجوزة أو متعاقد عليها في عرض آخر."
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/sales_order.py:0
+msgid "%s is no longer at this step. Refresh the page."
+msgstr "%s لم يعد في هذه الخطوة. حدّث الصفحة."
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/sales_order.py:0
+msgid "%s is not for sale now."
+msgstr "الوحدة %s ليست معروضة للبيع الآن."
 
 #. module: real_estate
 #: model:ir.actions.report,print_report_name:real_estate.reservation_template_custom_report
@@ -243,6 +267,30 @@ msgstr "<span>قيمة الوحدة:</span>"
 #: model_terms:ir.ui.view,arch_db:real_estate.report_saleorder_document
 msgid "<strong class=\"mr16\">Subtotal</strong>"
 msgstr "<strong class=\"mr16\">الإجمالي الفرعي</strong>"
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/product_template.py:0
+msgid "A discount cannot be negative, nor reach 100%."
+msgstr "لا يمكن أن يكون الخصم سالبًا أو يصل إلى 100%."
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/wizard/offer_discount_request.py:0
+msgid "A discount request starts as a draft."
+msgstr "طلب الخصم يبدأ كمسودة."
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/product_request.py:0
+msgid "A hold lasts one day at least."
+msgstr "الحجز المؤقت لا يقل عن يوم واحد."
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/sales_order.py:0
+msgid "A new offer starts as a draft: the next steps need their approvals."
+msgstr "العرض الجديد يبدأ كمسودة: الخطوات التالية تحتاج موافقاتها."
 
 #. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_arch_eoi_request__access_warning
@@ -736,6 +784,18 @@ msgstr "طلب إلغاء"
 #: model:ir.model.fields.selection,name:real_estate.selection__sale_order__last_offer_state__cancel
 msgid "Cancelled"
 msgstr "ملغى"
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/wizard/reserve_request_wizard.py:0
+msgid "Cant Reserve With Amount Less than 5000"
+msgstr "لا يمكن الحجز بمبلغ أقل من 5000"
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/wizard/reserve_request_wizard.py:0
+msgid "Cant Reserve With amount < Min. Deposit"
+msgstr "لا يمكن الحجز بمبلغ أقل من الحد الأدنى لمبلغ الحجز"
 
 #. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_product_product__car_spot
@@ -1457,6 +1517,12 @@ msgstr "تعديل سطور العرض"
 #: model:ir.model.fields,field_description:real_estate.field_product_template__electricity_deleivery
 msgid "Electric Delivery"
 msgstr "تسليم عداد الكهرباء"
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/sales_order.py:0
+msgid "Enter the reservation amount through the reservation request."
+msgstr "أدخل مبلغ الحجز من خلال طلب الحجز."
 
 #. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_utm_source__exception
@@ -2308,6 +2374,12 @@ msgid "New Attachment Created in Manual Journal Entry"
 msgstr "أُنشئ مرفق جديد في قيد يومية يدوي"
 
 #. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/wizard/reserve_request_wizard.py:0
+msgid "New reservation request for %(unit)s with amount %(amount)s"
+msgstr "طلب حجز جديد للوحدة %(unit)s بمبلغ %(amount)s"
+
+#. module: real_estate
 #: model_terms:ir.ui.view,arch_db:real_estate.real_image_preview_form
 msgid "Next"
 msgstr "التالي"
@@ -2458,8 +2530,7 @@ msgstr "تم إرسال العرض"
 #: model:ir.actions.act_window,name:real_estate.action_offers_accounting_menu
 #: model:ir.actions.act_window,name:real_estate.action_offers_menu
 #: model:ir.ui.menu,name:real_estate.accounting_offers_menu
-#: model:ir.ui.menu,name:real_estate.offers_menu
-#: model:ir.ui.menu,name:real_estate.sales_offers_menu
+#: model:ir.ui.menu,name:real_estate.offers_menu model:ir.ui.menu,name:real_estate.sales_offers_menu
 msgid "Offers"
 msgstr "العروض"
 
@@ -2468,6 +2539,12 @@ msgstr "العروض"
 #: code:addons/real_estate/models/product_request.py:0
 msgid "Only a unit that is for sale can be put on hold."
 msgstr "لا يمكن تعليق إلا وحدة متاحة للبيع."
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/crm_lead.py:0
+msgid "Only accounting can validate an EOI: it creates its payment."
+msgstr "الحسابات فقط تعتمد طلب إبداء الرغبة: لأنه ينشئ الدفعة الخاصة به."
 
 #. module: real_estate
 #. odoo-python
@@ -3071,6 +3148,11 @@ msgid "Referral"
 msgstr "ترشيح"
 
 #. module: real_estate
+#: model_terms:ir.ui.view,arch_db:real_estate.sale_order_view_tree_inherit_crm
+msgid "Refuse the Reservation"
+msgstr "رفض الحجز"
+
+#. module: real_estate
 #: model:ir.model.fields.selection,name:real_estate.selection__product_request__state__reject
 #: model_terms:ir.ui.view,arch_db:real_estate.offer_discount_request_view
 #: model_terms:ir.ui.view,arch_db:real_estate.sale_hold_request_form
@@ -3575,6 +3657,18 @@ msgid "Terrace"
 msgstr "التراس"
 
 #. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/sales_order.py:0
+msgid "The discount must be between zero and the price of the unit."
+msgstr "يجب أن يكون الخصم بين صفر وسعر الوحدة."
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/wizard/offer_discount_request.py:0
+msgid "The discount must be more than zero and less than the price of the unit."
+msgstr "يجب أن يكون الخصم أكبر من صفر وأقل من سعر الوحدة."
+
+#. module: real_estate
 #: model_terms:ir.actions.act_window,help:real_estate.payment_plan_form_view
 msgid ""
 "The discussions with your customer are automatically displayed at the bottom of each\n"
@@ -3591,6 +3685,12 @@ msgid ""
 msgstr ""
 "المناقشات مع العميل تظهر تلقائيًا أسفل كل\n"
 "                فاتورة."
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/product_request.py:0
+msgid "The hold ended after %s days: the unit is for sale again."
+msgstr "انتهى الحجز المؤقت بعد %s يوم: الوحدة معروضة للبيع مرة أخرى."
 
 #. module: real_estate
 #. odoo-python
@@ -3613,6 +3713,18 @@ msgstr "العرض محجوز أو متعاقد عليه بالفعل، ولا �
 #: code:addons/real_estate/models/sales_order.py:0
 msgid "The payment plan has no down payment line to invoice."
 msgstr "خطة السداد لا تحتوي على دفعة تعاقد لإصدار فاتورتها."
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/wizard/offer_discount_request.py:0
+msgid "The status of a discount request changes only through its approvals."
+msgstr "حالة طلب الخصم تتغير من خلال الموافقات فقط."
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/sales_order.py:0
+msgid "The status of an offer changes only through its approvals."
+msgstr "حالة العرض تتغير من خلال الموافقات فقط."
 
 #. module: real_estate
 #. odoo-python
@@ -3644,6 +3756,12 @@ msgstr ""
 
 #. module: real_estate
 #. odoo-python
+#: code:addons/real_estate/models/crm_lead.py:0
+msgid "This EOI was already validated."
+msgstr "تم اعتماد طلب إبداء الرغبة هذا من قبل."
+
+#. module: real_estate
+#. odoo-python
 #: code:addons/real_estate/models/sales_order.py:0
 msgid "This contract was already invoiced and cancelled. Create a new offer for the unit instead."
 msgstr "هذا العقد صدرت فواتيره ثم أُلغي. أنشئ عرضًا جديدًا للوحدة."
@@ -3653,6 +3771,38 @@ msgstr "هذا العقد صدرت فواتيره ثم أُلغي. أنشئ عر
 #: model:ir.model.fields,help:real_estate.field_product_template__project_unit_cost
 msgid "This cost = cost of meter on project * unit area"
 msgstr "التكلفة = تكلفة المتر في المشروع × مساحة الوحدة"
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/sales_order.py:0
+msgid ""
+"This discount is higher than the one of the payment plan. Use \"Request Discount\" to have it "
+"approved."
+msgstr "هذا الخصم أعلى من خصم خطة السداد. استخدم \"طلب خصم\" ليتم اعتماده."
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/wizard/offer_discount_request.py:0
+msgid "This discount request is already being approved: it can no longer change."
+msgstr "طلب الخصم هذا قيد الاعتماد: لا يمكن تعديله."
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/wizard/offer_discount_request.py:0
+msgid "This discount request is no longer at this step. Refresh the page."
+msgstr "طلب الخصم هذا لم يعد في هذه الخطوة. حدّث الصفحة."
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/wizard/offer_discount_request.py:0
+msgid "This discount request was already answered."
+msgstr "تم الرد على طلب الخصم هذا من قبل."
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/product_request.py:0
+msgid "This hold request was already answered."
+msgstr "تم الرد على طلب الحجز هذا من قبل."
 
 #. module: real_estate
 #. odoo-python
@@ -4155,6 +4305,12 @@ msgstr "يجب الضغط على زر «حساب الدفعات» أولًا!"
 
 #. module: real_estate
 #. odoo-python
+#: code:addons/real_estate/models/product_template.py:0
+msgid "You are not allowed to change the status of units."
+msgstr "غير مسموح لك بتغيير حالة الوحدات."
+
+#. module: real_estate
+#. odoo-python
 #: code:addons/real_estate/models/res_partner.py:0
 msgid "You are not allowed to create new contacts."
 msgstr "غير مسموح لك بإنشاء جهات اتصال جديدة."
@@ -4170,6 +4326,14 @@ msgstr "غير مسموح لك بحذف العروض"
 #: code:addons/real_estate/models/product_template.py:0
 msgid "You are not allowed to delete products"
 msgstr "غير مسموح لك بحذف المنتجات"
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/product_request.py:0
+#: code:addons/real_estate/models/sales_order.py:0
+#: code:addons/real_estate/wizard/offer_discount_request.py:0
+msgid "You are not allowed to do this step. Ask the person in charge of it."
+msgstr "غير مسموح لك بهذه الخطوة. راجع المسؤول عنها."
 
 #. module: real_estate
 #. odoo-python

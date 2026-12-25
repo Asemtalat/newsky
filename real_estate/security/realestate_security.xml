@@ -140,5 +140,25 @@
             <field name="name">create_vendor</field>
         </record>
 
+        <!-- the administrator of real estate can do every approval, so that the cycle never stops because a group has
+             nobody; give the groups below to the people of each step to share the work -->
+        <record id="real_estate_security.group_manager" model="res.groups">
+            <field name="implied_ids" eval="[
+                (4, ref('real_estate.sales_request_hold_approve')),
+                (4, ref('real_estate.accounting_request_hold_approve')),
+                (4, ref('real_estate.group_offer_downpayment')),
+                (4, ref('real_estate.group_calculate_payment')),
+                (4, ref('real_estate.group_unit_hold_request')),
+                (4, ref('real_estate.discount_first_approve')),
+                (4, ref('real_estate.discount_second_approve')),
+                (4, ref('real_estate.discount_final_approve')),
+                (4, ref('real_estate.can_create_vendor')),
+                (4, ref('real_estate.group_unit_create_edit')),
+                (4, ref('real_estate.sales_group_back_to_sale')),
+                (4, ref('real_estate.sales_group_change_state_product')),
+                (4, ref('real_estate_security.group_so_confirm')),
+                (4, ref('sales_team.group_sale_manager'))]"/>
+        </record>
+
     </data>
 </odoo>

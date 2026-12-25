@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_broker_opening_user,broker.opening sales,model_broker_opening,real_estate_security.group_user,1,0,0,0
+access_broker_opening_manager,broker.opening manager,model_broker_opening,real_estate_security.group_manager,1,1,1,1
+access_broker_opening_director,broker.opening sales manager,model_broker_opening,real_estate_security.group_sales_team_manager_menu,1,1,1,0

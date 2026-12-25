@@ -1,6 +1,3 @@
-# Translation of Odoo Server.
-# This file contains the translation of the following modules:
-# 	* newsky_dashboard
 #
 msgid ""
 msgstr ""
@@ -20,11 +17,15 @@ msgstr ""
 #. odoo-python
 #: code:addons/newsky_dashboard/models/dashboard.py:0
 msgid ""
-"%(count)s installments fall due in the next 90 days: %(rate)s%% of "
-"everything still to be collected."
-msgstr ""
-"أقساط تستحق خلال التسعين يومًا القادمة: %(count)s، بنسبة %(rate)s%% من كل "
-"المتبقي تحصيله."
+"%(count)s installments fall due in the next 90 days: %(rate)s%% of everything still to be "
+"collected."
+msgstr "أقساط تستحق خلال التسعين يومًا القادمة: %(count)s، بنسبة %(rate)s%% من كل المتبقي تحصيله."
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
+msgid "%(count)s units are still for sale, worth %(value)s."
+msgstr "وحدات ما زالت معروضة للبيع: %(count)s، بقيمة %(value)s."
 
 #. module: newsky_dashboard
 #. odoo-python
@@ -33,23 +34,22 @@ msgid "%(name)s brought %(rate)s%% of the value of the contracts."
 msgstr "حقق %(name)s نسبة %(rate)s%% من قيمة العقود."
 
 #. module: newsky_dashboard
-#. odoo-python
-#: code:addons/newsky_dashboard/models/dashboard.py:0
-msgid ""
-"%(rate)s%% of what fell due until today is still not collected (%(count)s "
-"installments)."
-msgstr ""
-"%(rate)s%% مما استحق حتى اليوم لم يُحصَّل بعد (عدد الأقساط: %(count)s)."
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
+msgid "%(project)s: %(count)s units worth %(value)s, %(rate)s of them sold."
+msgstr "%(project)s: عدد الوحدات %(count)s بقيمة %(value)s، بيع منها %(rate)s."
 
 #. module: newsky_dashboard
 #. odoo-python
 #: code:addons/newsky_dashboard/models/dashboard.py:0
-msgid ""
-"%(zone)s sells fastest: %(rate)s%% of its units are sold, against %(low)s%% "
-"in %(other)s."
-msgstr ""
-"%(zone)s هي الأسرع بيعًا: بيع %(rate)s%% من وحداتها، مقابل %(low)s%% في "
-"%(other)s."
+msgid "%(rate)s%% of what fell due until today is still not collected (%(count)s installments)."
+msgstr "%(rate)s%% مما استحق حتى اليوم لم يُحصَّل بعد (عدد الأقساط: %(count)s)."
+
+#. module: newsky_dashboard
+#. odoo-python
+#: code:addons/newsky_dashboard/models/dashboard.py:0
+msgid "%(zone)s sells fastest: %(rate)s%% of its units are sold, against %(low)s%% in %(other)s."
+msgstr "%(zone)s هي الأسرع بيعًا: بيع %(rate)s%% من وحداتها، مقابل %(low)s%% في %(other)s."
 
 #. module: newsky_dashboard
 #. odoo-python
@@ -64,6 +64,12 @@ msgid "%s contracts are not signed by the customer yet."
 msgstr "عقود لم يوقّعها العميل بعد: %s."
 
 #. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
+msgid "%s days"
+msgstr "%s يومًا"
+
+#. module: newsky_dashboard
 #. odoo-python
 #: code:addons/newsky_dashboard/models/dashboard.py:0
 msgid "%s installments"
@@ -74,6 +80,13 @@ msgstr "عدد الأقساط: %s"
 #: code:addons/newsky_dashboard/models/dashboard.py:0
 msgid "%s installments past their date"
 msgstr "أقساط تجاوزت موعدها: %s"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_model.js:0
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
+msgid "%s m²"
+msgstr "%s م²"
 
 #. module: newsky_dashboard
 #. odoo-python
@@ -108,9 +121,7 @@ msgstr "من 31 إلى 60 يومًا"
 #. module: newsky_dashboard
 #. odoo-javascript
 #: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
-msgid ""
-"3D model of the project. The number of units of each zone is listed next to "
-"it."
+msgid "3D model of the project. The number of units of each zone is listed next to it."
 msgstr "مجسم ثلاثي الأبعاد للمشروع. عدد وحدات كل منطقة مذكور بجانبه."
 
 #. module: newsky_dashboard
@@ -118,6 +129,12 @@ msgstr "مجسم ثلاثي الأبعاد للمشروع. عدد وحدات ك�
 #: code:addons/newsky_dashboard/models/dashboard.py:0
 msgid "61 – 90 days"
 msgstr "من 61 إلى 90 يومًا"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_model.js:0
+msgid "A beam of light above each unit customers ask for"
+msgstr "شعاع ضوء فوق كل وحدة يطلبها العملاء"
 
 #. module: newsky_dashboard
 #. odoo-javascript
@@ -138,14 +155,21 @@ msgid "Analysis"
 msgstr "التحليل"
 
 #. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_model.js:0
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
+msgid "Area"
+msgstr "المساحة"
+
+#. module: newsky_dashboard
 #. odoo-python
 #: code:addons/newsky_dashboard/models/dashboard.py:0
 msgid ""
-"At the pace of the last 6 months (%(pace)s contracts a month), the %(units)s"
-" available units need about %(months)s months to sell."
+"At the pace of the last 6 months (%(pace)s contracts a month), the %(units)s available units need "
+"about %(months)s months to sell."
 msgstr ""
-"بمعدل آخر 6 أشهر (%(pace)s عقد شهريًا) تحتاج الوحدات المتاحة وعددها "
-"%(units)s إلى نحو %(months)s شهرًا حتى تُباع."
+"بمعدل آخر 6 أشهر (%(pace)s عقد شهريًا) تحتاج الوحدات المتاحة وعددها %(units)s إلى نحو %(months)s "
+"شهرًا حتى تُباع."
 
 #. module: newsky_dashboard
 #. odoo-javascript
@@ -184,6 +208,12 @@ msgid "Best Salespeople"
 msgstr "الأعلى مبيعًا"
 
 #. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
+msgid "Best-selling zone: %(zone)s, %(sold)s of %(total)s units sold."
+msgstr "المنطقة الأكثر مبيعًا: %(zone)s، بيع منها %(sold)s من %(total)s."
+
+#. module: newsky_dashboard
 #. odoo-python
 #: code:addons/newsky_dashboard/models/dashboard.py:0
 msgid "Blocked"
@@ -198,12 +228,8 @@ msgstr "الوسطاء"
 #. module: newsky_dashboard
 #. odoo-python
 #: code:addons/newsky_dashboard/models/dashboard.py:0
-msgid ""
-"Brokers brought %(rate)s%% of the value of the contracts (%(count)s of "
-"%(all)s contracts)."
-msgstr ""
-"جاء الوسطاء بنسبة %(rate)s%% من قيمة العقود (عدد عقودهم: %(count)s من "
-"%(all)s)."
+msgid "Brokers brought %(rate)s%% of the value of the contracts (%(count)s of %(all)s contracts)."
+msgstr "جاء الوسطاء بنسبة %(rate)s%% من قيمة العقود (عدد عقودهم: %(count)s من %(all)s)."
 
 #. module: newsky_dashboard
 #. odoo-python
@@ -224,10 +250,34 @@ msgid "Click a line to open its records"
 msgstr "اضغط على أي سطر لفتح سجلاته"
 
 #. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Close"
+msgstr "إغلاق"
+
+#. module: newsky_dashboard
 #. odoo-python
 #: code:addons/newsky_dashboard/models/dashboard.py:0
 msgid "Collected from Installments"
 msgstr "المحصَّل من الأقساط"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_model.js:0
+msgid "Collection"
+msgstr "التحصيل"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Contract"
+msgstr "العقد"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
+msgid "Contract date"
+msgstr "تاريخ العقد"
 
 #. module: newsky_dashboard
 #. odoo-python
@@ -255,9 +305,16 @@ msgstr "العقود:"
 
 #. module: newsky_dashboard
 #. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
 #: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
 msgid "Customer"
 msgstr "العميل"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
+msgid "Customers asking for it"
+msgstr "عملاء يطلبونها"
 
 #. module: newsky_dashboard
 #. odoo-python
@@ -277,10 +334,35 @@ msgid "Date"
 msgstr "التاريخ"
 
 #. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
+msgid "Day"
+msgstr "النهار"
+
+#. module: newsky_dashboard
 #. odoo-python
 #: code:addons/newsky_dashboard/models/dashboard.py:0
 msgid "Deliveries %s"
 msgstr "تسليمات %s"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_model.js:0
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
+msgid "Delivery"
+msgstr "التسليم"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_model.js:0
+msgid "Demand"
+msgstr "الطلب"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Dimensions of the city"
+msgstr "أبعاد المدينة"
 
 #. module: newsky_dashboard
 #. odoo-python
@@ -296,8 +378,8 @@ msgstr "اسم العرض"
 #. module: newsky_dashboard
 #. odoo-javascript
 #: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
-msgid "Drag to turn the model, click a unit to open it"
-msgstr "اسحب لتدوير المجسم، واضغط على أي وحدة لفتحها"
+msgid "Drag to turn the city, click a unit to fly to it"
+msgstr "اسحب لتدوير المدينة، واضغط على أي وحدة لتطير إليها"
 
 #. module: newsky_dashboard
 #. odoo-javascript
@@ -318,6 +400,12 @@ msgstr "طلبات جدية حجز في انتظار التأكيد"
 #: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
 msgid "Follow-up"
 msgstr "المتابعة"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Full screen"
+msgstr "ملء الشاشة"
 
 #. module: newsky_dashboard
 #. odoo-javascript
@@ -357,6 +445,12 @@ msgstr "أحدث العروض والعقود"
 #. module: newsky_dashboard
 #. odoo-javascript
 #: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Light"
+msgstr "الإضاءة"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
 msgid "Members:"
 msgstr "الأعضاء:"
 
@@ -368,9 +462,21 @@ msgstr "أكثر من 90 يومًا"
 
 #. module: newsky_dashboard
 #. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
+msgid "Most of the overdue money is in building %(building)s: %(amount)s."
+msgstr "أكبر المتأخرات في المبنى %(building)s: %(amount)s."
+
+#. module: newsky_dashboard
+#. odoo-javascript
 #: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
 msgid "Newest first"
 msgstr "الأحدث أولًا"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
+msgid "Night"
+msgstr "الليل"
 
 #. module: newsky_dashboard
 #. odoo-javascript
@@ -391,10 +497,24 @@ msgid "Not collected, by days past the due date"
 msgstr "غير محصَّلة، حسب عدد أيام التأخير"
 
 #. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_model.js:0
+msgid "Not concerned"
+msgstr "لا ينطبق"
+
+#. module: newsky_dashboard
+#. odoo-javascript
 #. odoo-python
 #: code:addons/newsky_dashboard/models/dashboard.py:0
+#: code:addons/newsky_dashboard/static/src/js/city_model.js:0
 msgid "Not set"
 msgstr "غير محدد"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Nothing to show here yet"
+msgstr "لا يوجد ما يُعرض هنا بعد"
 
 #. module: newsky_dashboard
 #. odoo-javascript
@@ -433,10 +553,28 @@ msgid "Offers"
 msgstr "العروض"
 
 #. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_model.js:0
+msgid "One colour for each type of unit"
+msgstr "لون لكل نوع من الوحدات"
+
+#. module: newsky_dashboard
 #. odoo-python
 #: code:addons/newsky_dashboard/models/dashboard.py:0
 msgid "Open Offers"
 msgstr "العروض المفتوحة"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Open the floors"
+msgstr "فتح الأدوار"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Open the unit"
+msgstr "فتح الوحدة"
 
 #. module: newsky_dashboard
 #. odoo-javascript
@@ -447,14 +585,19 @@ msgid "Opportunities"
 msgstr "الفرص"
 
 #. module: newsky_dashboard
+#. odoo-javascript
 #. odoo-python
 #: code:addons/newsky_dashboard/models/dashboard.py:0
+#: code:addons/newsky_dashboard/static/src/js/city_model.js:0
 msgid "Other"
 msgstr "أخرى"
 
 #. module: newsky_dashboard
+#. odoo-javascript
 #. odoo-python
 #: code:addons/newsky_dashboard/models/dashboard.py:0
+#: code:addons/newsky_dashboard/static/src/js/city_model.js:0
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
 msgid "Overdue"
 msgstr "المتأخرات"
 
@@ -465,10 +608,22 @@ msgid "Overdue Installments"
 msgstr "الأقساط المتأخرة"
 
 #. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
+msgid "Paid"
+msgstr "المدفوع"
+
+#. module: newsky_dashboard
 #. odoo-python
 #: code:addons/newsky_dashboard/models/dashboard.py:0
 msgid "Paid on posted installments"
 msgstr "المدفوع من الأقساط المرحّلة"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
+msgid "Pause"
+msgstr "إيقاف مؤقت"
 
 #. module: newsky_dashboard
 #. odoo-python
@@ -477,10 +632,35 @@ msgid "Payment Plans Customers Choose"
 msgstr "خطط السداد التي يختارها العملاء"
 
 #. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
+msgid "Play"
+msgstr "تشغيل"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_model.js:0
+msgid "Play the sales again, day by day"
+msgstr "شاهد المبيعات من جديد يومًا بيوم"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
+msgid "Price"
+msgstr "السعر"
+
+#. module: newsky_dashboard
 #. odoo-python
 #: code:addons/newsky_dashboard/models/dashboard.py:0
 msgid "Price of the units divided by their area"
 msgstr "سعر الوحدات مقسومًا على مساحتها"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_model.js:0
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
+msgid "Price per m²"
+msgstr "سعر المتر"
 
 #. module: newsky_dashboard
 #. odoo-javascript
@@ -567,6 +747,18 @@ msgid "Sales teams"
 msgstr "فرق المبيعات"
 
 #. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "See the whole project"
+msgstr "عرض المشروع كله"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_model.js:0
+msgid "Share of each contract already paid"
+msgstr "نسبة المدفوع من كل عقد"
+
+#. module: newsky_dashboard
 #. odoo-python
 #: code:addons/newsky_dashboard/models/dashboard.py:0
 msgid "Signed Contracts"
@@ -587,8 +779,34 @@ msgstr "وحدات مباعة مطلوب تسليمها"
 #. module: newsky_dashboard
 #. odoo-javascript
 #: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Sold:"
+msgstr "المباع:"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_model.js:0
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
 msgid "Status"
 msgstr "الحالة"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Stop the tour"
+msgstr "إيقاف الجولة"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
+msgid "Sunset"
+msgstr "الغروب"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Tell me the story"
+msgstr "احكِ لي القصة"
 
 #. module: newsky_dashboard
 #. odoo-javascript
@@ -598,9 +816,57 @@ msgstr "تعذر تحميل لوحة المتابعة."
 
 #. module: newsky_dashboard
 #. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
+msgid "The highest price per square metre is %(price)s, in %(zone)s."
+msgstr "أعلى سعر للمتر %(price)s، في %(zone)s."
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
+msgid "The highest price per square metre is %(price)s."
+msgstr "أعلى سعر للمتر %(price)s."
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_model.js:0
+msgid "The lighter the unit, the higher its price per square metre"
+msgstr "كلما كان اللون أفتح كان سعر المتر أعلى"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_model.js:0
+msgid "The lighter the unit, the larger it is"
+msgstr "كلما كان اللون أفتح كانت المساحة أكبر"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_model.js:0
+msgid "The lighter the unit, the later its delivery year"
+msgstr "كلما كان اللون أفتح كانت سنة التسليم أبعد"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
+msgid "The unit customers ask for most: %(unit)s, with %(count)s requests."
+msgstr "الوحدة الأكثر طلبًا: %(unit)s، بعدد طلبات %(count)s."
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
+msgid "This is how the sales happened, day by day."
+msgstr "هكذا تمت المبيعات، يومًا بيوم."
+
+#. module: newsky_dashboard
+#. odoo-javascript
 #: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
 msgid "This month:"
 msgstr "هذا الشهر:"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_model.js:0
+msgid "Time"
+msgstr "الزمن"
 
 #. module: newsky_dashboard
 #. odoo-javascript
@@ -631,6 +897,18 @@ msgstr "الوحدة"
 #: code:addons/newsky_dashboard/models/dashboard.py:0
 msgid "Unit hold requests"
 msgstr "طلبات حجز مؤقت للوحدات"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_model.js:0
+msgid "Unit type"
+msgstr "نوع الوحدة"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_model.js:0
+msgid "Units with installments past their date"
+msgstr "وحدات عليها أقساط تجاوزت موعدها"
 
 #. module: newsky_dashboard
 #. odoo-javascript
@@ -706,6 +984,12 @@ msgstr "أين الشيكات الآن"
 
 #. module: newsky_dashboard
 #. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_model.js:0
+msgid "Which units are for sale, reserved, sold or blocked"
+msgstr "أي الوحدات متاحة أو محجوزة أو مباعة أو محظورة"
+
+#. module: newsky_dashboard
+#. odoo-javascript
 #: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
 msgid "Why Opportunities Are Lost"
 msgstr "أسباب خسارة الفرص"
@@ -739,6 +1023,18 @@ msgstr "بدون مندوب"
 #: code:addons/newsky_dashboard/models/dashboard.py:0
 msgid "Without a zone"
 msgstr "بدون منطقة"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Zoom in"
+msgstr "تكبير"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Zoom out"
+msgstr "تصغير"
 
 #. module: newsky_dashboard
 #. odoo-javascript

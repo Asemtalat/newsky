@@ -116,6 +116,8 @@ class TestLeadCycle(AccountTestInvoicingCommon):
         self.env['discount.request.wizard'].create({
             'offer_id': order.id, 'unit_id': self.unit.id, 'discount_type': 'percent', 'discount_percentage': 10,
         }).confirm()
+        order.discount_request_id.action_first_approve()
+        order.discount_request_id.action_second_approval()
         order.discount_request_id.action_approved()
         self.assertEqual(self.unit.list_price, 900000)
         self.assertEqual(order.amount_total, 900000)

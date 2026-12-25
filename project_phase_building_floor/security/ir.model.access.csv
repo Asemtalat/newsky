@@ -1,4 +1,7 @@
 id,name,model_id/id,group_id/id,perm_read,perm_write,perm_create,perm_unlink
-access_project_phase,project_phase,model_project_phase,base.group_user,1,1,1,1
-access_project_building,project_building,model_project_building,base.group_user,1,1,1,1
-access_building_floor,access_building_floor,model_building_floor,base.group_user,1,1,1,1
+access_project_phase,project_phase,model_project_phase,base.group_user,1,0,0,0
+access_project_building,project_building,model_project_building,base.group_user,1,0,0,0
+access_building_floor,access_building_floor,model_building_floor,base.group_user,1,0,0,0
+access_project_phase_system,project_phase system,model_project_phase,base.group_system,1,1,1,1
+access_project_building_system,project_building system,model_project_building,base.group_system,1,1,1,1
+access_building_floor_system,building_floor system,model_building_floor,base.group_system,1,1,1,1

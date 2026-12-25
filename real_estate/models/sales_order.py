@@ -1,14 +1,85 @@
 from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, exceptions, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Command
 
 from .arabic_amount import amount_to_text_ar, amount_to_text_ar_area
+from .states import FREE_STATES, HOLDING_STATES
 
 
 class SaleOrderInherited(models.Model):
     _inherit = "sale.order"
+
+    # ── the steps of the cycle are checked here, not only by hiding their buttons ──
+    def _check_step(self, groups=(), states=()):
+        """The user must have one of ``groups`` and the offer must be in one of ``states``.
+
+        Internal code (sudo) is trusted: it already checked the step it comes from.
+        """
+        if self.env.su:
+            return
+        self.check_access('write')
+        self._check_groups_and_states(groups, states)
+
+    def _check_groups_and_states(self, groups, states):
+        if groups and not any(self.env.user.has_group(group) for group in groups):
+            raise AccessError(_("You are not allowed to do this step. Ask the person in charge of it."))
+        for order in self:
+            if states and order.state not in states:
+                raise UserError(_("%s is no longer at this step. Refresh the page.", order.name))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        orders = super().create(vals_list)
+        if not self.env.su and any(order.unit_id and order.state not in FREE_STATES for order in orders):
+            raise AccessError(_("A new offer starts as a draft: the next steps need their approvals."))
+        orders._check_discount_rights()
+        return orders
+
+    def write(self, vals):
+        if 'state' in vals and not self.env.su:
+            for order in self.filtered('unit_id'):
+                if vals['state'] != order.state and (
+                        vals['state'] not in FREE_STATES or order.state in HOLDING_STATES):
+                    raise AccessError(_("The status of an offer changes only through its approvals."))
+        res = super().write(vals)
+        if {'price_disc', 'payment_plan_id', 'unit_id'} & set(vals):
+            self._check_discount_rights()
+        return res
+
+    def action_cancel(self):
+        units = self.filtered('unit_id')
+        if units and not self.env.su:
+            units._check_step()
+            return super(SaleOrderInherited, self.sudo()).action_cancel()
+        return super().action_cancel()
+
+    def action_confirm(self):
+        units = self.filtered('unit_id')
+        if units and not self.env.su:
+            units._check_step(['real_estate_security.group_so_confirm'], ['down_payment'])
+            return super(SaleOrderInherited, self.sudo()).action_confirm()
+        return super().action_confirm()
+
+    @api.constrains('price_disc')
+    def _check_price_disc(self):
+        for order in self.filtered('unit_id'):
+            if order.price_disc < 0 or (order.price_disc and order.price_disc >= order.unit_id.price_before_discount):
+                raise ValidationError(_("The discount must be between zero and the price of the unit."))
+
+    def _check_discount_rights(self):
+        """A discount above the one of the payment plan needs whoever approves discounts."""
+        if self.env.su or any(self.env.user.has_group(group) for group in (
+                'real_estate.discount_final_approve', 'real_estate_security.group_manager')):
+            return
+        for order in self.filtered('unit_id'):
+            price, plan = order.unit_id.price_before_discount, order.payment_plan_id
+            allowed = plan.discount_amount if plan.discount_type == 'amount' else price * plan.discount_percentage / 100
+            if order.price_disc > allowed + 1:
+                raise ValidationError(_(
+                    'This discount is higher than the one of the payment plan. Use "Request Discount" to have it approved.'))
+
     partner_category_id = fields.Many2many('res.partner.category', string='Customer Tags', related="partner_id.category_id")
 
     def unlink(self):
@@ -340,9 +411,7 @@ class SaleOrderInherited(models.Model):
         return bool(self.sudo().search_count([
             ('id', '!=', self.id),
             ('unit_id', '=', self.unit_id.id),
-            ('state', 'in', (
-                'pending', 'reservation', 'down_payment', 'sale', 'cancel_request', 'sales_director_cancel',
-                'accounting_approve', 'cfo_cancel')),
+            ('state', 'in', HOLDING_STATES),
         ], limit=1))
 
     def _holds_unit(self):
@@ -366,7 +435,8 @@ class SaleOrderInherited(models.Model):
                 unit.write({'apply_discount': False, 'discount_amount': 0, 'discount_percentage': 0})
             self.env['account.payment'].sudo().search([
                 ('so_id', '=', order.id), ('state', '=', 'draft')]).action_cancel()
-        return super()._action_cancel()
+        # sudo: a private method, its callers checked the rights of their own step
+        return super(SaleOrderInherited, self.sudo())._action_cancel()
 
     def action_draft(self):
         """A cancelled offer can start over; a cancelled contract cannot, its invoices are already reversed."""
@@ -400,6 +470,7 @@ class SaleOrderInherited(models.Model):
             )
 
     def action_request_reserve(self):
+        self._check_unit_available()
         if self.discount_request_id and self.discount_request_id.state not in [
             "approved",
             "rejected",
@@ -591,6 +662,7 @@ class SaleOrderInherited(models.Model):
         The reservation payment settles the reservation invoice; without it the customer would stay in credit.
         """
         self.ensure_one()
+        self._check_step(['real_estate_security.group_so_confirm'])
         project = self.unit_id.re_project_id
         if not project:
             raise ValidationError(_("You should define project on this unit"))
@@ -602,7 +674,23 @@ class SaleOrderInherited(models.Model):
         self.write({'invoice_inv': True, 'check': True})
 
     def _check_unit_available(self):
+        """The unit is for sale, on hold for this customer, or already kept by this very offer."""
+        # two people reserving the same unit at the same moment: the second one waits, then is refused
+        units = self.unit_id
+        if units:
+            units.flush_recordset(['state', 'customer_id'])
+            self.env.cr.execute("SELECT id FROM product_template WHERE id IN %s FOR UPDATE", (tuple(units.ids),))
+            units.invalidate_recordset(['state', 'customer_id'])
         for order in self:
+            if order.unit_id and order._is_unit_held_by_other():
+                raise ValidationError(_("%s is already reserved or contracted on another offer.", order.unit_id.name))
+            if order.unit_id and order.state not in HOLDING_STATES:
+                hold = order.unit_id.sudo().requset_id
+                on_hold_for_us = order.unit_id.state == 'hold' and (
+                    order.unit_id.customer_id == order.partner_id
+                    or (not order.unit_id.customer_id and hold.sales_person_id == order.user_id))
+                if order.unit_id.state != 'sale' and not on_hold_for_us:
+                    raise ValidationError(_("%s is not for sale now.", order.unit_id.name))
             owner = order.unit_id.customer_id
             if owner and order.partner_id and owner != order.partner_id:
                 raise ValidationError(_("Sorry, This Unit reserved before to %s", owner.name))
@@ -629,7 +717,11 @@ class SaleOrderInherited(models.Model):
     def action_reserve_unit(self):
         """Create the reservation payment (draft) and put the unit on hold for the customer."""
         self.ensure_one()
+        self._check_step(['real_estate.accounting_request_hold_approve', 'real_estate_security.group_manager'],
+                         ['sales_reserve_approve'])
         self._check_unit_available()
+        if self.hold_amount <= 0:
+            raise ValidationError(_("Enter the reservation amount through the reservation request."))
         journal = self.env["account.journal"].search([
             ("type", "in", ["bank", "cash"]),
             ("company_id", "=", self.company_id.id),
@@ -652,12 +744,13 @@ class SaleOrderInherited(models.Model):
             'analytic_account_id': self.unit_id.analytic_account_id.id,
             'reservation_method_id': self.reservation_method_id.id,
         })
-        self.write({'reserve': True, 'state': 'pending', 'reservation_date': fields.Datetime.now()})
+        self.sudo().write({'reserve': True, 'state': 'pending', 'reservation_date': fields.Datetime.now()})
         self.unit_id.sudo().write({'customer_id': self.partner_id.id, 'state': 'pending'})
         self._move_opportunity_stage('is_pending_reservation')
 
     def action_make_down_payment(self):
         """Invoice the contracting line(s) and mark the unit as contracted."""
+        self._check_step(['real_estate.group_offer_downpayment'], ['draft', 'reservation'])
         for order in self:
             if not order.order_line:
                 raise ValidationError(_("Must provide Sale line"))
@@ -674,7 +767,7 @@ class SaleOrderInherited(models.Model):
                 order._create_line_invoice(
                     line, invoice_date=fields.Date.context_today(self), date_temp=line.start_date)
             order.unit_id.sudo().analytic_account_id.partner_id = order.partner_id
-            order.write({'reserve': True, 'state': 'down_payment'})
+            order.sudo().write({'reserve': True, 'state': 'down_payment'})
             order.unit_id.sudo().write({'customer_id': order.partner_id.id, 'state': 'contract'})
             order._move_opportunity_stage('is_downpayment')
 
@@ -709,6 +802,8 @@ class SaleOrderInherited(models.Model):
             rec.discount_amount = discount_amount
 
     def calculate_payment_plan(self):
+        self._check_step(['real_estate_security.group_manager', 'real_estate.group_calculate_payment'],
+                         ['draft', 'sent', 'reservation', 'down_payment'])
         self.calculate_sale_payment_plan()
         self.inv_calc_payment = True
 
@@ -872,6 +967,7 @@ class SaleOrderInherited(models.Model):
             )
 
     def action_confirm_don_deal(self):
+        self._check_step(['real_estate_security.group_so_confirm'], ['down_payment'])
         if self.unit_id and not self.inv_calc_payment:
             raise exceptions.ValidationError(
                 _("You Should Click Calculate Payment Button First !!")
@@ -902,22 +998,22 @@ class SaleOrderInherited(models.Model):
         }
 
     def sales_reserve_approve(self):
-        self.state = "sales_reserve_approve"
-
-    def accounting_reserve_approve(self):
-        self.state = "reservation"
-        self.unit_id.state = "hold"
+        self._check_step(['real_estate.sales_request_hold_approve'], ['request_reserve'])
+        self._check_unit_available()
+        self.sudo().state = "sales_reserve_approve"
 
     def action_reject_hold(self):
-        self.state = "draft"
-        self.unit_id.state = "sale"
+        """The reservation request is refused: the unit was not taken yet, it stays as it is."""
+        self._check_step(['real_estate.sales_request_hold_approve', 'real_estate.accounting_request_hold_approve',
+                          'real_estate_security.group_manager'], ['request_reserve', 'sales_reserve_approve'])
+        self.sudo().write({'state': 'draft', 'request_reserve': False})
 
     def automate_unit_reservation(self):
         """Cancel the reservations not followed by a down payment in time.
 
         A unit already paid for goes under review (the reservation has to be refunded), any other is for sale again.
         """
-        offers = self.search([
+        offers = self.sudo().search([
             ('state', 'in', ('pending', 'reservation')), ('unreserve_date', '<=', fields.Datetime.now())])
         for offer in offers:
             paid = offer.state == 'reservation'
@@ -926,3 +1022,4 @@ class SaleOrderInherited(models.Model):
             if paid and not unit.customer_id:
                 unit.state = 'under_review'
             offer.message_post(body=_('Reservation cancelled automatically: its period is over.'))
+        self.env['product.request']._release_expired_holds()

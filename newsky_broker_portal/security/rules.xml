@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_broker_opening_company" model="ir.rule">
+        <field name="name">Openings of the companies of the user</field>
+        <field name="model_id" ref="model_broker_opening"/>
+        <field name="domain_force">['|', ('project_id.company_id', '=', False), ('project_id.company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

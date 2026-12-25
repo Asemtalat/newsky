@@ -70,7 +70,7 @@
                   parent="realestate_project.real_estate_configuration_menu"
                   action="unit_update_window_action"
                   sequence="10"
-        />
+                  groups="real_estate.sales_group_update_price"/>
 
     </data>
 </odoo>

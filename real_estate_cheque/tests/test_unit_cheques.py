@@ -187,7 +187,7 @@ class TestUnitCheques(test_contract_cycle.TestContractCycle):
         wizard = self.env['re.contract.cheque.wizard'].browse(order.action_process_contract_cheques()['res_id'])
         wizard.reason = 'Upgrade'
         wizard.action_release()
-        order.write({'new_unit_id': self._create_unit('102').id, 'is_upgrade': True, 'state': 'cfo_cancel'})
+        order.sudo().write({'new_unit_id': self._create_unit('102').id, 'is_upgrade': True, 'state': 'cfo_cancel'})
         order.action_cfo_approve_upgrade()
         self.assertEqual(order.state, 'upgraded')
         new_order = self._create_offer(unit=order.new_unit_id)

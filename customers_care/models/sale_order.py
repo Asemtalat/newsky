@@ -1,6 +1,9 @@
 from odoo import Command, api, fields, models
 from odoo.exceptions import ValidationError, UserError
 
+# a contract that can still be cancelled or moved to another unit
+CONTRACT_STATES = ('reservation', 'down_payment', 'sale')
+
 
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
@@ -26,14 +29,25 @@ class SaleOrder(models.Model):
     rescheduled_contract_id = fields.Many2one(comodel_name="sale.order", copy=False)
     is_upgrade = fields.Boolean(copy=False)
     is_downgrade = fields.Boolean(copy=False)
+
+    def action_cancel(self):
+        # from the reservation on, cancelling goes through the approvals below
+        self.filtered('unit_id')._check_step((), ('draft', 'sent', 'request_reserve', 'sales_reserve_approve', 'pending', 'cancel'))
+        return super().action_cancel()
+
     def action_sales_director_cancel(self):
-        self.write({'state': 'accounting_approve'})
+        self._check_step(['sales_team.group_sale_manager'], ['cancel_request'])
+        self.sudo().write({'state': 'accounting_approve'})
 
     def action_accounting_approve(self):
-        self.write({'state': 'cfo_cancel'})
+        self._check_step_accounting(['account.group_account_invoice'], ['accounting_approve'])
+        self.sudo().write({'state': 'cfo_cancel'})
 
-    def action_accounting_cancel(self):
-        self.write({'state': 'cancel_request'})
+    def _check_step_accounting(self, groups, states):
+        """Like _check_step for the people of accounting, who may read contracts but not edit them."""
+        if not self.env.su:
+            self.check_access('read')
+            self._check_groups_and_states(groups, states)
 
     def action_cancel_request(self):
         return {
@@ -61,7 +75,10 @@ class SaleOrder(models.Model):
             rec.total_penality = penalty
 
     def action_rufus_cancel(self):
-        for rec in self:
+        self._check_step_accounting(
+            ['real_estate_security.group_manager', 'account.group_account_invoice'],
+            ['cancel_request', 'accounting_approve', 'cfo_cancel'])
+        for rec in self.sudo():
             if  rec.last_offer_state:
                 rec.state = rec.last_offer_state
                 rec.is_downgrade = False
@@ -138,19 +155,21 @@ class SaleOrder(models.Model):
                 raise ValidationError(self.env._("Please Assign The New Unit!"))
 
     def action_downgrade(self):
+        self._check_step((), CONTRACT_STATES)
         self._check_new_unit()
-        self.write({'state': 'cancel_request', 'is_downgrade': True, 'is_upgrade': False})
+        self.sudo().write({'state': 'cancel_request', 'is_downgrade': True, 'is_upgrade': False})
 
     def action_upgrade(self):
+        self._check_step((), CONTRACT_STATES)
         self._check_new_unit()
-        self.write({'state': 'cancel_request', 'is_upgrade': True, 'is_downgrade': False})
+        self.sudo().write({'state': 'cancel_request', 'is_upgrade': True, 'is_downgrade': False})
 
     def _action_replace_contract(self, state, request_field):
         """Cancel the contract and open the offer of the new unit."""
         self.ensure_one()
         self._check_new_unit()
-        self._action_cancel()
-        self.write({'state': state})
+        self.sudo()._action_cancel()
+        self.sudo().write({'state': state})
         return {
             'name': 'Contract',
             'type': 'ir.actions.act_window',
@@ -168,11 +187,12 @@ class SaleOrder(models.Model):
 
     def action_cfo_approve_upgrade(self):
         self.ensure_one()
+        self._check_step_accounting(['real_estate.group_cfo_director'], ['cfo_cancel'])
         if self.is_upgrade:
             return self._action_replace_contract('upgraded', 'request_upgrade')
         if self.is_downgrade:
             return self._action_replace_contract('downgraded', 'request_downgrade')
-        return self._action_cancel()
+        return self.sudo()._action_cancel()
 
     def action_give_away(self):
         return {
@@ -203,6 +223,8 @@ class SaleOrder(models.Model):
         }
 
     def confirm_reschedule(self):
+        self._check_step(['real_estate_security.group_manager'])
+        self = self.sudo()
         for order in self.filtered(lambda o: o.request_reschedule and o.original_contract_id):
             original = order.original_contract_id
             original.write({

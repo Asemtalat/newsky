@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="broker_opening_form" model="ir.ui.view">
+        <field name="name">broker.opening.form</field>
+        <field name="model">broker.opening</field>
+        <field name="arch" type="xml">
+            <form string="Units Open to Brokers">
+                <header>
+                    <button name="action_preview" type="object" string="See it as a Broker" class="btn-primary"
+                            groups="real_estate_security.group_manager,real_estate_security.group_sales_team_manager_menu" invisible="not id"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_units" type="object" class="oe_stat_button" icon="fa-building">
+                            <field name="open_count" widget="statinfo" string="Units for Sale"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title"><label for="name"/><h1><field name="name" placeholder="e.g. Zone 1 for all brokers"/></h1></div>
+                    <group>
+                        <group string="What is open">
+                            <field name="project_id" options="{'no_create': True}"/>
+                            <field name="scope" widget="radio"/>
+                            <field name="phase_ids" widget="many2many_tags" options="{'no_create': True}" invisible="scope != 'phase'" required="scope == 'phase'"/>
+                            <field name="building_ids" widget="many2many_tags" options="{'no_create': True}" invisible="scope != 'building'" required="scope == 'building'"/>
+                        </group>
+                        <group string="For whom and when">
+                            <field name="broker_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="Every broker"/>
+                            <field name="date_from"/>
+                            <field name="date_to" placeholder="No end"/>
+                            <field name="user_id"/>
+                        </group>
+                    </group>
+                    <field name="unit_ids" invisible="scope != 'unit'">
+                        <list>
+                            <field name="name"/><field name="phase_no"/><field name="unit_type_id"/><field name="total_Area"/>
+                            <field name="list_price"/><field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="broker_opening_list" model="ir.ui.view">
+        <field name="name">broker.opening.list</field>
+        <field name="model">broker.opening</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/><field name="project_id"/><field name="scope"/>
+                <field name="broker_ids" widget="many2many_tags"/><field name="date_from"/><field name="date_to"/>
+                <field name="user_id" widget="many2one_avatar_user"/><field name="open_count"/>
+            </list>
+        </field>
+    </record>
+    <record id="broker_opening_search" model="ir.ui.view">
+        <field name="name">broker.opening.search</field>
+        <field name="model">broker.opening</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="project_id"/><field name="broker_ids"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <filter name="by_project" string="Project" context="{'group_by': 'project_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="broker_opening_action" model="ir.actions.act_window">
+        <field name="name">Units Open to Brokers</field>
+        <field name="res_model">broker.opening</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Open units to your brokers</p>
+            <p>A broker sees only the units opened here, and only while they are for sale.</p>
+        </field>
+    </record>
+    <record id="broker_list_action" model="ir.actions.act_window">
+        <field name="name">Brokers</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('broker', '=', True)]</field>
+        <field name="context">{'default_broker': True}</field>
+    </record>
+
+    <!-- from the list of units: open the ticked ones -->
+    <record id="open_units_action" model="ir.actions.server">
+        <field name="name">Open to Brokers</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="binding_model_id" ref="product.model_product_template"/>
+        <field name="binding_view_types">list</field>
+        <field name="group_ids" eval="[(4, ref('real_estate_security.group_manager')), (4, ref('real_estate_security.group_sales_team_manager_menu'))]"/>
+        <field name="state">code</field>
+        <field name="code">
+units = records.filtered('is_residential')
+action = {'type': 'ir.actions.act_window', 'res_model': 'broker.opening', 'view_mode': 'form', 'views': [(False, 'form')],
+          'context': {'default_scope': 'unit', 'default_project_id': units[:1].re_project_id.id, 'default_unit_ids': units.ids}}
+        </field>
+    </record>
+
+    <menuitem id="menu_brokers" name="Brokers" parent="realestate_project.real_estate_root_menu" sequence="6"
+              groups="real_estate_security.group_manager,real_estate_security.group_sales_team_manager_menu"/>
+    <menuitem id="menu_broker_opening" parent="menu_brokers" action="broker_opening_action" sequence="1"/>
+    <menuitem id="menu_broker_requests" parent="menu_brokers" action="broker_request_action" sequence="2"/>
+    <menuitem id="menu_broker_clients" parent="menu_brokers" action="broker_client_action" sequence="3"/>
+    <menuitem id="menu_broker_list" parent="menu_brokers" action="broker_list_action" sequence="4"/>
+</odoo>

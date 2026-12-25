@@ -68,6 +68,9 @@
                 <button name="action_reserve_unit" type="object" string="Sales Operation Approve" class="oe_highlight"
                         groups="real_estate.accounting_request_hold_approve,real_estate_security.group_manager"
                         invisible="reserve or state != 'sales_reserve_approve'"/>
+                <button name="action_reject_hold" type="object" string="Refuse the Reservation"
+                        groups="real_estate.sales_request_hold_approve,real_estate.accounting_request_hold_approve,real_estate_security.group_manager"
+                        invisible="state not in ('request_reserve', 'sales_reserve_approve')"/>
                 <button name="action_make_down_payment" type="object" string="DownPayment" class="btn-primary"
                         groups="real_estate.group_offer_downpayment"
                         invisible="installment_count != 0 or state not in ('draft', 'reservation')"/>

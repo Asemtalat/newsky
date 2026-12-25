@@ -17,7 +17,8 @@ class TestContractCycle(AccountTestInvoicingCommon):
     def get_default_groups(cls):
         groups = super().get_default_groups()
         for xmlid in ('real_estate.group_unit_create_edit', 'real_estate.sales_group_update_price',
-                      'real_estate.can_create_vendor', 'real_estate_security.group_manager'):
+                      'real_estate.can_create_vendor', 'real_estate_security.group_manager',
+                      'real_estate.group_cfo_director'):
             groups |= cls.env.ref(xmlid)
         return groups
 
@@ -142,7 +143,7 @@ class TestContractCycle(AccountTestInvoicingCommon):
     def test_unit_sold_once(self):
         first, second = self._create_offer(), self._create_offer(self.other_customer)
         self._reserve(first)
-        second.write({'hold_amount': 20000, 'state': 'sales_reserve_approve'})
+        second.sudo().write({'hold_amount': 20000, 'state': 'sales_reserve_approve'})
         with self.assertRaises(ValidationError):
             second.action_reserve_unit()
         second.action_cancel()

@@ -84,13 +84,13 @@
                                         </strong>
                                     </div>
                                 </div>
-                                <div class="row">
+                                <div class="row g-0">
                                     <div class="col-12">
                                         Building:
                                         <t t-esc="record.building_id.value"/>
                                     </div>
                                 </div>
-                                <div class="row">
+                                <div class="row g-0">
                                     <div class="col-12">
                                         Tag:
                                         <t t-esc="record.analytic_tag_id.value"/>

@@ -1,0 +1,1358 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: newsky_broker_portal
+#. odoo-python
+#: code:addons/newsky_broker_portal/models/broker_portal.py:0
+msgid "%(broker)s asks to hold %(unit)s"
+msgstr "%(broker)s يطلب حجز الوحدة %(unit)s مؤقتًا"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "%(count)s × %(amount)s, %(every)s"
+msgstr "%(count)s × %(amount)s، %(every)s"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "%(project)s: %(count)s units ready for you, from %(price)s."
+msgstr "%(project)s: %(count)s وحدة جاهزة لك، تبدأ من %(price)s."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "%(zone)s: %(count)s units, %(types)s."
+msgstr "%(zone)s: %(count)s وحدة، %(types)s."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "%(zone)s: %(count)s units."
+msgstr "%(zone)s: %(count)s وحدة."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "%s K"
+msgstr "%s ألف"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "%s M"
+msgstr "%s مليون"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "%s a month"
+msgstr "%s شهريًا"
+
+#. module: newsky_broker_portal
+#. odoo-python
+#: code:addons/newsky_broker_portal/models/broker_portal.py:0
+msgid "%s is already on your list."
+msgstr "%s موجود في قائمتك بالفعل."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "%s m²"
+msgstr "%s م²"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "3D model of the project. Choose a unit to see its price and payment plans."
+msgstr "مجسم ثلاثي الأبعاد للمشروع. اختر وحدة لترى سعرها وخطط سدادها."
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.partner_form_broker_portal
+msgid ""
+"<span class=\"o_stat_text\" invisible=\"not broker_portal_access\">Portal: Open</span>\n"
+"                        <span class=\"o_stat_text\" invisible=\"broker_portal_access\">Portal: Closed</span>"
+msgstr ""
+"<span class=\"o_stat_text\" invisible=\"not broker_portal_access\">البوابة: مفتوحة</span>\n"
+"                        <span class=\"o_stat_text\" invisible=\"broker_portal_access\">البوابة: مغلقة</span>"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.actions.act_window,help:newsky_broker_portal.broker_opening_action
+msgid "A broker sees only the units opened here, and only while they are for sale."
+msgstr "البروكر يرى الوحدات المفتوحة هنا فقط، وما دامت معروضة للبيع."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "A client you register is yours for"
+msgstr "العميل الذي تسجله محفوظ باسمك لمدة"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "A month up to"
+msgstr "القسط الشهري حتى"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__message_needaction
+msgid "Action Needed"
+msgstr "إجراء مطلوب"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__active
+msgid "Active"
+msgstr "نشط"
+
+#. module: newsky_broker_portal
+#. odoo-python
+#: code:addons/newsky_broker_portal/models/broker_opening.py:0
+msgid "All the units must belong to the project of the opening."
+msgstr "يجب أن تكون كل الوحدات من نفس المشروع."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "All types"
+msgstr "كل الأنواع"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "And this is the view from unit %s."
+msgstr "وهذه هي الإطلالة من الوحدة %s."
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_request_list
+msgid "Approve"
+msgstr "موافقة"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_opening_form
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_opening_search
+msgid "Archived"
+msgstr "مؤرشف"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "Area"
+msgstr "المساحة"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Area from"
+msgstr "المساحة من"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Ask the company for the payment plans of this unit."
+msgstr "اسأل الشركة عن خطط سداد هذه الوحدة."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Ask to hold it for a client"
+msgstr "اطلب حجزها لعميل"
+
+#. module: newsky_broker_portal
+#. odoo-python
+#: code:addons/newsky_broker_portal/models/broker_portal.py:0
+msgid "Asked by %s on the broker portal"
+msgstr "طلب من %s على بوابة البروكرز"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__message_attachment_count
+msgid "Attachment Count"
+msgstr "عدد المرفقات"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "Availability"
+msgstr "المتاح"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "Available"
+msgstr "متاحة"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Back to the city"
+msgstr "رجوع للمدينة"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "Bathrooms"
+msgstr "الحمامات"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "Beams of light on the units your client can pay for"
+msgstr "أشعة ضوء على الوحدات المناسبة لميزانية عميلك"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "Bought"
+msgstr "اشترى"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_product_request__broker_id
+msgid "Broker"
+msgstr "البروكر"
+
+#. module: newsky_broker_portal
+#: model:ir.model,name:newsky_broker_portal.model_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_app
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.settings_broker
+msgid "Broker Portal"
+msgstr "بوابة البروكرز"
+
+#. module: newsky_broker_portal
+#: model:ir.actions.act_window,name:newsky_broker_portal.broker_list_action
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__broker_ids
+#: model:ir.ui.menu,name:newsky_broker_portal.menu_broker_list
+#: model:ir.ui.menu,name:newsky_broker_portal.menu_brokers
+msgid "Brokers"
+msgstr "البروكرز"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__building_ids
+#: model:ir.model.fields.selection,name:newsky_broker_portal.selection__broker_opening__scope__building
+msgid "Buildings"
+msgstr "المباني"
+
+#. module: newsky_broker_portal
+#. odoo-python
+#: code:addons/newsky_broker_portal/models/broker_portal.py:0
+msgid "Choose one of your clients."
+msgstr "اختر واحدًا من عملائك."
+
+#. module: newsky_broker_portal
+#. odoo-python
+#: code:addons/newsky_broker_portal/models/broker_opening.py:0
+msgid "Choose what is open to the brokers."
+msgstr "اختر ما سيُفتح للبروكرز."
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_product_request__lead_id
+msgid "Client of the Broker"
+msgstr "عميل البروكر"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "Client's budget"
+msgstr "ميزانية العميل"
+
+#. module: newsky_broker_portal
+#: model:ir.actions.act_window,name:newsky_broker_portal.broker_client_action
+#: model:ir.ui.menu,name:newsky_broker_portal.menu_broker_clients
+msgid "Clients of the Brokers"
+msgstr "عملاء البروكرز"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Close"
+msgstr "إغلاق"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "Closed"
+msgstr "مغلق"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Compare"
+msgstr "مقارنة"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Compare the units"
+msgstr "مقارنة الوحدات"
+
+#. module: newsky_broker_portal
+#: model:ir.model,name:newsky_broker_portal.model_res_config_settings
+msgid "Config Settings"
+msgstr "الإعدادات"
+
+#. module: newsky_broker_portal
+#: model:ir.model,name:newsky_broker_portal.model_res_partner
+msgid "Contact"
+msgstr "جهة اتصال"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Contract"
+msgstr "عقد"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.settings_broker
+msgid "Days a unit stays on hold once the request of a broker is approved"
+msgstr "عدد أيام الحجز المؤقت للوحدة بعد الموافقة على طلب البروكر"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.settings_broker
+msgid "Days during which no other broker can register the same phone number"
+msgstr "عدد الأيام التي لا يستطيع فيها بروكر آخر تسجيل نفس رقم الهاتف"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "Delivery"
+msgstr "التسليم"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Discount of this plan"
+msgstr "خصم هذه الخطة"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__display_name
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_portal__display_name
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_crm_lead__display_name
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_product_request__display_name
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_res_partner__display_name
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_res_users__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "Down payment"
+msgstr "المقدم"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Down payment up to"
+msgstr "المقدم حتى"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Drag to look around. The surroundings are illustrative."
+msgstr "اسحب لتنظر حولك. البيئة المحيطة للتوضيح فقط."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "End the presentation"
+msgstr "إنهاء العرض"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_opening_form
+msgid "Every broker"
+msgstr "كل البروكرز"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "Finishing"
+msgstr "التشطيب"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "Floor"
+msgstr "الدور"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__message_follower_ids
+msgid "Followers"
+msgstr "المتابعون"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعون (جهات الاتصال)"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,help:newsky_broker_portal.field_broker_opening__user_id
+msgid "Follows the clients and the hold requests that come from this opening."
+msgstr "يتابع العملاء وطلبات الحجز القادمة من هذا الفتح."
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_opening_form
+msgid "For whom and when"
+msgstr "لمن ومتى"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__date_from
+msgid "From"
+msgstr "من"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__has_message
+msgid "Has Message"
+msgstr "به رسالة"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "Held for your client"
+msgstr "محجوزة لعميلك"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "Held until %s"
+msgstr "محجوزة حتى %s"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Hold"
+msgstr "حجز"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_res_config_settings__broker_max_requests
+msgid "Hold Requests Waiting at Once"
+msgstr "طلبات الحجز المنتظرة في نفس الوقت"
+
+#. module: newsky_broker_portal
+#: model:ir.actions.act_window,name:newsky_broker_portal.broker_request_action
+#: model:ir.ui.menu,name:newsky_broker_portal.menu_broker_requests
+msgid "Hold Requests of the Brokers"
+msgstr "طلبات حجز البروكرز"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.settings_broker
+msgid "Hold requests a broker may have without an answer"
+msgstr "أقصى عدد طلبات حجز بدون رد لكل بروكر"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__id
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_portal__id
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_crm_lead__id
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_product_request__id
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_res_config_settings__id
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_res_partner__id
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_res_users__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,help:newsky_broker_portal.field_broker_opening__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "إذا كان محددًا، فهناك رسائل جديدة تحتاج انتباهك."
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,help:newsky_broker_portal.field_broker_opening__message_has_error
+#: model:ir.model.fields,help:newsky_broker_portal.field_broker_opening__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "إذا كان محددًا، فهناك رسائل بها خطأ في التسليم."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "Installment"
+msgstr "القسط"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "Installment from"
+msgstr "القسط من"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "Installments"
+msgstr "الأقساط"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__message_is_follower
+msgid "Is Follower"
+msgstr "متابع"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: newsky_broker_portal
+#: model:ir.model,name:newsky_broker_portal.model_crm_lead
+msgid "Lead"
+msgstr "عميل محتمل"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,help:newsky_broker_portal.field_broker_opening__date_to
+msgid "Leave it empty for an opening without an end."
+msgstr "اتركه فارغًا لو الفتح بدون نهاية."
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,help:newsky_broker_portal.field_broker_opening__broker_ids
+msgid "Leave it empty to open the units to every broker who has access to the portal."
+msgstr "اتركه فارغًا لفتح الوحدات لكل بروكر له دخول على البوابة."
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_res_config_settings__broker_hold_days
+msgid "Length of a Hold (days)"
+msgstr "مدة الحجز المؤقت (بالأيام)"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.settings_broker
+msgid "Length of a hold"
+msgstr "مدة الحجز المؤقت"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Look from the balcony"
+msgstr "شاهد من البلكونة"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "Maintenance"
+msgstr "الصيانة"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__message_has_error
+msgid "Message Delivery error"
+msgstr "خطأ في تسليم الرسالة"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__message_ids
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "My Clients"
+msgstr "عملائي"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "My Requests"
+msgstr "طلباتي"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Name of the client"
+msgstr "اسم العميل"
+
+#. module: newsky_broker_portal
+#. odoo-python
+#: code:addons/newsky_broker_portal/models/broker_portal.py:0
+msgid "New client from %s"
+msgstr "عميل جديد من %s"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_opening_form
+msgid "No end"
+msgstr "بدون نهاية"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "No unit is open to you now."
+msgstr "لا توجد وحدات مفتوحة لك الآن."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Not included:"
+msgstr "غير شامل:"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "Not offered"
+msgstr "غير معروضة"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Note to the company"
+msgstr "ملاحظة للشركة"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__message_needaction_counter
+msgid "Number of Actions"
+msgstr "عدد الإجراءات"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__message_has_error_counter
+msgid "Number of errors"
+msgstr "عدد الأخطاء"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,help:newsky_broker_portal.field_broker_opening__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "عدد الرسائل التي تتطلب إجراء"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,help:newsky_broker_portal.field_broker_opening__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "عدد الرسائل التي بها خطأ في التسليم"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "On delivery"
+msgstr "عند التسليم"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Once approved, the unit stays on hold for"
+msgstr "بعد الموافقة تظل الوحدة محجوزة لمدة"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "One colour for each type of unit"
+msgstr "لون لكل نوع وحدة"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "One of your clients"
+msgstr "واحد من عملائك"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__scope
+msgid "Open"
+msgstr "المفتوح"
+
+#. module: newsky_broker_portal
+#: model:ir.actions.server,name:newsky_broker_portal.open_units_action
+msgid "Open to Brokers"
+msgstr "فتح للبروكرز"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.actions.act_window,help:newsky_broker_portal.broker_opening_action
+msgid "Open units to your brokers"
+msgstr "افتح وحدات للبروكرز"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Pages"
+msgstr "الصفحات"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Payment plan"
+msgstr "خطة السداد"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__user_id
+msgid "Person in Charge"
+msgstr "المسؤول"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Phone"
+msgstr "الهاتف"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_crm_lead__phone_keys
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_res_partner__phone_keys
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_res_users__phone_keys
+msgid "Phone Keys"
+msgstr "مفاتيح الهاتف"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Photo of the unit or its project"
+msgstr "صورة الوحدة أو المشروع"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_res_partner__broker_portal_access
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_res_users__broker_portal_access
+msgid "Portal Access"
+msgstr "دخول البوابة"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Preview: this is what the broker sees. Nothing can be sent from here."
+msgstr "معاينة: هذا ما يراه البروكر. لا يمكن إرسال شيء من هنا."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "Price"
+msgstr "السعر"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "Price per m²"
+msgstr "سعر المتر"
+
+#. module: newsky_broker_portal
+#: model:ir.model,name:newsky_broker_portal.model_product_request
+msgid "Product Request"
+msgstr "طلب وحدة"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__project_id
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_opening_search
+msgid "Project"
+msgstr "المشروع"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_crm_lead__broker_protected_until
+msgid "Protected Until"
+msgstr "محفوظ حتى"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "Protected for %s more days"
+msgstr "محفوظ لك (متبقي %s يوم)"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "Protected for one more day"
+msgstr "محفوظ لك (متبقي يوم واحد)"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "Protection is over"
+msgstr "انتهت مدة الحفظ"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_res_config_settings__broker_protection_days
+msgid "Protection of the Client (days)"
+msgstr "مدة حفظ العميل (بالأيام)"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.settings_broker
+msgid "Protection of the client"
+msgstr "مدة حفظ العميل"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__rating_ids
+msgid "Ratings"
+msgstr "التقييمات"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "Refused or withdrawn"
+msgstr "مرفوض أو مسحوب"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Register"
+msgstr "تسجيل"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Register a client"
+msgstr "تسجيل عميل"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Register and send the request"
+msgstr "سجّل وأرسل الطلب"
+
+#. module: newsky_broker_portal
+#. odoo-python
+#: code:addons/newsky_broker_portal/models/broker_portal.py:0
+msgid "Registered again by %s."
+msgstr "أعاد %s تسجيله."
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_crm_lead__broker_portal
+msgid "Registered on the Broker Portal"
+msgstr "مسجل من بوابة البروكرز"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_request_list
+msgid "Reject"
+msgstr "رفض"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Remove"
+msgstr "إزالة"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.settings_broker
+msgid "Requests waiting at once"
+msgstr "الطلبات المنتظرة في نفس الوقت"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Reservation"
+msgstr "حجز"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Reserved and sold through you"
+msgstr "حجوزات ومبيعات عن طريقك"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "Rooms"
+msgstr "الغرف"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "خطأ في تسليم الرسالة النصية"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.partner_form_broker_portal
+msgid "See as Broker"
+msgstr "شاهد كبروكر"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_opening_form
+msgid "See it as a Broker"
+msgstr "شاهدها كبروكر"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.portal_my_home_broker
+msgid "See the units open to you in the 3D city"
+msgstr "شاهد الوحدات المفتوحة لك في المدينة ثلاثية الأبعاد"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields.selection,name:newsky_broker_portal.selection__broker_opening__scope__unit
+msgid "Selected Units"
+msgstr "وحدات مختارة"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Send the request"
+msgstr "إرسال الطلب"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Show it in the city"
+msgstr "اعرضها في المدينة"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Show it to a client"
+msgstr "اعرضها على عميل"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Sign out"
+msgstr "تسجيل الخروج"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "Smallest down payment"
+msgstr "أقل مقدم"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "Something went wrong. Check your connection and try again."
+msgstr "حدث خطأ. تأكد من الاتصال وحاول مرة أخرى."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "Status"
+msgstr "الحالة"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "The best of them"
+msgstr "الأفضل بينها"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "The client is registered and the request was sent."
+msgstr "تم تسجيل العميل وإرسال الطلب."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "The client is registered in your name."
+msgstr "تم تسجيل العميل باسمك."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "The company will open units to you here. Your clients and requests stay in their tabs."
+msgstr "ستفتح لك الشركة وحدات هنا. عملاؤك وطلباتك موجودون في صفحاتهم."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "The easiest installment: %(amount)s a month, unit %(unit)s."
+msgstr "أسهل قسط: %(amount)s شهريًا، الوحدة %(unit)s."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "The easiest monthly installment of each unit"
+msgstr "أسهل قسط شهري لكل وحدة"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "The hold is over"
+msgstr "انتهى الحجز المؤقت"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "The largest unit: %(area)s m², unit %(unit)s."
+msgstr "أكبر وحدة: %(area)s م²، الوحدة %(unit)s."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "The lighter the unit, the higher its floor"
+msgstr "كلما كان لون الوحدة أفتح كان دورها أعلى"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "The lighter the unit, the higher its price"
+msgstr "كلما كان لون الوحدة أفتح كان سعرها أعلى"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "The lighter the unit, the higher its price per square metre"
+msgstr "كلما كان لون الوحدة أفتح كان سعر المتر أعلى"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "The lighter the unit, the larger it is"
+msgstr "كلما كان لون الوحدة أفتح كانت مساحتها أكبر"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "The lighter the unit, the later its delivery year"
+msgstr "كلما كان لون الوحدة أفتح كان تسليمها أبعد"
+
+#. module: newsky_broker_portal
+#. odoo-python
+#: code:addons/newsky_broker_portal/models/broker_opening.py:0
+msgid "The opening cannot end before it starts."
+msgstr "لا يمكن أن ينتهي الفتح قبل أن يبدأ."
+
+#. module: newsky_broker_portal
+#. odoo-python
+#: code:addons/newsky_broker_portal/models/broker_portal.py:0
+msgid "The protection of this client is over. Register the client again first."
+msgstr "انتهت مدة حفظ هذا العميل. سجّله مرة أخرى أولًا."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "The request was withdrawn."
+msgstr "تم سحب الطلب."
+
+#. module: newsky_broker_portal
+#. odoo-python
+#: code:addons/newsky_broker_portal/models/res_config_settings.py:0
+msgid "The settings of the broker portal must be one at least."
+msgstr "إعدادات بوابة البروكرز يجب ألا تقل عن واحد."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "The view from"
+msgstr "الإطلالة من"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "This device cannot draw the 3D city. The units are listed here."
+msgstr "هذا الجهاز لا يستطيع رسم المدينة ثلاثية الأبعاد. الوحدات معروضة هنا كقائمة."
+
+#. module: newsky_broker_portal
+#. odoo-python
+#: code:addons/newsky_broker_portal/controllers/main.py:0
+msgid "This is a preview: only the broker can do this."
+msgstr "هذه معاينة: البروكر فقط يستطيع تنفيذ ذلك."
+
+#. module: newsky_broker_portal
+#. odoo-python
+#: code:addons/newsky_broker_portal/models/broker_portal.py:0
+msgid "This number is already registered. Ask your contact at the company."
+msgstr "هذا الرقم مسجل من قبل. راجع مسؤولك في الشركة."
+
+#. module: newsky_broker_portal
+#. odoo-python
+#: code:addons/newsky_broker_portal/controllers/main.py:0
+msgid "This page is for brokers."
+msgstr "هذه الصفحة للبروكرز."
+
+#. module: newsky_broker_portal
+#. odoo-python
+#: code:addons/newsky_broker_portal/models/broker_portal.py:0
+msgid "This request was already answered."
+msgstr "تم الرد على هذا الطلب من قبل."
+
+#. module: newsky_broker_portal
+#. odoo-python
+#: code:addons/newsky_broker_portal/models/broker_portal.py:0
+msgid "This unit is no longer available. Choose another one."
+msgstr "هذه الوحدة لم تعد متاحة. اختر وحدة أخرى."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "This unit is not in the project you are looking at."
+msgstr "هذه الوحدة ليست في المشروع المعروض."
+
+#. module: newsky_broker_portal
+#. odoo-python
+#: code:addons/newsky_broker_portal/models/res_partner.py:0
+msgid "Tick \"Broker\" on this contact first."
+msgstr "علّم على \"بروكر\" في جهة الاتصال أولًا."
+
+#. module: newsky_broker_portal
+#. odoo-python
+#: code:addons/newsky_broker_portal/models/broker_portal.py:0
+msgid "Too many of your requests are waiting for an answer."
+msgstr "لديك طلبات كثيرة في انتظار الرد."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Total"
+msgstr "الإجمالي"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Try again"
+msgstr "حاول مرة أخرى"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "Unit %s is no longer available."
+msgstr "الوحدة %s لم تعد متاحة."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "Unit type"
+msgstr "نوع الوحدة"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__unit_ids
+msgid "Units"
+msgstr "الوحدات"
+
+#. module: newsky_broker_portal
+#: model:ir.actions.act_window,name:newsky_broker_portal.broker_opening_action
+#: model:ir.model,name:newsky_broker_portal.model_broker_opening
+#: model:ir.ui.menu,name:newsky_broker_portal.menu_broker_opening
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_opening_form
+msgid "Units Open to Brokers"
+msgstr "الوحدات المفتوحة للبروكرز"
+
+#. module: newsky_broker_portal
+#. odoo-python
+#: code:addons/newsky_broker_portal/models/broker_opening.py:0
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__open_count
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_opening_form
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.portal_my_home_broker
+msgid "Units for Sale"
+msgstr "الوحدات المعروضة للبيع"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__date_to
+msgid "Until"
+msgstr "حتى"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,help:newsky_broker_portal.field_crm_lead__broker_protected_until
+msgid ""
+"Until this day the client belongs to this broker: no other broker can register the same phone "
+"number."
+msgstr "حتى هذا اليوم العميل يخص هذا البروكر: لا يستطيع بروكر آخر تسجيل نفس الرقم."
+
+#. module: newsky_broker_portal
+#: model:ir.model,name:newsky_broker_portal.model_res_users
+msgid "User"
+msgstr "المستخدم"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "Waiting for an answer"
+msgstr "في انتظار الرد"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__website_message_ids
+msgid "Website Messages"
+msgstr "رسائل الموقع"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,help:newsky_broker_portal.field_broker_opening__website_message_ids
+msgid "Website communication history"
+msgstr "سجل تواصل الموقع"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "What can your client pay?"
+msgstr "عميلك يقدر يدفع كام؟"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_opening_form
+msgid "What is open"
+msgstr "ما هو المفتوح"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "What you can sell now, what you asked for and what is held for your clients"
+msgstr "ما يمكنك بيعه الآن، وما طلبته، وما هو محجوز لعملائك"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields.selection,name:newsky_broker_portal.selection__broker_opening__scope__project
+msgid "Whole Project"
+msgstr "المشروع كله"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "Withdraw"
+msgstr "سحب الطلب"
+
+#. module: newsky_broker_portal
+#. odoo-python
+#: code:addons/newsky_broker_portal/models/broker_portal.py:0
+msgid "Withdrawn by the broker."
+msgstr "سحبه البروكر."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid "Within the budget"
+msgstr "في حدود الميزانية"
+
+#. module: newsky_broker_portal
+#. odoo-python
+#: code:addons/newsky_broker_portal/models/broker_portal.py:0
+msgid "Write a correct phone number."
+msgstr "اكتب رقم هاتف صحيح."
+
+#. module: newsky_broker_portal
+#. odoo-python
+#: code:addons/newsky_broker_portal/models/broker_portal.py:0
+msgid "Write the name of the client."
+msgstr "اكتب اسم العميل."
+
+#. module: newsky_broker_portal
+#. odoo-python
+#: code:addons/newsky_broker_portal/models/broker_portal.py:0
+msgid "You already asked for this unit. Wait for the answer of the company."
+msgstr "طلبت هذه الوحدة من قبل. انتظر رد الشركة."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "You asked for it"
+msgstr "طلبتها أنت"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "You can compare three units at most."
+msgstr "يمكنك مقارنة ثلاث وحدات بحد أقصى."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "You have not asked to hold any unit yet."
+msgstr "لم تطلب حجز أي وحدة بعد."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "You have not registered any client yet."
+msgstr "لم تسجل أي عميل بعد."
+
+#. module: newsky_broker_portal
+#. odoo-python
+#: code:addons/newsky_broker_portal/models/broker_portal.py:0
+msgid "You registered many clients today. Go on tomorrow or call the company."
+msgstr "سجلت عملاء كثيرين اليوم. أكمل غدًا أو اتصل بالشركة."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "Your request was sent. The answer will appear here."
+msgstr "تم إرسال طلبك. سيظهر الرد هنا."
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__phase_ids
+#: model:ir.model.fields.selection,name:newsky_broker_portal.selection__broker_opening__scope__phase
+msgid "Zones"
+msgstr "الزونات"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "a month"
+msgstr "شهريًا"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.settings_broker
+msgid "days"
+msgstr "يوم"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "days."
+msgstr "يوم."
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "days: no other broker can register the same number."
+msgstr "يوم: لا يستطيع بروكر آخر تسجيل نفس الرقم."
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_opening_form
+msgid "e.g. Zone 1 for all brokers"
+msgstr "مثال: زون 1 لكل البروكرز"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "every %s days"
+msgstr "كل %s يوم"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "every %s months"
+msgstr "كل %s شهر"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "every 3 months"
+msgstr "كل 3 شهور"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "every 6 months"
+msgstr "كل 6 شهور"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "every month"
+msgstr "كل شهر"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
+msgid "every year"
+msgstr "كل سنة"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "for a client"
+msgstr "لعميل"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "m²"
+msgstr "م²"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "or a new client"
+msgstr "أو عميل جديد"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
+msgid "units fit the budget"
+msgstr "وحدة تناسب الميزانية"

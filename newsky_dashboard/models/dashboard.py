@@ -47,7 +47,7 @@ class NewskyDashboard(models.AbstractModel):
             'project_id': project_id,
             'projects': [{'id': p.id, 'name': p.display_name} for p in projects],
             'units': self._units_summary(units),
-            'scene': self._scene(units, project_id),
+            'scene': self._scene(units, project_id, orders),
             'kpis': self._kpis(units, orders, contracts, money, crm),
             'insights': self._insights(units, contracts, money),
             'sales_months': self._sales_months(contracts),
@@ -152,7 +152,52 @@ class NewskyDashboard(models.AbstractModel):
             'zones': sorted(zones, key=lambda z: -z['total']),
         }
 
-    def _scene(self, units, project_id):
+    def _unit_facts(self, units, orders):
+        """What is known of each unit besides its own form: its contract, what was paid, what is late, who asked for it.
+
+        A fact the user may not read is absent from the result, so that the model does not offer that view.
+        """
+        facts = {unit.id: {'delivery': unit.delivery_date and unit.delivery_date.isoformat()} for unit in units}
+        known = ['delivery']
+        if orders is not None:
+            known.append('signed')
+            for order in orders.filtered(lambda o: o.unit_id in units):
+                fact = facts[order.unit_id.id]
+                if order.state in CONTRACT_STATES and 'signed' not in fact:
+                    fact.update(signed=self._order_day(order).isoformat(), customer=order.partner_id.display_name,
+                                order_id=order.id, order=order.name, value=self._order_value(order))
+                elif order.state in RESERVATION_STATES and 'reserved' not in fact:
+                    day = order.reservation_date or order.date_order
+                    fact['reserved'] = fields.Datetime.context_timestamp(self, day).date().isoformat()
+                    fact.setdefault('customer', order.partner_id.display_name)
+        if self._may_read('account.move'):
+            known.append('paid')
+            today = fields.Date.context_today(self)
+            Move = self.env['account.move']
+            domain = [('sale_order', '!=', False), ('unit_id', 'in', units.ids), ('move_type', '=', 'out_invoice'),
+                      ('state', '!=', 'cancel'), ('payment_state', '!=', 'reversed')]
+            for unit, currency, posted, total, residual in Move._read_group(
+                    domain, ['unit_id', 'currency_id', 'state'], ['amount_total:sum', 'amount_residual:sum']):
+                fact = facts[unit.id]
+                fact['due'] = fact.get('due', 0) + self._convert(total, currency)
+                if posted == 'posted':
+                    fact['paid'] = fact.get('paid', 0) + self._convert(total - residual, currency)
+            for unit, currency, residual, oldest in Move._read_group(
+                    domain + [('amount_residual', '>', 0), ('invoice_date_due', '<', today)],
+                    ['unit_id', 'currency_id'], ['amount_residual:sum', 'invoice_date_due:min']):
+                fact = facts[unit.id]
+                fact['late'] = fact.get('late', 0) + self._convert(residual, currency)
+                fact['late_days'] = max(fact.get('late_days', 0), (today - oldest).days)
+        if self._may_read('crm.lead') and orders is not None:
+            known.append('demand')
+            for unit, count in self.env['crm.lead']._read_group([('unit_id', 'in', units.ids)], ['unit_id'], ['__count']):
+                facts[unit.id]['demand'] = count
+            for order in orders.filtered(lambda o: o.unit_id in units and o.state in ('draft', 'sent') and not o.opportunity_id):
+                fact = facts[order.unit_id.id]
+                fact['demand'] = fact.get('demand', 0) + 1
+        return facts, known
+
+    def _scene(self, units, project_id, orders=None):
         """The buildings of one project, floor by floor, for the 3D model."""
         if not units:
             return None
@@ -162,9 +207,11 @@ class NewskyDashboard(models.AbstractModel):
         if not project or project not in by_project:
             return None
         units = by_project[project]
+        drawn = units[:MAX_SCENE_UNITS]
+        facts, known = self._unit_facts(drawn, orders)
         states = list(UNIT_GROUPS)
         zones = []
-        for phase, zone_units in units[:MAX_SCENE_UNITS].grouped('phase_no').items():
+        for phase, zone_units in drawn.grouped('phase_no').items():
             buildings = []
             for building, members in zone_units.grouped('building_code').items():
                 floors = members.grouped('floor')
@@ -175,11 +222,13 @@ class NewskyDashboard(models.AbstractModel):
                         'units': [{
                             'id': u.id, 'code': u.unit_code or u.name, 'state': states.index(self._group(u)),
                             'price': u.total_amout, 'area': u.total_Area, 'type': u.unit_type_id.display_name or '',
+                            **facts[u.id],
                         } for u in floors[floor]],
                     } for floor in sorted(floors, key=lambda f: f.id or 0)],
                 })
             zones.append({'name': phase.display_name or '', 'buildings': buildings})
-        return {'project': project.display_name, 'zones': zones, 'hidden': max(len(units) - MAX_SCENE_UNITS, 0)}
+        return {'project': project.display_name, 'zones': zones, 'known': known,
+                'today': fields.Date.context_today(self).isoformat(), 'hidden': max(len(units) - MAX_SCENE_UNITS, 0)}
 
     # ── contracts ────────────────────────────────────────────────────
     def _orders(self, project_id):
@@ -190,7 +239,8 @@ class NewskyDashboard(models.AbstractModel):
             domain.append(('unit_id.re_project_id', '=', project_id))
         return self.env['sale.order'].search_fetch(
             domain, ['name', 'state', 'partner_id', 'unit_id', 'amount_total', 'currency_id', 'user_id', 'team_id',
-                     'broker_id', 'source', 'payment_plan_id', 'contract_date', 'date_order', 'sign_state'],
+                     'broker_id', 'source', 'payment_plan_id', 'contract_date', 'date_order', 'sign_state',
+                     'reservation_date', 'opportunity_id'],
             order='date_order desc, id desc')
 
     def _order_day(self, order):

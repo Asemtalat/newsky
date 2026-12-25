@@ -26,6 +26,7 @@
             <form>
                 <header>
                     <button name="action_validate" type="object" string="Validate"
+                            groups="account.group_account_invoice,real_estate_security.group_manager"
                             class="oe_highlight" invisible="state != 'draft'"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,validate"/>
                 </header>
@@ -106,6 +107,7 @@
                 </sheet>
                 <footer>
                     <button name="action_validate" type="object" string="Validate"
+                            groups="account.group_account_invoice,real_estate_security.group_manager"
                             class="oe_highlight" invisible="state != 'draft'"/>
                 </footer>
             </form>

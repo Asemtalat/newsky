@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="broker_app" name="Broker Portal">
+        <t t-call="web.layout">
+            <t t-set="title">Broker Portal</t>
+            <t t-set="body_classname" t-value="'nsb-body' + (' o_rtl' if rtl else '')"/>
+            <t t-set="head">
+                <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+                <meta name="theme-color" content="#0a1030"/>
+                <meta name="robots" content="noindex"/>
+                <script type="text/javascript">
+                    odoo.__session_info__ = <t t-out="json.dumps(request.env['ir.http'].get_frontend_session_info())"/>;
+                    odoo.newskyBroker = <t t-out="json.dumps(props)"/>;
+                </script>
+                <t t-call-assets="newsky_broker_portal.assets_broker" t-js="false"/>
+                <t t-call-assets="newsky_broker_portal.assets_broker" t-css="false" defer_load="True"/>
+            </t>
+        </t>
+    </template>
+
+    <template id="portal_my_home_broker" inherit_id="portal.portal_my_home" name="Broker Portal card">
+        <xpath expr="//div[@id='portal_common_category']" position="inside">
+            <t t-if="is_broker" t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/portal/static/src/img/portal-connection.svg'"/>
+                <t t-set="title">Units for Sale</t>
+                <t t-set="text">See the units open to you in the 3D city</t>
+                <t t-set="url" t-value="'/broker'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+        </xpath>
+    </template>
+</odoo>

@@ -24,7 +24,7 @@
                 <attribute name="invisible">state not in ('draft', 'sent', 'request_reserve', 'sales_reserve_approve', 'pending') or not id</attribute>
             </xpath>
             <xpath expr="//header" position="inside">
-                <button name="confirm_reschedule" type="object"
+                <button name="confirm_reschedule" type="object" groups="real_estate_security.group_manager"
                         string="Confirm Reschedule" class="oe_highlight"
                         invisible="request_reschedule == False or reschedule_confirmed == True"
                 />

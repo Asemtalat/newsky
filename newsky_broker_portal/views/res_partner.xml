@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="partner_form_broker_portal" model="ir.ui.view">
+        <field name="name">res.partner.form.broker.portal</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_broker_access" type="object" class="oe_stat_button" icon="fa-key"
+                        groups="real_estate_security.group_manager" invisible="not id or not broker">
+                    <div class="o_stat_info">
+                        <field name="broker_portal_access" invisible="1"/>
+                        <span class="o_stat_text" invisible="not broker_portal_access">Portal: Open</span>
+                        <span class="o_stat_text" invisible="broker_portal_access">Portal: Closed</span>
+                    </div>
+                </button>
+                <button name="action_broker_preview" type="object" class="oe_stat_button" icon="fa-eye" string="See as Broker"
+                        groups="real_estate_security.group_manager,real_estate_security.group_sales_team_manager_menu" invisible="not id or not broker"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

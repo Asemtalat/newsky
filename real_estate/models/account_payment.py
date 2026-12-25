@@ -37,9 +37,10 @@ class AccountPayment(models.Model):
         for payment in self.filtered(lambda p: p.pay_type == 'reservation' and p.unit_id):
             offer = payment.offer_id or payment.so_id
             if offer.state == 'pending':
-                offer.state = 'reservation'
+                # sudo: the accountant posts the payment, the offer follows
+                offer.sudo().state = 'reservation'
                 payment.unit_id.sudo().booked_date = fields.Date.context_today(self)
-                payment.unit_id.action_book_product()
+                payment.unit_id.sudo().action_book_product()
                 if reserved_stage and offer.opportunity_id:
                     offer.opportunity_id.sudo().with_context(offer=True, real_estate_flow=True).stage_id = reserved_stage
         return res

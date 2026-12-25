@@ -62,6 +62,34 @@ class TestDashboard(TransactionCase):
         self.assertEqual(sum(m['amount'] for m in data['money']['months']), 200)
         self.assertEqual(data['sales_months'][-1]['amount'], 900)
 
+    def test_scene_facts(self):
+        """The city shows on each unit the same money as the rest of the dashboard, and only what the user may read."""
+        today = fields.Date.context_today(self.Dashboard)
+        order = self.env['sale.order'].create({
+            'partner_id': self.partner.id, 'unit_id': self.units[3].id, 'contract_date': today,
+            'order_line': [Command.create({'product_id': self.units[3].product_variant_id.id, 'price_unit': 900, 'tax_ids': False})],
+        })
+        order.state = 'sale'
+        self.env['account.move'].create({
+            'move_type': 'out_invoice', 'partner_id': self.partner.id, 'sale_order': order.id, 'unit_id': self.units[3].id,
+            'invoice_date_due': today - timedelta(days=10), 'invoice_payment_term_id': False,
+            'invoice_line_ids': [Command.create({'name': 'Installment', 'price_unit': 300, 'tax_ids': False})],
+        })
+
+        def facts(data):
+            return {u['id']: u for z in data['scene']['zones'] for b in z['buildings'] for f in b['floors'] for u in f['units']}
+        data = self._data()
+        unit = facts(data)[self.units[3].id]
+        self.assertEqual((unit['signed'], unit['order_id'], unit['due'], unit['late'], unit['late_days']),
+                         (today.isoformat(), order.id, 300, 300, 10))
+        self.assertFalse(unit.get('paid'))
+        self.assertEqual(sum(u.get('late', 0) for u in facts(data).values()), data['money']['overdue']['amount'])
+        self.assertEqual(set(data['scene']['known']), {'delivery', 'signed', 'paid', 'demand'})
+        plain = self._data(new_test_user(self.env, 'dash_plain2', groups='base.group_user'))
+        self.assertFalse({'paid', 'demand'} & set(plain['scene']['known']))
+        for unit in facts(plain).values():
+            self.assertFalse({'due', 'late', 'demand'} & set(unit))
+
     def test_no_project_filter_and_json(self):
         data = self.Dashboard.get_data()
         self.assertFalse(data['project_id'])

@@ -1,5 +1,7 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
+
+EOI_GROUPS = ('account.group_account_invoice', 'real_estate_security.group_manager')
 
 
 class ResCompany(models.Model):
@@ -203,7 +205,21 @@ class EOIRequest(models.Model):
             vals['name'] = self.env['ir.sequence'].next_by_code('arch.eoi.request.seq')
         return super().create(vals_list)
 
+    def write(self, vals):
+        if not self.env.su and {'state', 'payment_id'} & set(vals) and not any(
+                self.env.user.has_group(group) for group in EOI_GROUPS):
+            raise AccessError(_('Only accounting can validate an EOI: it creates its payment.'))
+        return super().write(vals)
+
     def action_validate(self):
+        self.ensure_one()
+        if not self.env.su and not any(self.env.user.has_group(group) for group in EOI_GROUPS):
+            raise AccessError(_('Only accounting can validate an EOI: it creates its payment.'))
+        # the second of two clicks waits here, then finds the EOI validated
+        self.env.cr.execute("SELECT id FROM arch_eoi_request WHERE id = %s FOR UPDATE", (self.id,))
+        self.invalidate_recordset(['state', 'payment_id'])
+        if self.state != 'draft' or self.payment_id:
+            raise UserError(_('This EOI was already validated.'))
         invoice_vals = {
             'partner_id': self.partner_id.id,
             'payment_type': 'inbound',
@@ -213,7 +229,7 @@ class EOIRequest(models.Model):
             'journal_id': self.journal_id.id,
             'other_destination_account_id': self.project_id.eoi_account_id.id,
         }
-        self.payment_id = self.env['account.payment'].create(invoice_vals).id
+        self.payment_id = self.env['account.payment'].sudo().create(invoice_vals).id
         self.write({'state': 'validate'})
         self.lead_id.sudo().write({'eoi_id': self.id})
 

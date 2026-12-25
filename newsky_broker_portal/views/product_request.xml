@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hold_request_form_broker" model="ir.ui.view">
+        <field name="name">product.request.form.broker</field>
+        <field name="model">product.request</field>
+        <field name="inherit_id" ref="real_estate.sale_hold_request_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="after">
+                <field name="broker_id" invisible="not broker_id"/>
+                <field name="lead_id" invisible="not lead_id"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="broker_request_list" model="ir.ui.view">
+        <field name="name">product.request.broker.list</field>
+        <field name="model">product.request</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-muted="state == 'reject'" decoration-success="state == 'approve'">
+                <field name="name"/><field name="create_date"/><field name="broker_id"/><field name="lead_id"/>
+                <field name="product_id"/><field name="hold_days"/><field name="state" widget="badge"/>
+                <button name="action_approve_request" type="object" string="Approve" icon="fa-check"
+                        groups="real_estate_security.group_manager,real_estate.group_unit_hold_request" invisible="state != 'request'"/>
+                <button name="action_reject_request" type="object" string="Reject" icon="fa-times"
+                        groups="real_estate_security.group_manager" invisible="state != 'request'"/>
+            </list>
+        </field>
+    </record>
+    <record id="broker_request_action" model="ir.actions.act_window">
+        <field name="name">Hold Requests of the Brokers</field>
+        <field name="res_model">product.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="broker_request_list"/>
+        <field name="domain">[('broker_id', '!=', False)]</field>
+    </record>
+</odoo>

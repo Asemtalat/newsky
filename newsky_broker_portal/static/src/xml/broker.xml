@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="newsky_broker_portal.City">
+        <div class="ns3-city" t-ref="root" t-att-class="{'is-touring': state.step >= 0, 'is-looking': state.looking}">
+            <div t-if="state.simple" class="nsb-flat">
+                <p>This device cannot draw the 3D city. The units are listed here.</p>
+                <button t-foreach="city ? city.units.filter((u) => !u.closed) : flatUnits" t-as="unit" t-key="unit.id" type="button" t-on-click="() => props.onOpen(unit)">
+                    <strong><t t-esc="unit.type"/> <bdi t-esc="unit.code"/></strong><span t-esc="props.labels[unit.state]"/><bdi t-esc="props.formatMoney(unit.price)"/>
+                </button>
+            </div>
+            <t t-else="">
+                <canvas t-ref="canvas" tabindex="0" role="img" aria-label="3D model of the project. Choose a unit to see its price and payment plans."
+                        t-att-class="state.tip ? 'is-pointing' : ''" t-on-keydown="onKeyDown" t-on-contextmenu.prevent=""
+                        t-on-pointerdown="onPointerDown" t-on-pointermove="onPointerMove" t-on-pointerup="onPointerUp"
+                        t-on-pointerleave="onPointerLeave" t-on-pointercancel="onPointerCancel"/>
+                <div class="ns3-tags" dir="ltr" t-ref="tags"/>
+                <t t-call="newsky_dashboard.CityLenses"/>
+                <t t-call="newsky_dashboard.CityLegend"/>
+                <t t-call="newsky_dashboard.CityTools"/>
+                <t t-call="newsky_dashboard.CityCaption"/>
+                <div t-if="state.looking and state.unit" class="nsb-window" role="status">
+                    <span>The view from <bdi t-esc="state.unit.code"/><small>Drag to look around. The surroundings are illustrative.</small></span>
+                    <button type="button" t-on-click="() => this.lookAway()"><i class="fa fa-reply"/> Back to the city</button>
+                </div>
+                <div t-if="state.tip and !state.unit" t-attf-class="ns3-scene-tip {{state.tip.below ? 'is-below' : ''}}" t-attf-style="left:{{state.tip.left}}px;top:{{state.tip.top}}px">
+                    <strong><i t-attf-style="background:{{state.tip.color}}"/><t t-esc="state.tip.unit.type"/> <bdi t-esc="state.tip.unit.code"/></strong>
+                    <span t-foreach="state.tip.facts" t-as="row" t-key="row_index"><t t-esc="row.label"/>: <bdi t-esc="row.value"/></span>
+                    <small t-esc="place(state.tip.unit)"/>
+                </div>
+            </t>
+        </div>
+    </t>
+
+    <t t-name="newsky_broker_portal.App">
+        <div class="ns3-dashboard nsb" t-att-class="{'is-showing': state.showing, 'has-unit': state.unit, 'is-preview': props.preview !== false, 'has-panel': state.tab !== 'city'}">
+            <div t-if="state.error" class="nsb-empty"><i class="fa fa-plug"/><p t-esc="state.error"/><button type="button" class="nsb-main" t-on-click="() => window.location.reload()">Try again</button></div>
+            <t t-elif="state.data">
+                <BrokerCity t-if="state.data.scene" scene="state.data.scene" highlight="-1" labels="labels" formatMoney="money" compact="compact"
+                            formatDate="date" onOpen="openUnit" wish="state.wish" register="register" onLens="onLens"/>
+                <div t-else="" class="nsb-empty"><i class="fa fa-building-o"/><p>No unit is open to you now.</p><small>The company will open units to you here. Your clients and requests stay in their tabs.</small></div>
+
+                <header class="nsb-top">
+                    <div class="nsb-brand">
+                        <strong t-esc="state.data.company"/>
+                        <select t-if="state.data.projects.length > 1" aria-label="Project" t-on-change="setProject">
+                            <option t-foreach="state.data.projects" t-as="project" t-key="project.id" t-att-value="project.id" t-att-selected="project.id === state.data.project_id" t-esc="project.name"/>
+                        </select>
+                        <span t-elif="state.data.projects.length" t-esc="state.data.projects[0].name"/>
+                    </div>
+                    <nav class="nsb-tabs" aria-label="Pages">
+                        <button t-foreach="tabs" t-as="tab" t-key="tab.key" type="button" t-att-aria-pressed="state.tab === tab.key ? 'true' : 'false'" t-on-click="() => this.setTab(tab.key)">
+                            <i t-attf-class="fa {{tab.icon}}"/><span t-esc="tab.label"/><b t-if="tab.count" t-esc="tab.count"/>
+                        </button>
+                    </nav>
+                    <div class="nsb-user">
+                        <button type="button" class="nsb-round" title="Show it to a client" aria-label="Show it to a client" t-on-click="() => state.showing = true"><i class="fa fa-television"/></button>
+                        <button t-foreach="props.languages.filter((l) => !l.current)" t-as="lang" t-key="lang.code" type="button" class="nsb-lang" t-on-click="() => this.setLang(lang.code)" t-esc="lang.name"/>
+                        <span class="nsb-me" t-esc="state.data.broker"/>
+                        <a t-if="props.preview === false" class="nsb-round" href="/web/session/logout?redirect=/web/login" title="Sign out" aria-label="Sign out"><i class="fa fa-sign-out"/></a>
+                    </div>
+                </header>
+                <p t-if="props.preview !== false" class="nsb-preview">Preview: this is what the broker sees. Nothing can be sent from here.</p>
+                <button t-if="state.showing" type="button" class="nsb-leave" t-on-click="() => state.showing = false"><i class="fa fa-times"/> End the presentation</button>
+
+                <!-- the budget of the client -->
+                <section t-if="state.lens === 'match' and state.data.scene and !state.unit" class="nsb-match">
+                    <h2><i class="fa fa-magic"/> What can your client pay?</h2>
+                    <label><span>Down payment up to <bdi t-esc="money(state.wish.down)"/></span>
+                        <input type="range" min="0" t-att-max="limits.down" t-att-step="limits.stepDown" t-att-value="state.wish.down" t-on-input="(ev) => state.wish.down = Number(ev.target.value)"/></label>
+                    <label><span>A month up to <bdi t-esc="money(state.wish.monthly)"/></span>
+                        <input type="range" min="0" t-att-max="limits.monthly" t-att-step="limits.stepMonthly" t-att-value="state.wish.monthly" t-on-input="(ev) => state.wish.monthly = Number(ev.target.value)"/></label>
+                    <label><span>Area from <bdi><t t-esc="state.wish.area"/> m²</bdi></span>
+                        <input type="range" min="0" t-att-max="limits.area" step="5" t-att-value="state.wish.area" t-on-input="(ev) => state.wish.area = Number(ev.target.value)"/></label>
+                    <div class="nsb-chips">
+                        <button type="button" t-att-aria-pressed="state.wish.type ? 'false' : 'true'" t-on-click="() => state.wish.type = ''">All types</button>
+                        <button t-foreach="types" t-as="type" t-key="type" type="button" t-att-aria-pressed="state.wish.type === type ? 'true' : 'false'" t-on-click="() => state.wish.type = type" t-esc="type"/>
+                    </div>
+                    <p class="nsb-found"><strong t-esc="matches.length"/> <span>units fit the budget</span></p>
+                    <div class="nsb-results">
+                        <button t-foreach="matches.slice(0, 12)" t-as="match" t-key="match.unit.id" type="button" t-on-click="() => this.goTo(match.unit.id)">
+                            <strong><t t-esc="match.unit.type"/> <bdi t-esc="match.unit.code"/></strong><small t-if="match.unit.area"><bdi><t t-esc="match.unit.area"/> m²</bdi></small>
+                            <span><bdi t-esc="compact(match.plan.down)"/> + <bdi t-esc="compact(match.plan.monthly)"/> <small>a month</small></span>
+                            <small class="nsb-where"><bdi t-esc="match.unit.where"/></small>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- one unit -->
+                <aside t-if="state.unit" class="nsb-unit" t-key="state.unit.id">
+                    <header>
+                        <div><h2><t t-esc="state.unit.type"/> <bdi t-esc="state.unit.code"/></h2><small><bdi t-esc="state.unit.where"/></small></div>
+                        <button type="button" class="nsb-round" title="Close" aria-label="Close" t-on-click="() => city.closeUnit()"><i class="fa fa-times"/></button>
+                    </header>
+                    <div class="nsb-scroll">
+                        <figure t-if="state.detail and state.detail.photos.length">
+                            <img t-att-src="photoUrl(state.detail.photos[state.photo])" alt="Photo of the unit or its project"/>
+                            <div t-if="state.detail.photos.length > 1"><button t-foreach="state.detail.photos" t-as="photo" t-key="photo_index" type="button" t-att-aria-label="photo_index + 1"
+                                    t-att-aria-pressed="state.photo === photo_index ? 'true' : 'false'" t-on-click="() => state.photo = photo_index"/></div>
+                        </figure>
+                        <p class="nsb-price"><bdi t-esc="money(state.unit.price)"/><span t-attf-class="nsb-state is-{{state.unit.state}}" t-esc="labels[state.unit.state]"/></p>
+                        <dl><div t-foreach="factsOf(state.unit)" t-as="row" t-key="row_index"><dt t-esc="row.label"/><dd><bdi t-esc="row.value"/></dd></div></dl>
+
+                        <t t-if="state.detail">
+                            <t t-if="state.detail.plans.length">
+                                <h3>Payment plan</h3>
+                                <div class="nsb-chips"><button t-foreach="state.detail.plans" t-as="item" t-key="item.id" type="button" t-att-aria-pressed="state.plan === item_index ? 'true' : 'false'" dir="auto" t-on-click="() => state.plan = item_index" t-esc="item.name"/></div>
+                                <div class="nsb-plan" t-key="plan.id">
+                                    <div class="nsb-bar" aria-hidden="true"><i t-foreach="rowsOf(plan)" t-as="row" t-key="row.key" t-attf-style="width:{{row.share}}%;background:{{row.color}}"/></div>
+                                    <ul>
+                                        <li t-foreach="rowsOf(plan)" t-as="row" t-key="row.key"><i t-attf-style="background:{{row.color}}"/><span><t t-esc="row.label"/><small t-if="row.detail"><bdi t-esc="row.detail"/></small></span><strong><bdi t-esc="money(row.total)"/></strong></li>
+                                        <li t-if="plan.discount"><i class="fa fa-gift"/><span>Discount of this plan</span><strong><bdi t-esc="money(plan.discount)"/></strong></li>
+                                        <li class="is-total"><i/><span>Total</span><strong><bdi t-esc="money(plan.total)"/></strong></li>
+                                    </ul>
+                                    <p t-foreach="state.detail.extras" t-as="extra" t-key="extra_index" class="nsb-extra">Not included: <t t-esc="extra.name"/> <bdi t-esc="money(extra.price)"/></p>
+                                </div>
+                            </t>
+                            <p t-else="" class="nsb-extra">Ask the company for the payment plans of this unit.</p>
+                        </t>
+                        <p t-else="" class="nsb-wait"><i class="fa fa-circle-o-notch fa-spin"/></p>
+                    </div>
+                    <footer>
+                        <button type="button" t-on-click="lookOut"><i class="fa fa-eye"/> Look from the balcony</button>
+                        <button type="button" t-att-aria-pressed="state.compare.includes(state.unit.id) ? 'true' : 'false'" t-on-click="() => this.toggleCompare(state.unit)"><i class="fa fa-balance-scale"/> Compare</button>
+                        <button t-if="state.unit.state === 0" type="button" class="nsb-main" t-att-disabled="props.preview !== false" t-on-click="() => this.openSheet('hold')"><i class="fa fa-hand-paper-o"/> Ask to hold it for a client</button>
+                    </footer>
+                </aside>
+
+                <!-- units put side by side -->
+                <div t-if="state.compare.length and !state.comparing" class="nsb-dock">
+                    <span t-foreach="compared" t-as="unit" t-key="unit.id"><bdi t-esc="unit.code"/><button type="button" aria-label="Remove" t-on-click="() => this.toggleCompare(unit)"><i class="fa fa-times"/></button></span>
+                    <button type="button" class="nsb-main" t-att-disabled="state.compare.length &lt; 2" t-on-click="() => state.comparing = true">Compare</button>
+                </div>
+                <section t-if="state.comparing" class="nsb-cover" role="dialog" aria-label="Compare the units">
+                    <div class="nsb-compare">
+                        <header><h2>Compare the units</h2><button type="button" class="nsb-round" title="Close" aria-label="Close" t-on-click="() => state.comparing = false"><i class="fa fa-times"/></button></header>
+                        <table>
+                            <thead><tr><td/><th t-foreach="compared" t-as="unit" t-key="unit.id"><button type="button" t-on-click="() => this.goTo(unit.id)"><bdi t-esc="unit.code"/></button><small t-esc="unit.where"/></th></tr></thead>
+                            <tbody><tr t-foreach="compareRows" t-as="row" t-key="row_index"><th t-esc="row.label"/><td t-foreach="row.cells" t-as="cell" t-key="cell_index" t-att-class="cell.best ? 'is-best' : ''"><i t-if="cell.best" class="fa fa-star" title="The best of them"/> <bdi t-esc="cell.text"/></td></tr></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- my clients, my requests -->
+                <section t-if="state.tab !== 'city'" class="nsb-panel">
+                    <header>
+                        <h2 t-esc="tabs.find((t) => t.key === state.tab).label"/>
+                        <button t-if="state.tab === 'clients'" type="button" class="nsb-main" t-att-disabled="props.preview !== false" t-on-click="() => this.openSheet('client')"><i class="fa fa-user-plus"/> Register a client</button>
+                        <button type="button" class="nsb-round" title="Close" aria-label="Close" t-on-click="() => this.setTab('city')"><i class="fa fa-times"/></button>
+                    </header>
+                    <t t-if="state.tab === 'clients'">
+                        <p class="nsb-hint">A client you register is yours for <t t-esc="state.data.protection_days"/> days: no other broker can register the same number.</p>
+                        <ul>
+                            <li t-foreach="state.data.clients" t-as="client" t-key="client.id">
+                                <span class="nsb-avatar" t-esc="client.name.slice(0, 1)"/>
+                                <div><strong t-esc="client.name"/><small><bdi dir="ltr" t-esc="client.phone"/> · <t t-esc="date(client.date)"/></small>
+                                    <i t-if="client.state === 'protected'" class="nsb-left"><b t-attf-style="width:{{Math.min(100, (client.left / state.data.protection_days) * 100)}}%"/></i></div>
+                                <em t-attf-class="is-{{client.state}}" t-esc="clientState(client)"/>
+                            </li>
+                        </ul>
+                        <p t-if="!state.data.clients.length" class="nsb-none">You have not registered any client yet.</p>
+                    </t>
+                    <t t-else="">
+                        <ul>
+                            <li t-foreach="state.data.requests" t-as="row" t-key="row.id">
+                                <button type="button" class="nsb-avatar" t-on-click="() => this.goTo(row.unit_id)" title="Show it in the city"><i class="fa fa-map-marker"/></button>
+                                <div><strong><bdi t-esc="row.unit"/></strong><small><t t-esc="row.client"/> · <t t-esc="date(row.date)"/></small></div>
+                                <em t-attf-class="is-{{row.state}}" t-esc="requestState(row)"/>
+                                <button t-if="row.state === 'waiting' and props.preview === false" type="button" class="nsb-link" t-on-click="() => this.withdraw(row)">Withdraw</button>
+                            </li>
+                        </ul>
+                        <p t-if="!state.data.requests.length" class="nsb-none">You have not asked to hold any unit yet.</p>
+                        <t t-if="state.data.deals.length">
+                            <h3>Reserved and sold through you</h3>
+                            <ul><li t-foreach="state.data.deals" t-as="deal" t-key="deal.id"><span class="nsb-avatar"><i class="fa fa-key"/></span>
+                                <div><strong><bdi t-esc="deal.unit"/></strong><small><t t-esc="deal.client"/> · <t t-esc="date(deal.date)"/></small></div>
+                                <em class="is-won"><t t-if="deal.contracted">Contract</t><t t-else="">Reservation</t></em></li></ul>
+                        </t>
+                    </t>
+                </section>
+
+                <!-- the forms -->
+                <section t-if="state.sheet" class="nsb-cover" role="dialog" aria-modal="true">
+                    <div class="nsb-sheet" t-ref="form">
+                        <header>
+                            <h2><t t-if="state.sheet === 'client'">Register a client</t><t t-else="">Hold <bdi t-esc="state.unit.code"/> for a client</t></h2>
+                            <button type="button" class="nsb-round" title="Close" aria-label="Close" t-on-click="() => state.sheet = null"><i class="fa fa-times"/></button>
+                        </header>
+                        <form t-if="state.sheet === 'hold' and activeClients.length" t-on-submit.prevent="submitHold">
+                            <label><span>One of your clients</span><select name="lead_id" required="required"><option t-foreach="activeClients" t-as="client" t-key="client.id" t-att-value="client.id" t-esc="client.name"/></select></label>
+                            <label><span>Note to the company</span><textarea name="note" rows="2" maxlength="1000"/></label>
+                            <p class="nsb-hint">Once approved, the unit stays on hold for <t t-esc="state.data.hold_days"/> days.</p>
+                            <button type="submit" class="nsb-main" t-att-disabled="state.busy">Send the request</button>
+                        </form>
+                        <p t-if="state.sheet === 'hold' and activeClients.length" class="nsb-or">or a new client</p>
+                        <form t-on-submit.prevent="submitClient">
+                            <label><span>Name of the client</span><input name="name" required="required" minlength="3" maxlength="80" autocomplete="off"/></label>
+                            <label><span>Phone</span><input name="phone" type="tel" dir="ltr" required="required" minlength="8" maxlength="25" autocomplete="off"/></label>
+                            <label><span>Note to the company</span><textarea name="note" rows="2" maxlength="1000"/></label>
+                            <button type="submit" class="nsb-main" t-att-disabled="state.busy"><t t-if="state.sheet === 'hold'">Register and send the request</t><t t-else="">Register</t></button>
+                        </form>
+                    </div>
+                </section>
+            </t>
+            <div class="nsb-toasts" role="status"><p t-foreach="state.toasts" t-as="toast" t-key="toast.id" t-attf-class="is-{{toast.tone}}" t-esc="toast.text"/></div>
+        </div>
+    </t>
+</templates>

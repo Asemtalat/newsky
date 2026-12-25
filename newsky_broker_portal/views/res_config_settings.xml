@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="settings_broker" model="ir.ui.view">
+        <field name="name">res.config.settings.broker</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="crm.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='crm']" position="inside">
+                <block title="Broker Portal" name="broker_portal">
+                    <setting string="Protection of the client" help="Days during which no other broker can register the same phone number">
+                        <field name="broker_protection_days" class="w-25"/> days
+                    </setting>
+                    <setting string="Length of a hold" help="Days a unit stays on hold once the request of a broker is approved">
+                        <field name="broker_hold_days" class="w-25"/> days
+                    </setting>
+                    <setting string="Requests waiting at once" help="Hold requests a broker may have without an answer">
+                        <field name="broker_max_requests" class="w-25"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

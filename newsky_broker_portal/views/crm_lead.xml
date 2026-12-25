@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="lead_form_broker" model="ir.ui.view">
+        <field name="name">crm.lead.form.broker</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <xpath expr="(//field[@name='broker_id'])[last()]" position="after">
+                <field name="broker_portal" invisible="1"/>
+                <field name="broker_protected_until" invisible="not broker_portal"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="broker_client_list" model="ir.ui.view">
+        <field name="name">crm.lead.broker.list</field>
+        <field name="model">crm.lead</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="create_date"/><field name="contact_name"/><field name="phone"/><field name="broker_id"/>
+                <field name="project_id"/><field name="unit_id"/><field name="broker_protected_until"/>
+                <field name="user_id" widget="many2one_avatar_user"/><field name="stage_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="broker_client_action" model="ir.actions.act_window">
+        <field name="name">Clients of the Brokers</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="broker_client_list"/>
+        <field name="domain">[('broker_portal', '=', True)]</field>
+    </record>
+</odoo>

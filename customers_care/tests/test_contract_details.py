@@ -92,6 +92,8 @@ class TestContractDetails(test_contract_cycle.TestContractCycle):
             'discount_percentage': 10}).confirm()
         with self.assertRaises(UserError):
             order._check_unit_available()
+        order.discount_request_id.action_first_approve()
+        order.discount_request_id.action_second_approval()
         order.discount_request_id.action_approved()
         self.assertAlmostEqual(order.total_amount, 900000, 2)
         self.assertAlmostEqual(order.amount_total, 976500, 2)

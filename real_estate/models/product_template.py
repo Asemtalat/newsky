@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
 
 from odoo import models, fields, api, _, exceptions
-from odoo.exceptions import ValidationError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 import logging
+
+from .states import HOLDING_STATES
 
 _logger = logging.getLogger(__name__)
 
@@ -382,7 +384,27 @@ class ProductTemplateInherited(models.Model):
             raise ValidationError(_('You are not allowed to delete products'))
         return super().unlink()
 
+    def _check_state_change(self, group):
+        """Whoever may change the status of units does not need the right to edit them: returns self with sudo."""
+        if not self.env.su and not self.env.user.has_group(group):
+            raise AccessError(_('You are not allowed to change the status of units.'))
+        return self.sudo()
+
+    def _check_not_contracted(self):
+        for unit in self:
+            order = self.env['sale.order'].sudo().search([
+                ('unit_id', '=', unit.id), ('state', 'in', HOLDING_STATES)], limit=1)
+            if order:
+                raise UserError(_('%(unit)s is kept by %(order)s. Cancel it first.', unit=unit.name, order=order.name))
+
+    @api.constrains('discount_type', 'discount_amount', 'discount_percentage')
+    def _check_unit_discount(self):
+        for unit in self:
+            if unit.discount_amount < 0 or not 0 <= unit.discount_percentage < 100:
+                raise ValidationError(_('A discount cannot be negative, nor reach 100%.'))
+
     def action_block_product(self):
+        self = self._check_state_change('real_estate.sales_group_change_state_product')
         self.state = 'blocked'
         self.env['product.history'].create({
             'product_id': self.id,
@@ -391,7 +413,8 @@ class ProductTemplateInherited(models.Model):
         })
 
     def action_book_product(self):
-        self.sudo().update({'state': 'booked'})
+        self = self._check_state_change('real_estate.sales_group_change_state_product')
+        self.state = 'booked'
         self.env['product.history'].create({
             'product_id': self.id,
             'state': 'booked',
@@ -399,6 +422,8 @@ class ProductTemplateInherited(models.Model):
         })
 
     def action_recovery_product(self):
+        self = self._check_state_change('real_estate.sales_group_back_to_sale')
+        self._check_not_contracted()
         self.customer_id = False
         self.state = 'sale'
         self.hold_date = False
@@ -415,6 +440,8 @@ class ProductTemplateInherited(models.Model):
         })
 
     def action_replace_product(self):
+        self = self._check_state_change('real_estate.sales_group_back_to_sale')
+        self._check_not_contracted()
         self.customer_id = False
         self.state = 'sale'
         self.hold_date = False
@@ -431,6 +458,7 @@ class ProductTemplateInherited(models.Model):
         })
 
     def action_sold_product(self):
+        self = self._check_state_change('real_estate.sales_group_change_state_product')
         self.state = 'sold'
         self.env['product.history'].create({
             'product_id': self.id,
@@ -439,6 +467,7 @@ class ProductTemplateInherited(models.Model):
         })
 
     def action_deal_product(self):
+        self = self._check_state_change('real_estate.sales_group_change_state_product')
         self.state = 'deal'
         self.env['product.history'].create({
             'product_id': self.id,
@@ -447,6 +476,7 @@ class ProductTemplateInherited(models.Model):
         })
 
     def action_contract_product(self):
+        self = self._check_state_change('real_estate.sales_group_change_state_product')
         self.state = 'contract'
         self.env['product.history'].create({
             'product_id': self.id,
@@ -455,6 +485,8 @@ class ProductTemplateInherited(models.Model):
         })
 
     def action_back_to_sale_product(self):
+        self = self._check_state_change('real_estate.sales_group_back_to_sale')
+        self._check_not_contracted()
         self.customer_id = False
         self.state = 'sale'
         self.hold_date = False

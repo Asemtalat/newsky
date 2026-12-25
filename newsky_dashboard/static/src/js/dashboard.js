@@ -5,7 +5,8 @@ import { useService } from "@web/core/utils/hooks";
 import { formatCurrency } from "@web/core/currency";
 import { _t } from "@web/core/l10n/translation";
 import { user } from "@web/core/user";
-import { ProjectScene, STATE_COLORS } from "./project_scene";
+import { STATE_COLORS } from "./project_scene";
+import { CityView } from "./city_view";
 
 const isArabic = () => Boolean(user.lang && user.lang.startsWith("ar"));
 const locale = () => (isArabic() ? "ar-EG-u-nu-latn" : "en-US");
@@ -108,7 +109,7 @@ export class BarList extends Component {
 
 export class NewskyDashboard extends Component {
     static template = "newsky_dashboard.Dashboard";
-    static components = { ProjectScene, CountUp, MonthColumns, BarList };
+    static components = { CityView, CountUp, MonthColumns, BarList };
     static props = { "*": true };
 
     setup() {
@@ -120,6 +121,8 @@ export class NewskyDashboard extends Component {
         this.request = 0;
         this.open = this.open.bind(this);
         this.openUnit = this.openUnit.bind(this);
+        this.openOrder = this.openOrder.bind(this);
+        this.longDate = this.longDate.bind(this);
         this.money = this.money.bind(this);
         this.showTip = this.showTip.bind(this);
         onMounted(() => this.load());
@@ -162,6 +165,16 @@ export class NewskyDashboard extends Component {
         this.action.doAction({
             type: "ir.actions.act_window", res_model: "product.template", res_id: id, views: [[false, "form"]], target: "current",
         });
+    }
+
+    openOrder(id) {
+        this.action.doAction({
+            type: "ir.actions.act_window", res_model: "sale.order", res_id: id, views: [[false, "form"]], target: "current",
+        });
+    }
+
+    longDate(iso) {
+        return new Date(`${iso}T12:00:00`).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" });
     }
 
     money(value) {

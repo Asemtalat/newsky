@@ -1,5 +1,14 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
+
+
+def check_discount(records):
+    for record in records:
+        price = record.unit_id.price_before_discount
+        value = record.discount_amount if record.discount_type == 'amount' else price * record.discount_percentage / 100
+        if value <= 0 or value >= price:
+            raise ValidationError(_("The discount must be more than zero and less than the price of the unit."))
+
 
 class RequestDiscountWizard(models.Model):
     _name = 'discount.request.wizard'
@@ -14,6 +23,9 @@ class RequestDiscountWizard(models.Model):
     discount_amount = fields.Float()
 
     def confirm(self):
+        self.ensure_one()
+        check_discount(self)
+        self.offer_id._check_step((), ('draft', 'sent'))
         discount_req = self.env['discount.request'].create({'offer_id':self.offer_id.id,
                                                            'unit_id':self.unit_id.id,
                                                            'discount_type':self.discount_type,
@@ -47,16 +59,48 @@ class RequestDiscount(models.Model):
         for request in self:
             request.display_name = request.offer_id.name
 
+    @api.constrains('discount_type', 'discount_percentage', 'discount_amount', 'unit_id')
+    def _check_discount(self):
+        check_discount(self)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        requests = super().create(vals_list)
+        if not self.env.su and any(request.state != 'draft' for request in requests):
+            raise AccessError(_('A discount request starts as a draft.'))
+        return requests
+
+    def write(self, vals):
+        if not self.env.su:
+            if 'state' in vals:
+                raise AccessError(_('The status of a discount request changes only through its approvals.'))
+            if any(request.state != 'draft' for request in self):
+                raise UserError(_('This discount request is already being approved: it can no longer change.'))
+        return super().write(vals)
+
+    def _check_approval(self, group, state):
+        self.ensure_one()
+        if self.env.su:
+            return
+        if not self.env.user.has_group(group):
+            raise AccessError(_('You are not allowed to do this step. Ask the person in charge of it.'))
+        if self.state != state:
+            raise UserError(_('This discount request is no longer at this step. Refresh the page.'))
+
     def action_first_approve(self):
-        self.state = 'first_approval'
+        self._check_approval('real_estate.discount_first_approve', 'draft')
+        self.sudo().state = 'first_approval'
 
     def action_second_approval(self):
-        self.state = 'second_approval'
+        self._check_approval('real_estate.discount_second_approve', 'first_approval')
+        self.sudo().state = 'second_approval'
 
     def action_approved(self):
         self.ensure_one()
+        self._check_approval('real_estate.discount_final_approve', 'second_approval')
         if self.offer_id.state not in ('draft', 'sent'):
             raise UserError(_('The offer is already reserved or contracted: its price can no longer change.'))
+        self = self.sudo()
         self.state = 'approved'
         # sudo: whoever approves the discount does not need the right to edit units
         self.unit_id.sudo().write({
@@ -68,6 +112,12 @@ class RequestDiscount(models.Model):
         self.offer_id._onchange_payment_plan_id()
 
     def action_reject(self):
+        self.ensure_one()
+        if not self.env.su and not any(self.env.user.has_group(f'real_estate.discount_{step}_approve') for step in ('first', 'second', 'final')):
+            raise AccessError(_('You are not allowed to do this step. Ask the person in charge of it.'))
+        if self.state in ('approved', 'rejected'):
+            raise UserError(_('This discount request was already answered.'))
+        self = self.sudo()
         self.state = 'rejected'
         self.offer_id.discount_request_id = False
 
