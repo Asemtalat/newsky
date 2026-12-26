@@ -55,18 +55,17 @@ $ns3-tones: (
 
     // ── project ────────────────────────────────────────────────
     .ns3-hero {
-        display: grid; grid-template-columns: minmax(0, 1fr) 23rem; overflow: hidden; border-radius: 1.5rem; color: #eef3ff;
-        background: radial-gradient(60rem 30rem at 25% 110%, #1f4b8f 0, transparent 65%),
-            radial-gradient(40rem 24rem at 80% -20%, #4b2a86 0, transparent 60%), #101a3a;
-        box-shadow: 0 8px 0 #080e22, 0 22px 40px rgba(15, 23, 42, .35);
+        display: grid; grid-template-columns: minmax(0, 1fr) 23rem; overflow: hidden; border-radius: 1.5rem; color: #f8f4ec;
+        background: #221e19;
+        box-shadow: 0 8px 0 #0f0d0a, 0 22px 40px rgba(15, 23, 42, .35);
     }
     .ns3-hero-scene { position: relative; min-width: 0; }
     .ns3-hero-title {
         position: absolute; inset-block-start: 1.1rem; inset-inline-start: 1.4rem; z-index: 1; pointer-events: none;
         h2 { font-size: 1.5rem; font-weight: 700; color: #fff; }
-        p { color: #b9c6ea; font-size: .85rem; }
+        p { color: #d9cfbf; font-size: .85rem; }
     }
-    .ns3-hero-note { position: absolute; inset-block-end: .8rem; inset-inline-start: 1.4rem; color: #b9c6ea; font-size: .8rem; }
+    .ns3-hero-note { position: absolute; inset-block-end: .8rem; inset-inline-start: 1.4rem; color: #d9cfbf; font-size: .8rem; }
     .ns3-scene {
         position: relative; height: 31rem; direction: ltr;
         canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
@@ -98,12 +97,12 @@ $ns3-tones: (
         .ns3-ring-track { stroke: rgba(255, 255, 255, .1); }
         > div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
         strong { font-size: 1.6rem; }
-        span:not(strong span) { color: #b9c6ea; font-size: .85rem; }
+        span:not(strong span) { color: #d9cfbf; font-size: .85rem; }
     }
     .ns3-total {
         line-height: 1.2;
         strong { font-size: 3rem; font-weight: 700; margin-inline-end: .4rem; }
-        small { display: block; color: #b9c6ea; font-size: .9rem; }
+        small { display: block; color: #d9cfbf; font-size: .9rem; }
     }
     .ns3-states {
         display: grid; grid-template-columns: 1fr 1fr; gap: .5rem;
@@ -114,14 +113,14 @@ $ns3-tones: (
         }
         i { width: .85rem; height: .85rem; border-radius: .25rem; box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
         strong { font-size: 1.15rem; }
-        small { grid-column: 2 / -1; color: #b9c6ea; }
+        small { grid-column: 2 / -1; color: #d9cfbf; }
     }
     .ns3-zones {
         display: grid; gap: .8rem;
         button { width: 100%; border-radius: .4rem; &:hover .ns3-zone-bar { filter: brightness(1.15); } }
         .ns3-zone-name { display: flex; justify-content: space-between; gap: .5rem; font-size: .88rem; margin-bottom: .3rem; }
         b { white-space: nowrap; }
-        small { font-weight: 400; color: #b9c6ea; }
+        small { font-weight: 400; color: #d9cfbf; }
     }
     .ns3-zone-bar {
         display: flex; gap: 2px; height: .75rem;
@@ -134,27 +133,27 @@ $ns3-tones: (
         position: relative; display: block;
         .ns3-hero-side {
             position: absolute; z-index: 3; inset-block-start: 1rem; max-height: calc(100% - 2rem); inset-inline-end: 1rem; width: 21rem; overflow-y: auto; border-radius: 1.2rem; gap: .9rem; padding: 1.1rem;
-            background: rgba(10, 16, 40, .62); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, .14);
+            background: rgba(27, 24, 20, .86); border: 1px solid rgba(255, 255, 255, .14);
         }
         .ns3-ring { width: 7rem; }
         .ns3-total strong { font-size: 2.4rem; }
-        .ns3-hero-title { z-index: 2; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); p { color: #e3eaff; } }
+        .ns3-hero-title { z-index: 2; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); p { color: #f3ecdf; } }
         .ns3-hero-note { z-index: 2; inset-block-end: 5rem; text-shadow: 0 1px 6px #000; }
         &:fullscreen { border-radius: 0; .ns3-city { height: 100vh; } }
     }
     .ns3-city {
-        $glass: rgba(10, 16, 40, .66);
-        position: relative; height: 46rem; overflow: hidden; background: #0a1030;
-        canvas[tabindex] { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; &:active { cursor: grabbing; } &.is-pointing { cursor: pointer; } }
+        $glass: rgba(27, 24, 20, .86);
+        position: relative; height: 46rem; overflow: hidden; background: #a08c6e;
+        canvas[tabindex] { opacity: 0; transition: opacity .6s; &.is-drawn { opacity: 1; } display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; &:active { cursor: grabbing; } &.is-pointing { cursor: pointer; } }
         .ns3-lenses, .ns3-legend, .ns3-time, .ns3-unit, .ns3-scene-tools, .ns3-caption {
-            position: absolute; z-index: 2; background: $glass; backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, .14); color: #eef3ff;
+            position: absolute; z-index: 2; background: $glass; border: 1px solid rgba(255, 255, 255, .14); color: #f8f4ec;
         }
         .ns3-tags {
             position: absolute; inset: 0; overflow: hidden; pointer-events: none;
             button {
                 position: absolute; inset-block-start: 0; inset-inline-start: 0; padding: .1rem .6rem; border-radius: 1rem; pointer-events: auto; font-size: .8rem; font-weight: 700; color: #fff; opacity: 0;
-                background: rgba(8, 13, 34, .74); border: 1px solid rgba(255, 255, 255, .3); white-space: nowrap;
-                &:hover { background: #2563EB; }
+                background: rgba(27, 24, 20, .8); border: 1px solid rgba(255, 255, 255, .3); white-space: nowrap;
+                &:hover { background: #8A6230; }
             }
         }
         .ns3-lenses {
@@ -164,12 +163,12 @@ $ns3-tones: (
                 b { width: 1.35rem; height: 1.35rem; display: grid; place-items: center; border-radius: .45rem; font-size: .75rem; background: rgba(255, 255, 255, .13); }
                 i { width: 1.1rem; text-align: center; }
                 &:hover { background: rgba(255, 255, 255, .13); }
-                &[aria-pressed="true"] { background: linear-gradient(120deg, #2563EB, #6425D0); font-weight: 700; box-shadow: 0 4px 16px rgba(76, 80, 240, .55); }
+                &[aria-pressed="true"] { background: #8A6230; font-weight: 700;  }
             }
         }
         .ns3-legend {
             inset-block-end: 1rem; inset-inline-start: 1rem; width: 15rem; padding: .75rem .9rem; border-radius: 1.1rem; font-size: .85rem;
-            p { color: #c6d1f0; font-size: .8rem; margin-bottom: .45rem; }
+            p { color: #d9cfbf; font-size: .8rem; margin-bottom: .45rem; }
             button {
                 display: flex; align-items: center; gap: .5rem; width: 100%; padding: .16rem .35rem; border-radius: .5rem;
                 i { width: .8rem; height: .8rem; border-radius: .25rem; flex: none; }
@@ -182,17 +181,17 @@ $ns3-tones: (
         .o_rtl & .ns3-ramp i { transform: scaleX(-1); }
         .ns3-scene-tools {
             bottom: 1rem; left: auto; transform: none; inset-inline-start: 17rem; padding: .4rem; border-radius: 1.6rem; align-items: center; flex-wrap: wrap;
-            button[aria-pressed="true"] { background: #2563EB; }
+            button[aria-pressed="true"] { background: #8A6230; }
         }
         .ns3-switch { display: flex; gap: .15rem; padding: .1rem; border-radius: 1.3rem; background: rgba(255, 255, 255, .08); button { background: none; } }
         .ns3-tour-button {
             width: auto; padding: 0 1rem; height: 2.2rem; border-radius: 1.1rem; font-weight: 700; white-space: nowrap; color: #fff; display: inline-flex; align-items: center; gap: .5rem;
-            background: linear-gradient(120deg, #C2410C, #BE185D);
+            background: #9C4A1F;
             &:hover { filter: brightness(1.12); }
         }
         .ns3-time {
             inset-block-end: 5rem; inset-inline-start: 17rem; width: calc(100% - 41rem); max-width: 30rem; display: flex; align-items: center; gap: .8rem; padding: .6rem 1rem; border-radius: 1.1rem;
-            > button { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; text-align: center; background: linear-gradient(120deg, #2563EB, #6425D0); }
+            > button { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; text-align: center; background: #8A6230; }
             > div { flex: 1; min-width: 0; > span { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 1rem; font-size: .88rem; } }
             input { width: 100%; accent-color: #e76624; }
         }
@@ -206,9 +205,9 @@ $ns3-tones: (
         .ns3-unit {
             inset-block-start: 1rem; inset-inline-end: 23rem; width: 18.5rem; max-height: calc(100% - 7rem); overflow-y: auto; padding: 1rem; border-radius: 1.2rem; z-index: 4;
             animation: ns3-rise .5s cubic-bezier(.2, .8, .2, 1) both;
-            header { display: flex; justify-content: space-between; gap: .5rem; strong { font-size: 1.15rem; } small { display: block; color: #c6d1f0; } button { width: 2rem; height: 2rem; text-align: center; border-radius: 50%; flex: none; &:hover { background: rgba(255, 255, 255, .16); } } }
+            header { display: flex; justify-content: space-between; gap: .5rem; strong { font-size: 1.15rem; } small { display: block; color: #d9cfbf; } button { width: 2rem; height: 2rem; text-align: center; border-radius: 50%; flex: none; &:hover { background: rgba(255, 255, 255, .16); } } }
             dl { display: grid; grid-template-columns: auto 1fr; gap: .3rem .8rem; margin: .8rem 0; font-size: .87rem; }
-            dt { font-weight: 400; color: #c6d1f0; }
+            dt { font-weight: 400; color: #d9cfbf; }
             dd { margin: 0; text-align: end; font-weight: 600; }
             footer { display: flex; flex-wrap: wrap; gap: .5rem; button:not(.ns3-tour-button) { padding: 0 .9rem; height: 2.2rem; border-radius: 1.1rem; background: rgba(255, 255, 255, .16); } }
         }

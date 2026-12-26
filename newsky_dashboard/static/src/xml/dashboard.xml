@@ -65,6 +65,7 @@
                         </button>
                     </span>
                     <button type="button" title="Open the floors" aria-label="Open the floors" t-att-aria-pressed="state.open ? 'true' : 'false'" t-on-click="toggleOpen"><i class="fa fa-bars"/></button>
+                    <button type="button" title="Real colours of the buildings" aria-label="Real colours of the buildings" t-att-aria-pressed="state.natural ? 'true' : 'false'" t-on-click="toggleNatural"><i class="fa fa-picture-o"/></button>
                     <button type="button" title="Automatic rotation" aria-label="Automatic rotation" t-att-aria-pressed="state.turning ? 'true' : 'false'" t-on-click="toggleTurning"><i class="fa fa-refresh"/></button>
                     <button type="button" title="Zoom in" aria-label="Zoom in" t-on-click="() => this.zoom(0.75)"><i class="fa fa-plus"/></button>
                     <button type="button" title="Zoom out" aria-label="Zoom out" t-on-click="() => this.zoom(1.33)"><i class="fa fa-minus"/></button>

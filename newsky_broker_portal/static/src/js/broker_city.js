@@ -3,6 +3,7 @@
 import { _t } from "@web/core/l10n/translation";
 import { sprintf } from "@web/core/utils/strings";
 import { CityView } from "@newsky_dashboard/js/city_view";
+import { VIEW } from "@newsky_dashboard/js/giza";
 import { STOREY, readDimension, readScale, rgb } from "@newsky_dashboard/js/city_model";
 
 const AHEAD = 9; // how far the eye looks from a balcony
@@ -79,7 +80,7 @@ export class BrokerCity extends CityView {
         } else if (key === "match") {
             const found = units.map((u) => matchOf(u, this.props.wish));
             result = {
-                marks: found.map((plan) => (plan ? { color: "#00c896", glow: 0.45, beam: 0.75, spark: 0.3, group: 0 } : { color: "#3a435c", glow: 0, beam: 0, spark: 0, group: -1 })),
+                marks: found.map((plan) => (plan ? { color: "#00c896", glow: 0.45, beam: 0.75, spark: 0.3, group: 0 } : { color: "#6a645a", glow: 0, beam: 0, spark: 0, group: -1 })),
                 legend: [{ color: "#00c896", label: _t("Within the budget"), count: found.filter(Boolean).length, group: 0 }],
             };
         } else if (key === "type") {
@@ -91,7 +92,7 @@ export class BrokerCity extends CityView {
         }
         units.forEach((unit, i) => {
             if (unit.closed) {
-                result.marks[i] = { color: "#414a63", glow: 0, beam: 0, spark: 0, group: key === "state" ? 3 : -1 };
+                result.marks[i] = { color: "#5d584f", glow: 0, beam: 0, spark: 0, group: key === "state" ? 3 : -1 };
             }
         });
         return result;
@@ -102,7 +103,7 @@ export class BrokerCity extends CityView {
         if (this.marks && this.engine) {
             this.city.units.forEach((unit, i) => {
                 if (unit.closed) {
-                    this.wish.set(rgb("#414a63"), i * 7);
+                    this.wish.set(rgb("#5d584f"), i * 7);
                     this.wish.set([0, 0.35, 0.05, 0], i * 7 + 3);
                 }
             });
@@ -150,17 +151,43 @@ export class BrokerCity extends CityView {
                 return beside && ahead > 0 ? ahead : Infinity;
             }));
         };
-        const score = (side) => far(side) + (side[0] * out[0] + side[1] * out[1]) * 0.5;
+        // the pyramids are worth a shorter view
+        const score = (side) => far(side) + (side[0] * out[0] + side[1] * out[1]) * 0.5 + (side[0] * VIEW[0] + side[1] * VIEW[1]) * 14;
         return [[0, 1], [1, 0], [0, -1], [-1, 0]].reduce((a, b) => (score(b) > score(a) ? b : a));
     }
 
-    /** Stands on the balcony of the unit and looks out. */
+    /** How far the eye sees from a place before a building, in one direction. */
+    sees([x, y, z], az) {
+        const dx = Math.sin(az), dz = Math.cos(az);
+        return Math.min(60, ...this.city.buildings.flatMap((b) => (b.detached ? b.units.map((u) => ({ x: u.x, z: u.z, w: 1, d: 1, levels: 1 })) : [b]))
+            .filter((b) => 0.12 + b.levels * STOREY > y).map((b) => {
+                const over = (from, way, at, size) => [(at - size / 2 - from) / (way || 1e-6), (at + size / 2 - from) / (way || 1e-6)].sort((p, q) => p - q);
+                const [near, far] = over(x, dx, b.x, b.w + 0.2), [low, high] = over(z, dz, b.z, b.d + 0.2);
+                const enter = Math.max(near, low);
+                return enter <= Math.min(far, high) && enter > 0.05 ? enter : Infinity;
+            }));
+    }
+
+    /** Stands on the balcony of the unit and looks out: at the pyramids when nothing hides them. */
     lookFrom(unit) {
-        const side = unit.roof ? [0, 1] : this.openSide(unit);
-        this.spot = [unit.x + side[0] * 0.8, unit.y + (unit.roof ? 0.75 : 0.42), unit.z + side[1] * 0.8];
-        this.head = { az: Math.atan2(side[0], side[1]), pitch: unit.level > 1 ? -0.1 : 0 };
+        const side = unit.roof ? [0, -1] : this.openSide(unit), front = Math.atan2(side[0], side[1]), giza = Math.atan2(...VIEW);
+        const apart = (az) => Math.abs(Math.atan2(Math.sin(giza - az), Math.cos(giza - az)));
+        this.spot = [unit.x + side[0] * 0.82, unit.y + (unit.roof ? 0.75 : 0.42), unit.z + side[1] * 0.82];
+        const clear = (az) => [-0.42, -0.2, 0, 0.2, 0.42].reduce((sum, wide) => sum + Math.min(this.sees(this.spot, az + wide), 25), 0);
+        const best = [-0.9, -0.75, -0.6, -0.45, -0.3, -0.15, 0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9].map((turn) => front + turn)
+            .map((az) => ({ az, room: clear(az) - apart(az) * 16 })).reduce((p, q) => (q.room > p.room ? q : p));
+        this.head = { az: best.az, pitch: unit.level > 1 ? -0.03 : 0.03 };
         Object.assign(this.state, { looking: true, open: false, tip: null });
         this.wake();
+    }
+
+    // from a balcony the neighbours are houses, not figures
+    get natural() {
+        return this.state.looking || super.natural;
+    }
+
+    get looksAround() {
+        return Boolean(this.blend) !== this.state.looking;
     }
 
     lookAway() {
@@ -265,7 +292,7 @@ export class BrokerCity extends CityView {
     get tour() {
         const { compact, scene } = this.props, open = this.city.units.filter((u) => !u.closed && u.state === 0), steps = [];
         if (!open.length) {
-            return [{ time: 5, lens: "state", light: "night", go: () => this.frameAll(), text: scene.project }];
+            return [{ time: 5, lens: "state", light: "dusk", go: () => this.frameAll(), text: scene.project }];
         }
         const low = (key) => open.reduce((a, b) => ((key(b) || Infinity) < (key(a) || Infinity) ? b : a), open[0]);
         const top = (key) => open.reduce((a, b) => ((key(b) || 0) > (key(a) || 0) ? b : a), open[0]);
@@ -277,6 +304,7 @@ export class BrokerCity extends CityView {
             this.fly(unit.x, unit.y + 0.3, unit.z, dist);
             this.face(unit);
         };
+        steps.push(this.opening);
         steps.push({ time: 6.5, lens: "state", light: "dusk", go: all, text: sprintf(
             _t("%(project)s: %(count)s units ready for you, from %(price)s."), { project: scene.project, count: open.length, price: compact(low((u) => u.price).price) }) });
         if (this.city.zones.length > 1) {
@@ -291,7 +319,7 @@ export class BrokerCity extends CityView {
         }
         const easy = low((u) => u.monthly);
         if (easy.monthly) {
-            steps.push({ time: 6, lens: "monthly", light: "night", go: to(easy), text: sprintf(
+            steps.push({ time: 6, lens: "monthly", light: "dusk", go: to(easy), text: sprintf(
                 _t("The easiest installment: %(amount)s a month, unit %(unit)s."), { amount: compact(easy.monthly), unit: easy.code }) });
         }
         const wide = top((u) => u.area);

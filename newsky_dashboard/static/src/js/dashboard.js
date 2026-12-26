@@ -281,4 +281,4 @@ export class NewskyDashboard extends Component {
     }
 }
 
-registry.category("actions").add("newsky_dashboard", NewskyDashboard);
+registry.category("lazy_components").add("NewskyDashboard", NewskyDashboard);

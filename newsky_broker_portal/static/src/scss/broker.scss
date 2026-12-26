@@ -1,10 +1,10 @@
 // The page of the brokers: the city fills the screen, everything else floats on it.
-.nsb-body { margin: 0; overflow: hidden; background: #0a1030; }
+.nsb-body { margin: 0; overflow: hidden; background: #a08c6e; }
 .nsb.ns3-dashboard {
-    $glass: rgba(10, 16, 40, .72);
+    $glass: rgba(27, 24, 20, .9);
     $line: 1px solid rgba(255, 255, 255, .15);
-    $soft: #c6d1f0;
-    position: fixed; inset: 0; height: auto; overflow: hidden; background: #0a1030; color: #eef3ff; font-size: 1rem;
+    $soft: #d9cfbf;
+    position: fixed; inset: 0; height: auto; overflow: hidden; background: #a08c6e; color: #f8f4ec; font-size: 1rem;
 
     h2 { font-size: 1.2rem; font-weight: 700; color: inherit; }
     h3 { font-size: 1rem; font-weight: 700; color: inherit; margin: 1.1rem 0 .5rem; }
@@ -12,7 +12,7 @@
     button:disabled { opacity: .5; cursor: not-allowed; }
     .nsb-main {
         display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.7rem; padding: 0 1.2rem; border-radius: .95rem; font-weight: 700; color: #fff; white-space: nowrap;
-        background: linear-gradient(160deg, #C2410C, #BE185D); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 4px 0 #6B0A32; transition: transform .12s, box-shadow .12s;
+        background: #9C4A1F; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 4px 0 #5E2A0F; transition: transform .12s, box-shadow .12s;
         &:hover:not(:disabled) { filter: brightness(1.12); }
         &:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #6B0A32; }
     }
@@ -28,7 +28,7 @@
     .ns3-lenses, .ns3-legend, .nsb-top, .nsb-unit, .ns3-scene-tools { transition: opacity .35s, transform .35s; }
     .nsb-window {
         position: absolute; z-index: 5; inset-block-end: 5rem; inset-inline: 0; margin: 0 auto; width: fit-content; max-width: calc(100% - 1.5rem); display: flex; align-items: center; gap: 1.2rem; padding: .7rem .8rem .7rem 1.2rem;
-        border-radius: 1.3rem; background: $glass; border: $line; backdrop-filter: blur(16px); font-weight: 700;
+        border-radius: 1.3rem; background: $glass; border: $line; font-weight: 700;
         small { display: block; font-weight: 400; }
         button { min-height: 2.6rem; padding: 0 1rem; border-radius: 1rem; background: #2563EB; color: #fff; white-space: nowrap; }
     }
@@ -41,12 +41,12 @@
     // ── top bar ──
     .nsb-top {
         position: absolute; z-index: 6; inset-block-start: .9rem; inset-inline: 1rem; display: flex; align-items: center; gap: 1rem; padding: .5rem .6rem .5rem 1.1rem; border-radius: 1.3rem;
-        background: $glass; border: $line; backdrop-filter: blur(16px);
+        background: $glass; border: $line;
     }
     .nsb-brand { display: flex; align-items: center; gap: .8rem; min-width: 0; strong { font-size: 1.15rem; white-space: nowrap; } span { color: $soft; } select { max-width: 13rem; padding: .35rem .7rem; border-radius: .7rem; border: $line; color: #fff; background: #1b2550; } }
     .nsb-tabs {
         margin-inline: auto; display: flex; gap: .3rem;
-        button { display: flex; align-items: center; gap: .5rem; padding: .5rem 1rem; border-radius: .9rem; font-weight: 600; transition: background .15s; &:hover { background: rgba(255, 255, 255, .13); } &[aria-pressed="true"] { background: linear-gradient(120deg, #2563EB, #6425D0); } }
+        button { display: flex; align-items: center; gap: .5rem; padding: .5rem 1rem; border-radius: .9rem; font-weight: 600; transition: background .15s; &:hover { background: rgba(255, 255, 255, .13); } &[aria-pressed="true"] { background: #8A6230; } }
         b { min-width: 1.5rem; padding: 0 .4rem; border-radius: .8rem; background: rgba(255, 255, 255, .22); text-align: center; font-size: .82rem; line-height: 1.5rem; }
     }
     .nsb-user { display: flex; align-items: center; gap: .5rem; }
@@ -56,7 +56,7 @@
     .nsb-leave { position: absolute; z-index: 7; inset-block-start: 1rem; inset-inline-end: 1rem; padding: .6rem 1.1rem; border-radius: 1rem; background: $glass; border: $line; opacity: .55; &:hover, &:focus-visible { opacity: 1; } }
 
     // ── glass panels ──
-    .nsb-unit, .nsb-match, .nsb-panel { position: absolute; z-index: 5; background: $glass; border: $line; backdrop-filter: blur(20px); border-radius: 1.5rem; box-shadow: 0 24px 60px rgba(0, 0, 0, .45); }
+    .nsb-unit, .nsb-match, .nsb-panel { position: absolute; z-index: 5; background: $glass; border: $line; border-radius: 1.5rem; box-shadow: 0 24px 60px rgba(0, 0, 0, .45); }
     .nsb-unit {
         inset-block: 6rem 1rem; inset-inline-end: 1rem; width: 25rem; display: flex; flex-direction: column; animation: nsb-turn .6s cubic-bezier(.2, .8, .2, 1) both; transform-origin: center;
         > header { display: flex; justify-content: space-between; gap: .8rem; padding: 1.1rem 1.2rem .7rem; }
@@ -99,7 +99,7 @@
         li { display: flex; align-items: center; gap: .8rem; padding: .75rem .9rem; border-radius: 1.1rem; background: rgba(255, 255, 255, .08); > div { flex: 1; min-width: 0; } strong, small { display: block; } }
         em { font-style: normal; font-size: .82rem; font-weight: 600; padding: .2rem .7rem; border-radius: 1rem; background: #475569; text-align: center; &.is-protected, &.is-held { background: #0B625B; } &.is-waiting { background: #974407; } &.is-won { background: #1D4ED8; } }
     }
-    .nsb-avatar { flex: none; width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border-radius: .9rem; font-weight: 700; color: #fff; background: linear-gradient(160deg, #7C3AED, #1D4ED8); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 3px 0 #15367F; text-align: center; }
+    .nsb-avatar { flex: none; width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border-radius: .9rem; font-weight: 700; color: #fff; background: #8A6230; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 3px 0 #15367F; text-align: center; }
     .nsb-left { display: block; height: .3rem; margin-top: .4rem; border-radius: .2rem; background: rgba(255, 255, 255, .15); b { display: block; height: 100%; border-radius: inherit; background: #00c896; } }
     .nsb-hint { margin-top: .6rem; font-size: .9rem; color: $soft; }
     .nsb-none { padding: 2.5rem 1rem; text-align: center; color: $soft; }
@@ -107,10 +107,10 @@
 
     // ── over everything ──
     .nsb-dock {
-        position: absolute; z-index: 6; inset-block-end: 4.6rem; inset-inline-start: 17rem; display: flex; align-items: center; gap: .6rem; padding: .5rem .6rem .5rem .9rem; border-radius: 1.2rem; background: $glass; border: $line; backdrop-filter: blur(16px); animation: ns3-rise .4s both;
+        position: absolute; z-index: 6; inset-block-end: 4.6rem; inset-inline-start: 17rem; display: flex; align-items: center; gap: .6rem; padding: .5rem .6rem .5rem .9rem; border-radius: 1.2rem; background: $glass; border: $line; animation: ns3-rise .4s both;
         span { display: flex; align-items: center; gap: .4rem; padding: .3rem .8rem; border-radius: .8rem; background: rgba(255, 255, 255, .14); font-weight: 700; }
     }
-    .nsb-cover { position: absolute; z-index: 9; inset: 0; display: grid; place-items: center; padding: 1rem; overflow-y: auto; background: rgba(4, 7, 22, .66); backdrop-filter: blur(6px); }
+    .nsb-cover { position: absolute; z-index: 9; inset: 0; display: grid; place-items: center; padding: 1rem; overflow-y: auto; background: rgba(18, 15, 12, .78); }
     .nsb-sheet, .nsb-compare {
         width: 28rem; max-width: 100%; padding: 1.4rem; border-radius: 1.6rem; background: #141d45; border: $line; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); animation: nsb-turn .5s cubic-bezier(.2, .8, .2, 1) both;
         header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
@@ -125,7 +125,7 @@
         .is-best { background: #0B625B; i { color: #ffdc7a; } }
     }
     .nsb-toasts { position: absolute; z-index: 12; inset-block-start: 6rem; inset-inline: 0; margin: 0 auto; width: fit-content; max-width: calc(100% - 2rem); display: grid; gap: .5rem; p { padding: .8rem 1.3rem; border-radius: 1rem; font-weight: 600; background: #106B32; box-shadow: 0 14px 34px rgba(0, 0, 0, .5); animation: ns3-rise .4s both; &.is-warn { background: #A83508; } } }
-    .nsb-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7rem; padding: 2rem; text-align: center; background: radial-gradient(60rem 30rem at 50% 110%, #1f4b8f, transparent 65%), #0a1030; i { font-size: 3.5rem; color: $soft; } p { font-size: 1.3rem; font-weight: 700; } }
+    .nsb-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7rem; padding: 2rem; text-align: center; background: #221e19; i { font-size: 3.5rem; color: $soft; } p { font-size: 1.3rem; font-weight: 700; } }
 
     // ── in front of the client: only the city and the unit ──
     &.is-showing { .nsb-top, .ns3-legend, .nsb-dock, .nsb-preview { opacity: 0; pointer-events: none; } .nsb-unit { inset-block-start: 4.5rem; footer .nsb-main { display: none; } } .ns3-lenses { inset-block-start: 1rem; } }

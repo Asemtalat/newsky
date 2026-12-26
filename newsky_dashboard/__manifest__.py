@@ -1,7 +1,7 @@
 {
     'name': 'NewSky Real Estate Dashboard',
     'summary': 'Live 3D dashboard of the projects, units, contracts, collections, cheques and sales pipeline',
-    'version': '19.0.2.0.0',
+    'version': '19.0.3.0.0',
     'category': 'Hidden',
     'author': 'OCTA TECH',
     'license': 'LGPL-3',
@@ -11,12 +11,18 @@
     ],
     'assets': {
         'web.assets_backend': [
+            'newsky_dashboard/static/src/loader.js',
+        ],
+        # fetched when the dashboard is opened
+        'newsky_dashboard.assets_dashboard': [
+            ('include', 'web._assets_helpers'),
+            ('include', 'web._assets_backend_helpers'),
+            'web/static/src/scss/pre_variables.scss',
+            'web/static/lib/bootstrap/scss/_variables.scss',
+            'web/static/lib/bootstrap/scss/_variables-dark.scss',
+            'web/static/lib/bootstrap/scss/_maps.scss',
             'newsky_dashboard/static/src/scss/dashboard.scss',
-            'newsky_dashboard/static/src/js/project_scene.js',
-            'newsky_dashboard/static/src/js/city_engine.js',
-            'newsky_dashboard/static/src/js/city_model.js',
-            'newsky_dashboard/static/src/js/city_view.js',
-            'newsky_dashboard/static/src/js/dashboard.js',
+            'newsky_dashboard/static/src/js/*.js',
             'newsky_dashboard/static/src/xml/dashboard.xml',
         ],
     },

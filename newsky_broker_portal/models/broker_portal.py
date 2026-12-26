@@ -59,7 +59,7 @@ class BrokerPortal(models.AbstractModel):
         project = projects.filtered(lambda p: p.id == project_id) or projects[:1]
         currency = self.env.company.sudo().currency_id
         return {
-            'broker': broker.display_name,
+            'broker': broker.display_name or '',
             'company': self.env.company.sudo().name,
             'currency_id': currency.id,
             'project_id': project.id,

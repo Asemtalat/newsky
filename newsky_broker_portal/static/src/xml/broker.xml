@@ -20,7 +20,7 @@
                 <t t-call="newsky_dashboard.CityTools"/>
                 <t t-call="newsky_dashboard.CityCaption"/>
                 <div t-if="state.looking and state.unit" class="nsb-window" role="status">
-                    <span>The view from <bdi t-esc="state.unit.code"/><small>Drag to look around. The surroundings are illustrative.</small></span>
+                    <span>The view from <bdi t-esc="state.unit.code"/><small>Drag to look around. The surroundings are illustrative and the distances are shortened.</small></span>
                     <button type="button" t-on-click="() => this.lookAway()"><i class="fa fa-reply"/> Back to the city</button>
                 </div>
                 <div t-if="state.tip and !state.unit" t-attf-class="ns3-scene-tip {{state.tip.below ? 'is-below' : ''}}" t-attf-style="left:{{state.tip.left}}px;top:{{state.tip.top}}px">

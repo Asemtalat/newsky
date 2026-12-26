@@ -1089,3 +1089,15 @@ msgstr "بقيمة"
 #: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
 msgid "· Amounts in"
 msgstr "· المبالغ بعملة"
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/js/city_view.js:0
+msgid "In Giza, facing the pyramids and the Grand Egyptian Museum."
+msgstr "في الجيزة، أمام الأهرامات والمتحف المصري الكبير."
+
+#. module: newsky_dashboard
+#. odoo-javascript
+#: code:addons/newsky_dashboard/static/src/xml/dashboard.xml:0
+msgid "Real colours of the buildings"
+msgstr "الألوان الحقيقية للمباني"

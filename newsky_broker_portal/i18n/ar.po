@@ -365,8 +365,8 @@ msgstr "المقدم حتى"
 #. module: newsky_broker_portal
 #. odoo-javascript
 #: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
-msgid "Drag to look around. The surroundings are illustrative."
-msgstr "اسحب لتنظر حولك. البيئة المحيطة للتوضيح فقط."
+msgid "Drag to look around. The surroundings are illustrative and the distances are shortened."
+msgstr "اسحب لتنظر حولك. البيئة المحيطة للتوضيح والمسافات مقرّبة."
 
 #. module: newsky_broker_portal
 #. odoo-javascript
@@ -1356,3 +1356,9 @@ msgstr "أو عميل جديد"
 #: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
 msgid "units fit the budget"
 msgstr "وحدة تناسب الميزانية"
+
+#. module: newsky_broker_portal
+#. odoo-javascript
+#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+msgid ", "
+msgstr "، "

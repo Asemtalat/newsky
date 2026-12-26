@@ -1,7 +1,7 @@
 {
     'name': 'NewSky Broker Portal',
     'summary': 'Brokers see the units opened to them in a living 3D city, register their clients and ask for holds',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Sales',
     'author': 'OCTA TECH',
     'license': 'LGPL-3',
@@ -28,6 +28,7 @@
             'web/static/src/libs/fontawesome/css/font-awesome.css',
             ('include', 'web._assets_core'),
             'newsky_dashboard/static/src/js/project_scene.js',
+            'newsky_dashboard/static/src/js/giza.js',
             'newsky_dashboard/static/src/js/city_engine.js',
             'newsky_dashboard/static/src/js/city_model.js',
             'newsky_dashboard/static/src/js/city_view.js',

@@ -4,9 +4,11 @@ import { _t } from "@web/core/l10n/translation";
 import { sprintf } from "@web/core/utils/strings";
 import { ProjectScene } from "./project_scene";
 import { Engine, STRIDE, apply } from "./city_engine";
-import { STOREY, buildSurroundings, dimensions, driveCars, planCity, readDimension, rgb, writeUnits } from "./city_model";
+import { VIEW } from "./giza";
+import { STOREY, buildSurroundings, dimensions, driveCars, flyBirds, planCity, readDimension, rgb, writeUnits } from "./city_model";
 
-const WATER = -0.5;
+const REST = 60000; // without anybody moving the mouse, in milliseconds
+const FACING = Math.atan2(-VIEW[0], -VIEW[1]); // from here the camera sees the pyramids behind the project
 const REPLAY = 11; // seconds needed to play all the sales again
 const LIGHTS = [
     { key: "night", icon: "fa-moon-o", value: 1 },
@@ -18,7 +20,7 @@ const DAY = 86400000;
 const dayOf = (iso) => Math.round(Date.parse(`${iso}T00:00:00Z`) / DAY);
 const isoOf = (day) => new Date(day * DAY).toISOString().slice(0, 10);
 
-/** The project as a living city. Nine dimensions of the data colour it, time can be played again, a tour explains it. */
+/** The project in its real place, facing the plateau of Giza. Nine dimensions of the data colour it, time can be played again, a tour explains it. */
 export class CityView extends Component {
     static template = "newsky_dashboard.CityView";
     static components = { ProjectScene };
@@ -39,20 +41,28 @@ export class CityView extends Component {
         this.tags = useRef("tags");
         this.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         this.state = useState({
-            simple: false, lens: "state", legend: [], group: null, unit: null, tip: null, light: "night", open: false, turning: !this.reduced,
+            simple: false, lens: "state", legend: [], group: null, unit: null, tip: null, light: "dusk", open: false, natural: false, turning: !this.reduced,
             playing: false, day: 0, sold: 0, value: 0, step: -1, caption: "", full: false,
         });
-        this.camera = { az: 0.5, pol: 1.25, dist: 60, x: 0, y: 1, z: 0 };
+        this.camera = { az: FACING, pol: 1.25, dist: 60, x: 0, y: 1, z: 0 };
         this.goal = { ...this.camera };
         this.pointers = new Map();
         this.time = 0;
         this.frames = [];
+        this.smooth = this.raised = 0;
         this.visible = true;
-        this.mirrored = true;
         this.wake = () => {
             if (!this.frame && !this.gone && this.engine && this.visible && !document.hidden) {
                 this.last = 0;
+                this.stirred = performance.now();
                 this.frame = requestAnimationFrame((t) => this.tick(t));
+            }
+        };
+        // nobody at the screen: the picture rests, and the computer with it
+        this.stir = () => {
+            this.stirred = performance.now();
+            if (!this.frame && !this.calm) {
+                this.wake();
             }
         };
         this.onKey = (ev) => ev.key === "Escape" && this.state.step >= 0 && this.stopTour();
@@ -75,7 +85,9 @@ export class CityView extends Component {
             this.canvas.el.addEventListener("webglcontextlost", this.lost);
             this.onWheel = (ev) => this.wheel(ev);
             this.canvas.el.addEventListener("wheel", this.onWheel, { passive: false });
-            this.engine.night = this.reduced ? 1 : 0.3;
+            this.engine.night = 0.42;
+            this.calm = this.engine.weak;
+            document.addEventListener("pointermove", this.stir, { passive: true });
             this.build();
             this.resizeObserver = new ResizeObserver(() => {
                 this.frameAll(true);
@@ -110,6 +122,7 @@ export class CityView extends Component {
             document.removeEventListener("visibilitychange", this.wake);
             document.removeEventListener("fullscreenchange", this.onFull);
             document.removeEventListener("keydown", this.onKey);
+            document.removeEventListener("pointermove", this.stir);
             this.engine && this.engine.destroy();
         });
     }
@@ -122,21 +135,21 @@ export class CityView extends Component {
         this.city = planCity(scene);
         this.measured = 0;
         const units = this.city.units, engine = this.engine;
-        const still = buildSurroundings(this.city);
-        this.ring = still.ring;
+        const still = this.still = buildSurroundings(this.city);
         engine.reach = this.city.reach;
-        engine.setBatch("solid", "box", "solid", still.solid);
-        engine.setBatch("balls", "ball", "solid", still.balls);
-        engine.setBatch("far", "box", "far", still.far);
-        engine.setBatch("pools", "box", "light", still.light);
+        engine.setShape("land", still.land);
+        still.land = null;
+        for (const batch of still.batches) {
+            engine.setBatch(...batch);
+        }
+        still.batches = null;
         this.walls = new Float32Array(units.length * STRIDE);
         this.roofs = new Float32Array(units.filter((u) => u.roof).length * STRIDE);
         this.look = new Float32Array(units.length * 7);
         this.wish = new Float32Array(units.length * 7);
         this.flash = new Float32Array(units.length);
         this.settled = false;
-        this.time = this.reduced || again ? 100 : 0;
-        this.landed = Math.max(0, ...units.map((u) => u.delay)) + 1.2;
+        this.time = again ? this.time : 100;
         const signed = units.filter((u) => u.signed).map((u) => u.signed).sort();
         const today = dayOf(scene.today);
         this.span = signed.length ? [Math.min(dayOf(signed[0].slice(0, 8) + "01"), today - 30), today] : null;
@@ -160,9 +173,12 @@ export class CityView extends Component {
         if (!again) {
             this.frameAll();
             Object.assign(this.camera, this.goal);
-            if (!this.reduced) {
-                // comes down from the sky
-                Object.assign(this.camera, { pol: 0.35, dist: this.goal.dist * 2.1, az: this.goal.az - 1.5 });
+            if (!this.reduced && !this.calm && !sessionStorage.getItem("newsky_flight")) {
+                sessionStorage.setItem("newsky_flight", "1");
+                // the first picture is a flight: from the plateau, over the desert road, to the project
+                const far = this.city.reach;
+                this.flight = { time: 0, from: { az: FACING + 0.55, pol: 1.4, dist: far * 3.4, x: VIEW[0] * far * 7.2, y: far * 0.42, z: VIEW[1] * far * 7.2 } };
+                Object.assign(this.camera, this.flight.from);
             }
         }
         this.marks = null;
@@ -187,7 +203,8 @@ export class CityView extends Component {
     /** Where the eye is and what it looks at. */
     viewpoint(c) {
         const flat = Math.sin(c.pol) * c.dist;
-        return { eye: [c.x + Math.sin(c.az) * flat, Math.max(c.y + Math.cos(c.pol) * c.dist, 0.4), c.z + Math.cos(c.az) * flat], target: [c.x, c.y, c.z] };
+        const x = c.x + Math.sin(c.az) * flat, z = c.z + Math.cos(c.az) * flat;
+        return { eye: [x, Math.max(c.y + Math.cos(c.pol) * c.dist, this.still.site.ground(x, z) + 0.6), z], target: [c.x, c.y, c.z] };
     }
 
     get hero() {
@@ -236,11 +253,6 @@ export class CityView extends Component {
         }
         const sparks = [];
         const add = (x, y, z, color, high) => sparks.push(x, y, z, Math.random(), ...color, high);
-        for (const zone of this.city.zones) {
-            for (let i = 0; i < Math.min(26, zone.w * zone.d * 0.7); i++) {
-                add(zone.x + (Math.random() - 0.5) * zone.w, 0.1, zone.z + (Math.random() - 0.5) * zone.d, [0.9, 0.75, 0.3], 1.3);
-            }
-        }
         this.city.units.forEach((unit, i) => {
             for (let n = 0; n < marks[i].spark * 14; n++) {
                 add(unit.x + (Math.random() - 0.5) * 0.9, unit.place.levels * STOREY, unit.z + (Math.random() - 0.5) * 0.9, [1.5, 1.05, 0.25], 3.5);
@@ -256,7 +268,7 @@ export class CityView extends Component {
         if (!this.marks || !this.engine) {
             return;
         }
-        const lit = [0.12, 0.5, 0.82, 0.03];
+        const lit = [0.14, 0.4, 0.62, 0.04]; // people live in what is sold
         this.city.units.forEach((unit, i) => {
             const mark = this.marks[i], at = i * 7;
             const away = (this.props.highlight >= 0 && unit.state !== this.props.highlight)
@@ -325,6 +337,16 @@ export class CityView extends Component {
         this.wake();
     }
 
+    /** The buildings as they will be, or painted with the data. */
+    toggleNatural() {
+        this.state.natural = !this.state.natural;
+        this.wake();
+    }
+
+    get natural() {
+        return this.state.natural;
+    }
+
     toggleTurning() {
         this.state.turning = !this.state.turning;
         this.wake();
@@ -362,11 +384,12 @@ export class CityView extends Component {
             return;
         }
         this.near = false;
-        Object.assign(this.goal, { dist, x: 0, y: high * 0.4, z: 0, pol: 1.24 });
+        Object.assign(this.goal, { dist, x: 0, y: high * 0.45, z: 0, pol: 1.385 });
     }
 
-    fly(x, y, z, dist, pol = 1.15) {
+    fly(x, y, z, dist, pol = 1.27) {
         this.near = true;
+        this.flight = null;
         Object.assign(this.goal, { x, y, z, dist: Math.min(dist, this.city.reach * 3), pol });
         this.wake();
     }
@@ -381,6 +404,7 @@ export class CityView extends Component {
 
     zoom(factor) {
         this.near = true;
+        this.flight = null;
         this.goal.dist = clamp(this.goal.dist * factor, 3.5, this.city.reach * 5.5);
         this.wake();
     }
@@ -390,7 +414,24 @@ export class CityView extends Component {
         this.closeUnit();
         this.near = false;
         this.frameAll();
+        this.home();
         this.wake();
+    }
+
+    /** Turns until the pyramids stand behind the project, the short way round. */
+    home() {
+        const turn = Math.PI * 2;
+        this.goal.az += ((((FACING - this.goal.az) % turn) + turn * 1.5) % turn) - Math.PI;
+    }
+
+    /** The place of the project, which is worth more than any number. */
+    get opening() {
+        return { time: 6.5, lens: "state", light: "day", text: _t("In Giza, facing the pyramids and the Grand Egyptian Museum."), go: () => {
+            this.near = false;
+            this.frameAll();
+            this.home();
+            Object.assign(this.goal, { pol: 1.45, dist: this.goal.dist * 0.92, y: this.city.high * 0.62 });
+        } };
     }
 
     wheel(ev) {
@@ -408,21 +449,40 @@ export class CityView extends Component {
         if (!this.engine || this.gone) {
             return;
         }
+        const again = () => (this.frame = requestAnimationFrame((t) => this.tick(t)));
+        try {
+            if (!this.engine.prepare()) {
+                again();
+                return;
+            }
+        } catch (error) {
+            console.warn("NewSky dashboard: the 3D city could not start, the simple model is used.", error);
+            this.engine = null;
+            this.state.simple = true;
+            return;
+        }
+        // full speed while something is moved by hand, thirty pictures a second for the life around it
+        const rush = Boolean(this.pointers.size || this.flight || !this.settled || this.apart > 0.02);
+        if (!rush && this.last && now - this.last < 29) {
+            again();
+            return;
+        }
         const real = this.last ? (now - this.last) / 1000 : 0.016;
         this.last = now;
         const dt = Math.min(real, 0.1), engine = this.engine;
         this.time += dt;
         engine.time = this.time;
-        this.measure(real);
+        this.measure(real, rush);
         engine.resize();
 
         // light and storeys move to where they were asked to be
         const night = LIGHTS.find((l) => l.key === this.state.light).value, open = this.state.open ? 0.78 : 0;
-        const before = engine.night + engine.explode * 10;
+        const before = engine.night + engine.explode * 10 + engine.tint * 100;
         const ease = (from, to, speed) => (this.reduced ? to : Math.abs(to - from) < 0.0004 ? to : from + (to - from) * (1 - Math.exp(-dt * speed)));
         engine.night = ease(engine.night, night, 0.9);
         engine.explode = ease(engine.explode, open, 3);
-        const moved = before !== engine.night + engine.explode * 10;
+        engine.tint = ease(engine.tint, this.natural ? 0 : 1, 2.4);
+        const moved = before !== engine.night + engine.explode * 10 + engine.tint * 100;
 
         if (this.state.playing) {
             const day = Math.round(this.state.day);
@@ -456,21 +516,33 @@ export class CityView extends Component {
             const shown = flashing ? this.look.map((v, i) => (i % 7 === 3 ? v + this.flash[(i / 7) | 0] * 1.6 : v)) : this.look;
             writeUnits(this.city.units, shown, this.walls, this.roofs);
             engine.setBatch("walls", "box", "solid", this.walls);
-            engine.setBatch("roofs", "roof", "solid", this.roofs);
+            engine.setBatch("roofs", "box", "solid", this.roofs);
             this.writeBeams();
             this.flashed = flashing;
         }
-        engine.setBatch("cars", "box", "solid", driveCars(this.ring, this.time));
+        engine.setBatch("cars", "box", "solid", driveCars(this.still, this.time));
+        engine.setBatch("birds", "bird", "far", flyBirds(this.city, engine.night > 0.7 ? -1e3 : this.time));
 
         // camera
         const c = this.camera, g = this.goal, touring = this.state.step >= 0;
         if (this.state.turning && !this.pointers.size && !this.hover) {
-            g.az += dt * (touring ? 0.11 : 0.055);
+            // a slow swing that never leaves the plateau out of the picture for long
+            g.az += dt * (touring ? 0.045 : 0.026) * Math.cos((this.time - 100) * 0.09);
         }
         const speed = this.pointers.size ? 14 : touring ? 1.1 : 2.3;
-        for (const key of Object.keys(c)) {
-            c[key] = ease(c[key], g[key], speed);
+        if (this.flight) {
+            this.flight.time += dt / 5.5;
+            const t = Math.min(this.flight.time, 1), part = t * t * t * (t * (t * 6 - 15) + 10);
+            for (const key of Object.keys(c)) {
+                c[key] = this.flight.from[key] + (g[key] - this.flight.from[key]) * part;
+            }
+            this.flight = t < 1 ? this.flight : null;
+        } else {
+            for (const key of Object.keys(c)) {
+                c[key] = ease(c[key], g[key], speed);
+            }
         }
+        this.apart = Math.abs(g.az - c.az) + Math.abs(g.pol - c.pol) + Math.abs(g.dist / c.dist - 1) + (Math.abs(g.x - c.x) + Math.abs(g.y - c.y) + Math.abs(g.z - c.z)) / c.dist;
         const { eye, target } = this.viewpoint(c, dt);
         if (this.time > (this.measured || 0) + 0.25 || !this.shift) {
             this.measured = this.time;
@@ -478,29 +550,39 @@ export class CityView extends Component {
         }
         this.shift = (this.shift || this.room).map((v, i) => ease(v, this.room[i], 3));
         engine.setCamera(eye, target, this.shift);
-        engine.render({ shadows: true, water: { level: WATER, mirrored: this.mirrored } });
+        engine.render({ shadows: true });
+        if (!this.drawn) {
+            this.drawn = true;
+            this.canvas.el.classList.add("is-drawn");
+        }
         this.placeTags();
-        if (!this.reduced || !this.settled || moved || this.pointers.size) {
-            this.frame = this.visible && !document.hidden ? requestAnimationFrame((t) => this.tick(t)) : null;
+        const alive = !this.reduced && !this.calm && now - this.stirred < REST;
+        if (this.visible && !document.hidden && (alive || rush || moved || this.apart > 0.004 || this.state.step >= 0 || this.state.playing || this.looksAround)) {
+            again();
         }
     }
 
     /** A slow machine gets a simpler picture instead of a jerky one. */
-    measure(seconds) {
+    measure(seconds, rush) {
         if (seconds > 0.25) { // the window is hidden, not slow
             return;
         }
-        this.frames.push(seconds);
-        if (this.frames.length < 50) {
+        this.frames.push(seconds - (rush ? 0.016 : 0.033));
+        if (this.frames.length < 24) {
             return;
         }
-        const middle = this.frames.sort((a, b) => a - b)[25];
+        const late = this.frames.sort((a, b) => a - b)[12];
         this.frames = [];
-        if (middle > 0.03 && this.engine.quality > 0.5) {
-            if (this.engine.quality < 0.8) {
-                this.mirrored = false;
-            }
-            this.engine.quality = Math.max(0.5, this.engine.quality - 0.25);
+        if (late > 0.010) {
+            // still slow with the simplest picture: it only moves when asked to
+            this.calm = this.calm || this.engine.quality <= 0.5;
+            this.engine.quality = Math.max(0.5, this.engine.quality - (late > 0.03 ? 0.35 : 0.2));
+            this.smooth = 0;
+        } else if (late < 0.003 && this.engine.quality < 1 && !this.engine.weak && ++this.smooth > 6 && this.raised < 3) {
+            // it was slow for a moment only
+            this.raised++;
+            this.smooth = 0;
+            this.engine.quality = Math.min(1, this.engine.quality + 0.25);
         }
     }
 
@@ -513,14 +595,14 @@ export class CityView extends Component {
             }
             const place = unit.place;
             data.push(unit.x, 0.14 + place.levels * STOREY + (unit.roof ? 0.4 : 0), unit.z, 7, 0.34, 1.2 + power * 3.6, 0.34, 0,
-                this.look[at] * 1.1 + 0.02, this.look[at + 1] * 1.1 + 0.02, this.look[at + 2] * 1.1 + 0.02, Math.min(power, 1.4) * 0.6,
-                place.levels - 1, -100, 0, 0);
+                this.look[at] * 1.1 + 0.02, this.look[at + 1] * 1.1 + 0.02, this.look[at + 2] * 1.1 + 0.02, Math.min(power, 1.4) * 0.5,
+                place.levels - 1, 0, 0, 0);
         });
         const chosen = this.state.unit;
         if (chosen) {
             const size = chosen.roof ? 2.6 : Math.max(chosen.place.w, chosen.place.d) + 2.2;
             const [x, z] = chosen.roof ? [chosen.x, chosen.z] : [chosen.place.x, chosen.place.z];
-            data.push(x, 0.125, z, 9, size, 0.002, size, 0, 0.35, 0.85, 1.6, 1.5, 0, -100, 0, 0);
+            data.push(x, 0.125, z, 9, size, 0.002, size, 0, 1, 0.78, 0.42, 1.2, 0, 0, 0, 0);
         }
         this.engine.setBatch("beams", "box", "light", new Float32Array(data));
     }
@@ -533,7 +615,7 @@ export class CityView extends Component {
             }
             const y = 0.12 + b.levels * STOREY + (b.levels - 1) * this.engine.explode + (b.detached ? 0.9 : 1.15);
             const [x, up, , w] = apply(this.engine.view, [b.x, y, b.z]);
-            const shown = w > 0 && Math.abs(x) < 1 && Math.abs(up) < 1 && this.time > b.delay + b.levels * 0.16;
+            const shown = w > 0 && Math.abs(x) < 1 && Math.abs(up) < 1 && !this.flight;
             b.tag.style.opacity = shown ? 1 : 0;
             b.tag.style.pointerEvents = shown ? "" : "none";
             b.tag.style.transform = `translate(${((x + 1) / 2) * width}px, ${((1 - up) / 2) * height}px) translate(-50%, -50%) scale(${clamp(26 / w, 0.75, 1.15)})`;
@@ -569,6 +651,9 @@ export class CityView extends Component {
     }
 
     onPointerDown(ev) {
+        if (this.flight) { // the visitor takes over
+            this.flight = null;
+        }
         this.canvas.el.setPointerCapture(ev.pointerId);
         this.pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
         this.moved = this.pointers.size > 1 ? this.moved : 0;
@@ -655,7 +740,7 @@ export class CityView extends Component {
     choose(unit) {
         this.state.unit = unit;
         this.state.tip = null;
-        this.fly(unit.x, unit.y + unit.level * (this.state.open ? 0.78 : 0) + 0.2, unit.z, 11.5, 1.2);
+        this.fly(unit.x, unit.y + unit.level * (this.state.open ? 0.78 : 0) + 0.2, unit.z, 11.5, 1.3);
         this.face(unit);
         this.aim();
     }
@@ -716,7 +801,8 @@ export class CityView extends Component {
             this.fly(unit.x, unit.y + 0.3, unit.z, 12);
             this.face(unit);
         };
-        steps.push({ time: 6.5, lens: "state", light: "night", go: all, text: sprintf(
+        steps.push(this.opening);
+        steps.push({ time: 6.5, lens: "state", light: "dusk", go: all, text: sprintf(
             _t("%(project)s: %(count)s units worth %(value)s, %(rate)s of them sold."),
             { project: this.props.scene.project, count: units.length, value: compact(units.reduce((s, u) => s + u.price, 0)),
               rate: `${Math.round((sold.length / units.length) * 100)}%` }) });
@@ -726,7 +812,7 @@ export class CityView extends Component {
                 return { zone, count: inside.filter((u) => u.state === 2).length, total: inside.length };
             });
             const top = best(rates, (r) => r.count / r.total);
-            steps.push({ time: 6, lens: "state", light: "night", go: () => this.fly(top.zone.x, 1, top.zone.z, Math.max(top.zone.w, top.zone.d) * 2.1), text: sprintf(
+            steps.push({ time: 6, lens: "state", light: "dusk", go: () => this.fly(top.zone.x, 1, top.zone.z, Math.max(top.zone.w, top.zone.d) * 2.1), text: sprintf(
                 _t("Best-selling zone: %(zone)s, %(sold)s of %(total)s units sold."), { zone: top.zone.name, sold: top.count, total: top.total }) });
         }
         if (known.includes("time")) {
@@ -741,13 +827,13 @@ export class CityView extends Component {
         // nothing to say when several units share the first place
         if (known.includes("demand") && asked > 1 && units.filter((u) => u.demand === asked).length === 1) {
             const top = best(units, (u) => u.demand);
-            steps.push({ time: 6, lens: "demand", light: "night", go: to(top), text: sprintf(
+            steps.push({ time: 6, lens: "demand", light: "dusk", go: to(top), text: sprintf(
                 _t("The unit customers ask for most: %(unit)s, with %(count)s requests."), { unit: top.code, count: top.demand }) });
         }
         if (known.includes("late") && units.some((u) => u.late)) {
             const places = this.city.buildings.map((b) => ({ b, late: b.units.reduce((s, u) => s + (u.late || 0), 0) }));
             const top = best(places, (p) => p.late);
-            steps.push({ time: 6.5, lens: "late", light: "night", go: () => this.fly(top.b.x, top.b.levels * 0.25, top.b.z, 9 + top.b.levels), text: sprintf(
+            steps.push({ time: 6.5, lens: "late", light: "dusk", go: () => this.fly(top.b.x, top.b.levels * 0.25, top.b.z, 9 + top.b.levels), text: sprintf(
                 _t("Most of the overdue money is in building %(building)s: %(amount)s."), { building: top.b.name, amount: compact(top.late) }) });
         }
         if (sale.length) {
@@ -798,7 +884,7 @@ export class CityView extends Component {
 
     stopTour() {
         if (this.state.step >= 0) {
-            Object.assign(this.state, { step: -1, caption: "", open: false, group: null, playing: false, light: "night" });
+            Object.assign(this.state, { step: -1, caption: "", open: false, group: null, playing: false, light: "dusk" });
         }
     }
 }
