@@ -16,28 +16,34 @@
                         </button>
                     </div>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="status" widget="badge" class="float-end" invisible="not id or not active" decoration-success="status == 'open'" decoration-info="status == 'planned'" decoration-muted="status == 'ended'"/>
                     <field name="active" invisible="1"/>
                     <div class="oe_title"><label for="name"/><h1><field name="name" placeholder="e.g. Zone 1 for all brokers"/></h1></div>
+                    <field name="inventory" widget="re_inventory" nolabel="1" invisible="not id"/>
                     <group>
-                        <group string="What is open">
+                        <group name="opening_scope" string="What Is Open" class="ns-card ns-card-blue">
                             <field name="project_id" options="{'no_create': True}"/>
                             <field name="scope" widget="radio"/>
                             <field name="phase_ids" widget="many2many_tags" options="{'no_create': True}" invisible="scope != 'phase'" required="scope == 'phase'"/>
                             <field name="building_ids" widget="many2many_tags" options="{'no_create': True}" invisible="scope != 'building'" required="scope == 'building'"/>
                         </group>
-                        <group string="For whom and when">
+                        <group name="opening_brokers" string="For Whom and When" class="ns-card ns-card-violet">
                             <field name="broker_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="Every broker"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
                             <field name="date_from"/>
                             <field name="date_to" placeholder="No end"/>
-                            <field name="user_id"/>
                         </group>
                     </group>
-                    <field name="unit_ids" invisible="scope != 'unit'">
-                        <list>
-                            <field name="name"/><field name="phase_no"/><field name="unit_type_id"/><field name="total_Area"/>
-                            <field name="list_price"/><field name="state" widget="badge"/>
-                        </list>
-                    </field>
+                    <div invisible="scope != 'unit'">
+                        <separator string="Selected Units"/>
+                        <field name="unit_ids" nolabel="1">
+                            <list>
+                                <field name="name"/><field name="phase_no"/><field name="unit_type_id"/><field name="total_Area"/>
+                                <field name="list_price"/>
+                                <field name="state" widget="badge" decoration-success="state == 'sale'" decoration-warning="state in ('hold', 'pending')" decoration-info="state in ('booked', 'contract', 'deal', 'sold')"/>
+                            </list>
+                        </field>
+                    </div>
                 </sheet>
                 <chatter/>
             </form>
@@ -47,11 +53,39 @@
         <field name="name">broker.opening.list</field>
         <field name="model">broker.opening</field>
         <field name="arch" type="xml">
-            <list>
-                <field name="name"/><field name="project_id"/><field name="scope"/>
+            <list decoration-muted="status == 'ended'">
+                <field name="name" decoration-bf="1"/><field name="project_id"/><field name="scope" widget="badge"/>
                 <field name="broker_ids" widget="many2many_tags"/><field name="date_from"/><field name="date_to"/>
                 <field name="user_id" widget="many2one_avatar_user"/><field name="open_count"/>
+                <field name="status" widget="badge" decoration-success="status == 'open'" decoration-info="status == 'planned'" decoration-muted="status == 'ended'"/>
             </list>
+        </field>
+    </record>
+    <record id="broker_opening_kanban" model="ir.ui.view">
+        <field name="name">broker.opening.kanban</field>
+        <field name="model">broker.opening</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="card" class="re-card">
+                        <div class="d-flex justify-content-between gap-2">
+                            <field name="name" class="re-card-title"/>
+                            <field name="status" widget="badge" decoration-success="status == 'open'" decoration-info="status == 'planned'" decoration-muted="status == 'ended'"/>
+                        </div>
+                        <div class="re-card-facts">
+                            <span><i class="fa fa-map-marker me-1" role="img" aria-label="Project" title="Project"/><field name="project_id"/></span>
+                            <span><i class="fa fa-key me-1" role="img" aria-label="Open" title="Open"/><field name="scope"/></span>
+                            <span><i class="fa fa-calendar me-1" role="img" aria-label="Dates" title="Dates"/><field name="date_from"/><t t-if="record.date_to.value"> - <field name="date_to"/></t></span>
+                        </div>
+                        <field name="inventory" widget="re_inventory" options="{'compact': True}"/>
+                        <footer class="pt-2">
+                            <field name="broker_ids" widget="many2many_tags"/>
+                            <span t-if="!record.broker_ids.raw_value.length" class="text-muted">Every broker</span>
+                            <field name="user_id" widget="many2one_avatar_user" class="ms-auto"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
         </field>
     </record>
     <record id="broker_opening_search" model="ir.ui.view">
@@ -68,18 +102,65 @@
     <record id="broker_opening_action" model="ir.actions.act_window">
         <field name="name">Units Open to Brokers</field>
         <field name="res_model">broker.opening</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">kanban,list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Open units to your brokers</p>
             <p>A broker sees only the units opened here, and only while they are for sale.</p>
         </field>
     </record>
+    <record id="broker_partner_kanban" model="ir.ui.view">
+        <field name="name">res.partner.broker.kanban</field>
+        <field name="model">res.partner</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="card" class="re-card">
+                        <div class="d-flex gap-3 align-items-center">
+                            <field name="avatar_128" widget="image" options="{'size': [56, 56], 'img_class': 'rounded-circle'}" alt="Broker"/>
+                            <div class="min-w-0">
+                                <field name="display_name" class="re-card-title d-block text-truncate"/>
+                                <field name="phone" class="text-muted d-block"/>
+                            </div>
+                        </div>
+                        <div class="re-card-facts mt-2">
+                            <span><b><field name="broker_client_count"/></b> clients</span>
+                            <span><b><field name="broker_hold_count"/></b> hold requests</span>
+                        </div>
+                        <footer class="pt-2">
+                            <span t-if="record.broker_portal_access.raw_value" class="badge text-bg-success">Portal: Open</span>
+                            <span t-else="" class="badge text-bg-light">Portal: Closed</span>
+                        </footer>
+                        <field name="broker_portal_access" invisible="1"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="broker_partner_list" model="ir.ui.view">
+        <field name="name">res.partner.broker.list</field>
+        <field name="model">res.partner</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="display_name" string="Broker" decoration-bf="1"/><field name="phone" widget="phone"/><field name="email" widget="email"/>
+                <field name="broker_client_count"/><field name="broker_hold_count"/><field name="broker_portal_access" />
+            </list>
+        </field>
+    </record>
     <record id="broker_list_action" model="ir.actions.act_window">
         <field name="name">Brokers</field>
         <field name="res_model">res.partner</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'sequence': 1, 'view_id': ref('broker_partner_kanban')}),
+            (0, 0, {'view_mode': 'list', 'sequence': 2, 'view_id': ref('broker_partner_list')})]"/>
         <field name="domain">[('broker', '=', True)]</field>
         <field name="context">{'default_broker': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add your first broker</p>
+            <p>Then open the portal from the broker's page: the broker sees only the units opened to brokers.</p>
+        </field>
     </record>
 
     <!-- from the list of units: open the ticked ones -->

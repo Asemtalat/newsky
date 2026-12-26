@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="real_estate.CountUp"><bdi t-esc="text"/></t>
+
+    <t t-name="real_estate.Journey">
+        <div t-if="journey" class="re-journey" t-att-class="{ 're-stopped': journey.stopped }" t-attf-style="--re-progress: {{progress}}%; --re-count: {{journey.steps.length}}">
+            <ol class="re-journey-steps">
+                <li t-foreach="journey.steps" t-as="step" t-key="step.key" t-attf-class="re-{{step.state}}" t-attf-style="--re-i: {{step_index}}"
+                    t-att-aria-current="step.state === 'current' ? 'step' : undefined">
+                    <span class="re-dot"><i t-if="step.state === 'done'" class="fa fa-check" aria-hidden="true"/><t t-else="" t-esc="step_index + 1"/></span>
+                    <span class="re-step-label" t-esc="step.label"/>
+                    <bdi class="re-step-note" t-esc="step.note"/>
+                </li>
+            </ol>
+            <p class="re-journey-hint"><i class="fa fa-hand-o-right" aria-hidden="true"/><span t-esc="journey.hint"/></p>
+        </div>
+    </t>
+
+    <t t-name="real_estate.Inventory">
+        <div t-if="data" class="re-inventory" t-att-class="{ 're-compact': props.compact }">
+            <div class="re-inventory-figures" t-if="!props.compact">
+                <div><strong><CountUp value="data.total"/></strong><span>Units</span></div>
+                <div><strong><CountUp value="data.area"/> m²</strong><span>Total Area</span></div>
+                <div><strong><CountUp value="data.value" money="true" currencyId="data.currency_id"/></strong><span>Value at Current Prices</span></div>
+            </div>
+            <div class="re-bar" t-if="data.total">
+                <span t-foreach="data.segments" t-as="segment" t-key="segment.key" t-attf-class="re-seg re-tone-{{segment.key}}" t-attf-style="flex-grow: {{segment.count}}"
+                      t-attf-title="{{segment.label}}: {{segment.count}}"/>
+            </div>
+            <div class="re-legend" t-if="data.total">
+                <button t-foreach="data.segments" t-as="segment" t-key="segment.key" type="button" t-attf-class="re-chip re-tone-{{segment.key}}" t-on-click="(ev) => this.open(ev, segment)">
+                    <i aria-hidden="true"/><b t-esc="segment.count"/><span t-esc="segment.label"/>
+                </button>
+            </div>
+            <p t-else="" class="re-empty">No units here yet.</p>
+        </div>
+    </t>
+
+    <t t-name="real_estate.Tiles">
+        <div t-if="tiles.length" class="re-tiles">
+            <div t-foreach="tiles" t-as="tile" t-key="tile.key" t-attf-class="re-tile re-tile-{{tile.tone}}" t-attf-style="--re-i: {{tile_index}}">
+                <i t-attf-class="fa fa-{{tile.icon}}" aria-hidden="true"/>
+                <strong><CountUp value="tile.value" money="tile.money || false" currencyId="tile.currency_id"/></strong>
+                <span t-esc="tile.label"/>
+            </div>
+        </div>
+    </t>
+</templates>

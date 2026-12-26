@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Layout only: fields keep their own rules and move into titled sections -->
+    <record id="lead_form" model="ir.ui.view">
+        <field name="name">crm.lead.form.sections</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="real_estate_crm.crm_lead_view_form"/>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+        <data>
+        <xpath expr="//group[@name='opportunity_partner']" position="attributes"><attribute name="string">Customer</attribute><attribute name="class">ns-card ns-card-teal</attribute></xpath>
+        <xpath expr="//group[@name='lead_partner']" position="attributes"><attribute name="string">Address &amp; Company</attribute><attribute name="class">ns-card ns-card-slate</attribute></xpath>
+        <xpath expr="//group[@name='lead_info']" position="attributes"><attribute name="string">Contact</attribute><attribute name="class">ns-card ns-card-teal</attribute></xpath>
+        <xpath expr="//group[@name='lead_info']" position="after"><group name="ns_request" string="What the Customer Wants" class="ns-card ns-card-blue"/></xpath>
+        <xpath expr="//div[@name='suggested_units']" position="after"><group name="ns_second"><group name="ns_unit" string="Unit &amp; Payments" class="ns-card ns-card-green"/></group></xpath>
+        <xpath expr="//group[@name='ns_request']" position="inside"><xpath expr="//page[@name='unit_info']//field[@name='project_id']" position="move"/><xpath expr="//page[@name='unit_info']//field[@name='optional_project_id']" position="move"/><xpath expr="//page[@name='unit_info']//field[@name='unit_type_ids']" position="move"/><xpath expr="//page[@name='unit_info']//label[@for='price_min']" position="move"/><xpath expr="//page[@name='unit_info']//field[@name='price_min']/parent::div" position="move"/><xpath expr="//page[@name='unit_info']//label[@for='area_min']" position="move"/><xpath expr="//page[@name='unit_info']//field[@name='area_min']/parent::div" position="move"/><xpath expr="//page[@name='unit_info']//label[@for='floor_min']" position="move"/><xpath expr="//page[@name='unit_info']//field[@name='floor_min']/parent::div" position="move"/><xpath expr="//page[@name='unit_info']//label[@for='room_min']" position="move"/><xpath expr="//page[@name='unit_info']//field[@name='room_min']/parent::div" position="move"/><xpath expr="//page[@name='unit_info']//field[@name='singularity_ids']" position="move"/></xpath>
+        <xpath expr="//group[@name='ns_unit']" position="inside"><xpath expr="//page[@name='unit_info']//field[@name='unit_id']" position="move"/><xpath expr="//page[@name='unit_info']//field[@name='unit_state']" position="move"/></xpath>
+        <xpath expr="//group[@name='ns_unit']" position="inside"><xpath expr="//group[@name='opportunity_partner']//field[@name='eoi_id']" position="move"/></xpath>
+        <xpath expr="//page[@name='unit_info']" position="attributes"><attribute name="invisible">1</attribute></xpath>
+        <xpath expr="//sheet/group[1]/group[not(@name)][1]" position="attributes"><attribute name="string">Follow-up</attribute><attribute name="class">ns-card ns-card-violet</attribute><attribute name="name">ns_follow</attribute></xpath>
+        <xpath expr="//sheet/group[1]/group[not(@name)][1]" position="attributes"><attribute name="string">Follow-up</attribute><attribute name="class">ns-card ns-card-violet</attribute><attribute name="name">ns_follow_lead</attribute></xpath>
+        <xpath expr="//group[@name='lead_priority']" position="attributes"><attribute name="string">Priority &amp; Broker</attribute><attribute name="class">ns-card ns-card-orange</attribute></xpath>
+        <xpath expr="//group[@name='ns_follow']" position="after"><group name="ns_broker" string="Source &amp; Broker" class="ns-card ns-card-orange" invisible="type == 'lead'"/></xpath>
+        <xpath expr="//group[@name='ns_unit']" position="after"><xpath expr="//group[@name='ns_follow']" position="move"/><xpath expr="//group[@name='ns_broker']" position="move"/></xpath>
+        <xpath expr="//group[@name='ns_broker']" position="inside"><xpath expr="//group[@name='real_estate_info']//field[@name='source']" position="move"/><xpath expr="//group[@name='real_estate_info']//field[@name='local_overseas']" position="move"/></xpath>
+        <xpath expr="//group[@name='opportunity_partner']//field[@name='CloseDateState']" position="attributes"><attribute name="invisible">1</attribute></xpath>
+        <xpath expr="//group[@name='ns_broker']" position="inside"><xpath expr="//group[@name='opportunity_partner']//field[@name='broker_id']" position="move"/><xpath expr="//group[@name='opportunity_partner']//field[@name='broker_manager_id']" position="move"/><xpath expr="//group[@name='opportunity_partner']//field[@name='broker_sales_id']" position="move"/></xpath>
+        <xpath expr="//group[@name='real_estate_info']/group[1]" position="attributes"><attribute name="string">Other Salespeople</attribute><attribute name="class">ns-card ns-card-violet</attribute></xpath>
+        <xpath expr="//group[@name='real_estate_info']/group[2]" position="attributes"><attribute name="string">Customer Profile</attribute><attribute name="class">ns-card ns-card-slate</attribute></xpath>
+        <xpath expr="//sheet/notebook/page[@name='internal_notes']" position="after"><page string="Profile &amp; Sales Team" name="ns_profile"/></xpath>
+        <xpath expr="//page[@name='ns_profile']" position="inside"><xpath expr="//group[@name='real_estate_info']" position="move"/></xpath>
+        </data>
+        </field>
+    </record>
+    <record id="partner_form" model="ir.ui.view">
+        <field name="name">res.partner.form.sections</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+        <data>
+        <xpath expr="//sheet/group[1]/group[1]" position="attributes"><attribute name="string">Address</attribute><attribute name="class">ns-card ns-card-blue</attribute></xpath>
+        <xpath expr="//sheet/group[1]/group[2]" position="attributes"><attribute name="string">Main Data</attribute><attribute name="class">ns-card ns-card-teal</attribute></xpath>
+        <xpath expr="//sheet/group[1]/group[2]" position="after"><group name="ns_identity" string="Identity" class="ns-card ns-card-violet" invisible="is_company"/><group name="ns_buyers" string="Partners in the Purchase" class="ns-card ns-card-orange" invisible="broker or (is_company and not client2)"/></xpath>
+        <xpath expr="//group[@name='ns_identity']" position="inside"><xpath expr="//sheet/group[1]/group[2]//field[@name='def_type']" position="move"/><xpath expr="//sheet/group[1]/group[2]//field[@name='per_id']" position="move"/><xpath expr="//sheet/group[1]/group[2]//field[@name='release_date']" position="move"/><xpath expr="//sheet/group[1]/group[2]//field[@name='expiry_date']" position="move"/><xpath expr="//sheet/group[1]/group[2]//field[@name='issue_from']" position="move"/><xpath expr="//sheet/group[1]/group[2]//field[@name='nationality']" position="move"/><xpath expr="//sheet/group[1]/group[2]//field[@name='national_no']" position="move"/><xpath expr="//sheet/group[1]/group[2]//field[@name='partner_national_id']" position="move"/><xpath expr="//sheet/group[1]/group[2]//field[@name='partner_international_id']" position="move"/><xpath expr="//sheet/group[1]/group[2]//field[@name='date_of_birth']" position="move"/><xpath expr="//sheet/group[1]/group[2]//field[@name='age']" position="move"/></xpath>
+        <xpath expr="//group[@name='ns_buyers']" position="inside"><xpath expr="//sheet/group[1]/group[2]//field[@name='client2']" position="move"/><xpath expr="//sheet/group[1]/group[2]//field[@name='client3']" position="move"/><xpath expr="//sheet/group[1]/group[2]//field[@name='client4']" position="move"/><xpath expr="//sheet/group[1]/group[2]//field[@name='client5']" position="move"/><xpath expr="//sheet/group[1]/group[2]//field[@name='client6']" position="move"/></xpath>
+        <xpath expr="//sheet/group[1]/group[1]" position="inside"><xpath expr="//sheet/group[1]/group[2]//field[@name='second_address']" position="move"/><xpath expr="//sheet/group[1]/group[2]//field[@name='work_phone']" position="move"/></xpath>
+        <xpath expr="//group[@name='ns_buyers']//field[@name='client3']" position="attributes"><attribute name="invisible">not client2 and not client3</attribute></xpath>
+        <xpath expr="//group[@name='ns_buyers']//field[@name='client4']" position="attributes"><attribute name="invisible">not client3 and not client4</attribute></xpath>
+        <xpath expr="//group[@name='ns_buyers']//field[@name='client5']" position="attributes"><attribute name="invisible">not client4 and not client5</attribute></xpath>
+        <xpath expr="//group[@name='ns_buyers']//field[@name='client6']" position="attributes"><attribute name="invisible">not client5 and not client6</attribute></xpath>
+        <xpath expr="//i[hasclass('fa-phone')]/parent::div" position="after"><div name="ns_mobile" class="d-flex align-items-baseline w-md-50"><i class="fa fa-fw me-1 fa-mobile text-primary" title="Mobile"/></div></xpath>
+        <xpath expr="//div[@name='ns_mobile']" position="inside"><xpath expr="//field[@name='mobile']" position="move"/><xpath expr="//field[@name='mobile2']" position="move"/></xpath>
+        <xpath expr="//field[@name='mobile']" position="attributes"><attribute name="class">w-100</attribute></xpath>
+        <xpath expr="//page[@name='contact_addresses']" position="attributes"><attribute name="autofocus"></attribute></xpath>
+        <xpath expr="//sheet/group[1]" position="before"><field name="customer_tiles" widget="re_tiles" nolabel="1" readonly="1"/></xpath>
+        </data>
+        </field>
+    </record>
+    <record id="unit_form_tabs" model="ir.ui.view">
+        <field name="name">product.template.form.unit.tabs</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="newsky_theme.unit_form"/>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+        <data>
+        <xpath expr="//button[@name='action_view_sales']" position="attributes"><attribute name="invisible">not sale_ok or is_residential</attribute></xpath>
+        <xpath expr="//page[@name='unit_sales']" position="after"><page string="Rooms &amp; Features" name="ns_rooms" invisible="is_land == False and is_residential == False"/><page string="Photos &amp; Files" name="ns_media" invisible="is_land == False and is_residential == False"/></xpath>
+        <xpath expr="//page[@name='ns_rooms']" position="inside"><separator string="Rooms"/><xpath expr="//field[@name='product_room_ids']" position="move"/><separator string="Attached Areas"/><xpath expr="//field[@name='attached_area_ids']" position="move"/><separator string="Advantages"/><xpath expr="//page[@name='unit_advantages']/field[@name='privilege_ids']" position="move"/><xpath expr="//page[@name='unit_advantages']/group" position="move"/><separator string="Utilities"/><xpath expr="//field[@name='product_utility_ids']" position="move"/></xpath>
+        <xpath expr="//page[@name='properity_information']/notebook" position="attributes"><attribute name="invisible">1</attribute></xpath>
+        <xpath expr="//page[@name='ns_media']" position="inside"><xpath expr="//page[@name='unit_images']/button" position="move"/><xpath expr="//page[@name='unit_images']/field[@name='image_ids']" position="move"/><group><group name="ns_files" string="Files &amp; Location" class="ns-card ns-card-blue"/></group></xpath>
+        <xpath expr="//group[@name='ns_files']" position="inside"><xpath expr="//field[@name='docs_ids']" position="move"/><xpath expr="//field[@name='map_url']" position="move"/></xpath>
+        <xpath expr="//page[@name='history_info']" position="attributes"><attribute name="string">Delivery</attribute></xpath>
+        <xpath expr="//page[@name='history_info']/group/group[1]" position="attributes"><attribute name="string">Handover</attribute><attribute name="class">ns-card ns-card-green</attribute></xpath>
+        <xpath expr="//page[@name='history_info']/group/group[2]" position="attributes"><attribute name="string">Keys &amp; Meters</attribute><attribute name="class">ns-card ns-card-orange</attribute></xpath>
+        <xpath expr="//page[@name='utility_info']" position="attributes"><attribute name="invisible">1</attribute></xpath>
+        <xpath expr="//page[@name='rooms_info']" position="attributes"><attribute name="invisible">1</attribute></xpath>
+        <xpath expr="//page[@name='attached_areas']" position="attributes"><attribute name="invisible">1</attribute></xpath>
+        <xpath expr="//page[@name='unit_images']" position="attributes"><attribute name="invisible">1</attribute></xpath>
+        <xpath expr="//page[@name='other_materials']" position="attributes"><attribute name="invisible">1</attribute></xpath>
+        <xpath expr="//page[@name='unit_location']" position="attributes"><attribute name="invisible">1</attribute></xpath>
+        </data>
+        </field>
+    </record>
+    <record id="project_form_tabs" model="ir.ui.view">
+        <field name="name">real.estate.project.form.tabs</field>
+        <field name="model">real.estate.project</field>
+        <field name="inherit_id" ref="newsky_theme.project_form"/>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+        <data>
+        <xpath expr="//group[@name='layer_phases']" position="attributes"><attribute name="string">Phases</attribute><attribute name="class">ns-card ns-card-blue</attribute></xpath>
+        <xpath expr="//group[@name='layer_buildings']" position="attributes"><attribute name="string">Buildings</attribute><attribute name="class">ns-card ns-card-violet</attribute></xpath>
+        <xpath expr="//page[@name='layers']" position="after"><page string="Unit Settings" name="ns_settings"><group><group name="ns_types" string="Types &amp; Areas" class="ns-card ns-card-blue"/><group name="ns_parking" string="Parking" class="ns-card ns-card-orange"/></group></page><page string="Photos &amp; Files" name="ns_media"/></xpath>
+        <xpath expr="//group[@name='ns_types']" position="inside"><xpath expr="//page[@name='unit_types']//field[@name='unit_type_ids']" position="move"/><xpath expr="//page[@name='unit_types']//field[@name='filter_attached_areas_ids']" position="move"/><xpath expr="//page[@name='unit_types']//field[@name='attached_areas_ids']" position="move"/></xpath>
+        <xpath expr="//group[@name='ns_parking']" position="inside"><xpath expr="//page[@name='car_spot']//field[@name='car_spot']" position="move"/><xpath expr="//page[@name='car_spot']//field[@name='car_spot_price']" position="move"/><xpath expr="//page[@name='car_spot']//field[@name='parking_code']" position="move"/></xpath>
+        <xpath expr="//page[@name='ns_settings']" position="inside"><separator string="Singularities"/><xpath expr="//field[@name='project_singularity_ids']" position="move"/><separator string="Utilities"/><xpath expr="//field[@name='project_utility_ids']" position="move"/></xpath>
+        <xpath expr="//page[@name='ns_media']" position="inside"><xpath expr="//page[@name='images']/button" position="move"/><xpath expr="//page[@name='images']/field[@name='image_ids']" position="move"/><group><group name="ns_files" string="Files &amp; Location" class="ns-card ns-card-blue"/></group></xpath>
+        <xpath expr="//group[@name='ns_files']" position="inside"><xpath expr="//field[@name='docs_ids']" position="move"/><xpath expr="//field[@name='map_url']" position="move"/></xpath>
+        <xpath expr="//page[@name='unit_types']" position="attributes"><attribute name="invisible">1</attribute></xpath>
+        <xpath expr="//page[@name='singularities']" position="attributes"><attribute name="invisible">1</attribute></xpath>
+        <xpath expr="//page[@name='utilities']" position="attributes"><attribute name="invisible">1</attribute></xpath>
+        <xpath expr="//page[@name='car_spot']" position="attributes"><attribute name="invisible">1</attribute></xpath>
+        <xpath expr="//page[@name='images']" position="attributes"><attribute name="invisible">1</attribute></xpath>
+        <xpath expr="//page[@name='other_materials']" position="attributes"><attribute name="invisible">1</attribute></xpath>
+        <xpath expr="//page[@name='location']" position="attributes"><attribute name="invisible">1</attribute></xpath>
+        </data>
+        </field>
+    </record>
+    <record id="floor_form" model="ir.ui.view">
+        <field name="name">building.floor.form.sections</field>
+        <field name="model">building.floor</field>
+        <field name="inherit_id" ref="project_phase_building_floor.project_floor_form"/>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+        <data>
+        <xpath expr="//sheet/group/group[1]" position="attributes"><attribute name="string">Floor Data</attribute><attribute name="class">ns-card ns-card-blue</attribute></xpath>
+        </data>
+        </field>
+    </record>
+</odoo>

@@ -79,7 +79,7 @@
                                     </group>
                                 </group>
                             </page>
-                            <page string="Location" name="other_materials">
+                            <page string="Location" name="location">
                                 <group>
                                     <group>
                                         <field name="map_url" widget="url"/>

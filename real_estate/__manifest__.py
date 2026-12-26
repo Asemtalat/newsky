@@ -16,7 +16,7 @@
     # Check https://github.com/odoo/odoo/blob/master/odoo/addons/base/module/module_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'license': 'LGPL-3',
 
     # any module necessary for this one to work correctly
@@ -81,7 +81,14 @@
         'reports/reservation_temp.xml',
         'wizard/update_price_wizard.xml',
         'views/product_history.xml',
+        'views/layers.xml',
+        'views/overview.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'real_estate/static/src/overview/**/*',
+        ],
+    },
     'images': [
         'static/description/icon.png'
     ],

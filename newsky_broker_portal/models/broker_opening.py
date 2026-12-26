@@ -32,6 +32,23 @@ class BrokerOpening(models.Model):
         'res.users', string='Person in Charge', default=lambda self: self.env.user, domain="[('share', '=', False)]",
         help="Follows the clients and the hold requests that come from this opening.")
     open_count = fields.Integer('Units for Sale', compute='_compute_open_count')
+    inventory = fields.Json(compute='_compute_inventory')
+    status = fields.Selection(
+        [('planned', 'Planned'), ('open', 'Open Now'), ('ended', 'Ended')], compute='_compute_status')
+
+    @api.depends('date_from', 'date_to')
+    def _compute_status(self):
+        today = fields.Date.context_today(self)
+        for opening in self:
+            opening.status = (
+                'planned' if opening.date_from and opening.date_from > today
+                else 'ended' if opening.date_to and opening.date_to < today else 'open')
+
+    @api.depends('project_id', 'scope', 'phase_ids', 'building_ids', 'unit_ids')
+    def _compute_inventory(self):
+        for opening in self:
+            opening.inventory = self.env['product.template']._get_inventory(
+                opening._origin._unit_domain()) if opening._origin else False
 
     @api.constrains('scope', 'phase_ids', 'building_ids', 'unit_ids')
     def _check_scope(self):
@@ -78,7 +95,9 @@ class BrokerOpening(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window', 'name': _('Units for Sale'), 'res_model': 'product.template',
-            'view_mode': 'list,form', 'domain': list(self._unit_domain() & self._for_sale()), 'context': {'create': False},
+            'view_mode': 'list,form',
+            'views': [(self.env.ref('real_estate.product_template_tree_view_inherit').id, 'list'), (False, 'form')],
+            'domain': list(self._unit_domain() & self._for_sale()), 'context': {'create': False},
         }
 
     def action_preview(self):

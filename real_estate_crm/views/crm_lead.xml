@@ -46,9 +46,24 @@
             <field name="model">crm.lead</field>
             <field name="inherit_id" ref="real_estate.crm_case_form_view_leads_inherited"/>
             <field name="arch" type="xml">
-                <xpath expr="//header" position="inside">
-                    <button name="action_unit_search" string="Search On Available Units" type="object"
-                            class="oe_highlight"/>
+                <xpath expr="//header/*[1]" position="before">
+                    <field name="reservation_order_id" invisible="1"/>
+                    <field name="reservation_state" invisible="1"/>
+                    <button name="action_reserve_unit" string="Reserve a Unit" type="object" class="oe_highlight"
+                            groups="sales_team.group_sale_salesman" data-hotkey="r"
+                            invisible="not active or (reservation_state and reservation_state not in ('draft', 'sent'))"/>
+                </xpath>
+                <xpath expr="//div[@name='button_box']" position="inside">
+                    <button name="action_open_reservation" type="object" class="oe_stat_button" icon="fa-bookmark"
+                            groups="sales_team.group_sale_salesman" invisible="not reservation_order_id">
+                        <div class="o_stat_info">
+                            <span class="o_stat_text">Reservation</span>
+                            <field name="reservation_state" class="o_stat_value"/>
+                        </div>
+                    </button>
+                </xpath>
+                <xpath expr="//div[hasclass('oe_title')]" position="after">
+                    <field name="reservation_journey" widget="re_journey" nolabel="1" readonly="1"/>
                 </xpath>
                 <xpath expr="//group[@name='lead_partner']" position="inside">
                     <field name="from_existing_partner"/>
@@ -74,6 +89,43 @@
                 <xpath expr="//group[@name='opportunity_partner']/field[@name='broker_id']" position="attributes">
                     <attribute name="required">source == 'indirect'</attribute>
                 </xpath>
+                <xpath expr="//sheet/notebook" position="before">
+                    <div name="suggested_units" class="re-suggest" invisible="reservation_state and reservation_state not in ('draft', 'sent')">
+                        <field name="suggested_exact" invisible="1"/>
+                        <div class="re-suggest-head">
+                            <h3>Suggested Units</h3>
+                            <span invisible="not suggested_exact"><field name="suggested_count" class="oe_inline"/> units fit this request, the cheapest first</span>
+                            <span invisible="suggested_exact">No unit fits the whole request. These are the closest ones.</span>
+                            <button name="action_unit_search" string="Show Them All" type="object" class="btn-link p-0" invisible="not suggested_exact or suggested_count &lt;= 8"/>
+                        </div>
+                        <field name="suggested_unit_ids" nolabel="1" readonly="1" mode="kanban">
+                            <kanban create="0" delete="0" edit="0">
+                                <field name="currency_id"/>
+                                <templates>
+                                    <t t-name="card" class="re-card">
+                                        <div class="d-flex justify-content-between gap-2">
+                                            <field name="name" class="re-card-title"/>
+                                            <field name="unit_type_id" class="text-muted text-end"/>
+                                        </div>
+                                        <field name="list_price" widget="monetary" class="re-card-price"/>
+                                        <div class="re-card-facts my-2">
+                                            <span><i class="fa fa-arrows-alt me-1" role="img" aria-label="Area" title="Area"/><field name="total_Area"/> m²</span>
+                                            <span t-if="record.floor.value"><i class="fa fa-building-o me-1" role="img" aria-label="Floor" title="Floor"/><field name="floor"/></span>
+                                            <span t-if="record.room.value"><i class="fa fa-bed me-1" role="img" aria-label="Rooms" title="Rooms"/><field name="room"/></span>
+                                            <span t-if="record.phase_no.value"><i class="fa fa-map-marker me-1" role="img" aria-label="Zone" title="Zone"/><field name="phase_no"/></span>
+                                        </div>
+                                        <footer class="mt-auto pt-2 gap-2">
+                                            <button name="action_lead_reserve" type="object" class="btn btn-primary btn-sm flex-grow-1" groups="sales_team.group_sale_salesman"
+                                                    context="{'suggest_lead_id': parent.id}">Reserve</button>
+                                            <button name="action_lead_choose" type="object" class="btn btn-secondary btn-sm"
+                                                    context="{'suggest_lead_id': parent.id}">Choose</button>
+                                        </footer>
+                                    </t>
+                                </templates>
+                            </kanban>
+                        </field>
+                    </div>
+                </xpath>
                 <xpath expr="//sheet/notebook/page[1]" position="before">
                     <page string="Unit Info" name="unit_info">
                         <group>
@@ -90,37 +142,35 @@
                                        domain="[('id','in',filter_singularity_ids)]"
                                        invisible="unit_type != 'residential'"
                                        />
-                                <field name="unit_id"/>
+                                <field name="unit_id" options="{'no_create': True}"/>
                                 <field name="unit_state"/>
                             </group>
                             <group>
                                 <label for="price_min" string="Price"/>
                                 <div>
-                                    <field name="price_min" class="oe_inline"/>
+                                    <field name="price_min" class="oe_inline o_input_13ch"/>
                                     -&#160;&#160;
-                                    <field name="price_max" class="oe_inline"/>
+                                    <field name="price_max" class="oe_inline o_input_13ch"/>
                                 </div>
-                                <label for="area_min" string="Area"/>
-                                <div class="row">
-                                    <field name="area_min" class="oe_inline"/>
-                                    <span class="oe_inline">㎡</span>
-                                    &#160;&#160;
-                                    <field name="area_max" class="oe_inline"/>
-                                    <span>㎡</span>
+                                <label for="area_min" string="Area (m²)"/>
+                                <div>
+                                    <field name="area_min" class="oe_inline o_input_6ch"/>
+                                    -&#160;&#160;
+                                    <field name="area_max" class="oe_inline o_input_6ch"/>
                                 </div>
                                 <label for="floor_min" string="Floor" invisible="unit_type != 'residential'"
                                        />
-                                <div class="row" invisible="unit_type != 'residential'" >
-                                    <field name="floor_min" class="oe_inline"/>
+                                <div invisible="unit_type != 'residential'" >
+                                    <field name="floor_min" class="oe_inline o_input_6ch"/>
                                     -&#160;&#160;
-                                    <field name="floor_max" class="oe_inline"/>
+                                    <field name="floor_max" class="oe_inline o_input_6ch"/>
                                 </div>
                                 <label for="room_min" string="Room" invisible="unit_type != 'residential'"
                                        />
-                                <div class="row" invisible="unit_type != 'residential'">
-                                    <field name="room_min" class="oe_inline"/>
+                                <div invisible="unit_type != 'residential'">
+                                    <field name="room_min" class="oe_inline o_input_6ch"/>
                                     -&#160;&#160;
-                                    <field name="room_max" class="oe_inline"/>
+                                    <field name="room_max" class="oe_inline o_input_6ch"/>
                                 </div>
                             </group>
                         </group>

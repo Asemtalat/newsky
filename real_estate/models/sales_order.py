@@ -722,13 +722,9 @@ class SaleOrderInherited(models.Model):
         self._check_unit_available()
         if self.hold_amount <= 0:
             raise ValidationError(_("Enter the reservation amount through the reservation request."))
-        journal = self.env["account.journal"].search([
-            ("type", "in", ["bank", "cash"]),
-            ("company_id", "=", self.company_id.id),
-            ("is_blank", "=", True),
-        ], limit=1)
+        journal = self._get_reservation_journal()
         if not journal:
-            raise UserError(_('Please tick "Blank Journal" on the bank/cash journal used for reservations.'))
+            raise UserError(_('Create a bank or cash journal first: the reservation payment needs one.'))
         self.unit_id.sudo().analytic_account_id.partner_id = self.partner_id
         # sudo: approved by sales operations, the draft payment is checked and posted by accounting
         self.env['account.payment'].sudo().create({

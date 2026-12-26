@@ -32,6 +32,11 @@ msgstr ""
 "                ٤) في حالة سداد دفعة التعاقد والرغبة في إلغاء التعاقد يتم خصم 15% من المبلغ المدفوع."
 
 #. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.partner_form
+msgid "<i class=\"fa fa-fw me-1 fa-mobile text-primary\" title=\"Mobile\"/>"
+msgstr "<i class=\"fa fa-fw me-1 fa-mobile text-primary\" title=\"الموبايل\"/>"
+
+#. module: newsky_theme
 #: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
 msgid ""
 "<span style=\"font-weight:normal; color:#64748B;\">(payments not linked to an installment "
@@ -45,8 +50,19 @@ msgstr "المحاسب"
 
 #. module: newsky_theme
 #: model_terms:ir.ui.view,arch_db:newsky_theme.customer_unit
+#: model_terms:ir.ui.view,arch_db:newsky_theme.partner_form
 msgid "Address"
 msgstr "العنوان"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.lead_form
+msgid "Address &amp; Company"
+msgstr "العنوان والشركة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.unit_form_tabs
+msgid "Advantages"
+msgstr "المزايا"
 
 #. module: newsky_theme
 #: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
@@ -96,6 +112,11 @@ msgid "Areas &amp; Delivery"
 msgstr "المساحات والتسليم"
 
 #. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.unit_form_tabs
+msgid "Attached Areas"
+msgstr "المساحات الملحقة"
+
+#. module: newsky_theme
 #: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
 msgid "Balance Due from Customer"
 msgstr "المتبقي على العميل"
@@ -109,6 +130,11 @@ msgstr "المبنى"
 #: model_terms:ir.ui.view,arch_db:newsky_theme.building_form
 msgid "Building Data"
 msgstr "بيانات المبنى"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.project_form_tabs
+msgid "Buildings"
+msgstr "المباني"
 
 #. module: newsky_theme
 #. odoo-python
@@ -133,6 +159,7 @@ msgstr "مسئولو الشركة"
 
 #. module: newsky_theme
 #: model:ir.model,name:newsky_theme.model_res_partner
+#: model_terms:ir.ui.view,arch_db:newsky_theme.lead_form
 msgid "Contact"
 msgstr "جهة الاتصال"
 
@@ -166,6 +193,7 @@ msgstr "إشعار دائن"
 
 #. module: newsky_theme
 #: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
+#: model_terms:ir.ui.view,arch_db:newsky_theme.lead_form
 #: model_terms:ir.ui.view,arch_db:newsky_theme.sale_order_form
 msgid "Customer"
 msgstr "العميل"
@@ -179,6 +207,11 @@ msgstr "العميل والمشروع"
 #: model_terms:ir.ui.view,arch_db:newsky_theme.customer_unit
 msgid "Customer Data"
 msgstr "بيانات العميل"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.lead_form
+msgid "Customer Profile"
+msgstr "بيانات عن العميل"
 
 #. module: newsky_theme
 #: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
@@ -196,6 +229,11 @@ msgstr "التاريخ:"
 #: model_terms:ir.ui.view,arch_db:newsky_theme.sale_order_form
 msgid "Dates"
 msgstr "التواريخ"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.unit_form_tabs
+msgid "Delivery"
+msgstr "التسليم"
 
 #. module: newsky_theme
 #: model_terms:ir.ui.view,arch_db:newsky_theme.unit_form
@@ -281,6 +319,12 @@ msgid "Expression of Interest"
 msgstr "إبداء رغبة"
 
 #. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.project_form_tabs
+#: model_terms:ir.ui.view,arch_db:newsky_theme.unit_form_tabs
+msgid "Files & Location"
+msgstr "الملفات والموقع"
+
+#. module: newsky_theme
 #: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
 #: model_terms:ir.ui.view,arch_db:newsky_theme.invoice_document
 #: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
@@ -304,6 +348,16 @@ msgid "Floor"
 msgstr "الدور"
 
 #. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.floor_form
+msgid "Floor Data"
+msgstr "بيانات الدور"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.lead_form
+msgid "Follow-up"
+msgstr "المتابعة"
+
+#. module: newsky_theme
 #: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
 msgid "For"
 msgstr "وذلك عن"
@@ -312,6 +366,11 @@ msgstr "وذلك عن"
 #: model_terms:ir.ui.view,arch_db:newsky_theme.invoice_document
 msgid "For Installment"
 msgstr "عن القسط"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.unit_form_tabs
+msgid "Handover"
+msgstr "الاستلام"
 
 #. module: newsky_theme
 #: model_terms:ir.ui.view,arch_db:newsky_theme.hold_form
@@ -326,6 +385,11 @@ msgstr "تفاصيل التعليق"
 #: model:ir.model.fields,field_description:newsky_theme.field_sale_order__id
 msgid "ID"
 msgstr "المُعرف"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.partner_form
+msgid "Identity"
+msgstr "الهوية"
 
 #. module: newsky_theme
 #. odoo-python
@@ -366,6 +430,11 @@ msgid "Journal Entry"
 msgstr "قيد اليومية"
 
 #. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.unit_form_tabs
+msgid "Keys &amp; Meters"
+msgstr "المفاتيح والعدادات"
+
+#. module: newsky_theme
 #. odoo-python
 #: code:addons/newsky_theme/models/report_data.py:0
 #: model_terms:ir.ui.view,arch_db:newsky_theme.invoice_document
@@ -382,6 +451,11 @@ msgstr "غرامة تأخير"
 #: model_terms:ir.ui.view,arch_db:newsky_theme.doc_header
 msgid "Logo"
 msgstr "الشعار"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.partner_form
+msgid "Main Data"
+msgstr "البيانات الأساسية"
 
 #. module: newsky_theme
 #. odoo-python
@@ -432,6 +506,11 @@ msgid "Operations"
 msgstr "إدارة العمليات"
 
 #. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.lead_form
+msgid "Other Salespeople"
+msgstr "باقي مسؤولي البيع"
+
+#. module: newsky_theme
 #: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
 msgid "Overdue to Date"
 msgstr "متأخرات حتى اليوم"
@@ -452,10 +531,20 @@ msgid "Paid, Not Allocated"
 msgstr "مدفوع تحت التسوية"
 
 #. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.project_form_tabs
+msgid "Parking"
+msgstr "مواقف السيارات"
+
+#. module: newsky_theme
 #. odoo-python
 #: code:addons/newsky_theme/models/report_data.py:0
 msgid "Partially Paid"
 msgstr "مسدد جزئيًا"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.partner_form
+msgid "Partners in the Purchase"
+msgstr "الشركاء في الشراء"
 
 #. module: newsky_theme
 #: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
@@ -509,6 +598,17 @@ msgid "Phase Data"
 msgstr "بيانات المرحلة"
 
 #. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.project_form_tabs
+msgid "Phases"
+msgstr "المراحل"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.project_form_tabs
+#: model_terms:ir.ui.view,arch_db:newsky_theme.unit_form_tabs
+msgid "Photos & Files"
+msgstr "الصور والملفات"
+
+#. module: newsky_theme
 #: model_terms:ir.ui.view,arch_db:newsky_theme.sale_order_form
 msgid "Price & Payment Plan"
 msgstr "السعر وخطة السداد"
@@ -517,6 +617,16 @@ msgstr "السعر وخطة السداد"
 #: model_terms:ir.ui.view,arch_db:newsky_theme.unit_form
 msgid "Price per Meter"
 msgstr "سعر المتر"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.lead_form
+msgid "Priority &amp; Broker"
+msgstr "الأولوية والبروكر"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.lead_form
+msgid "Profile & Sales Team"
+msgstr "بيانات العميل وفريق البيع"
 
 #. module: newsky_theme
 #: model_terms:ir.ui.view,arch_db:newsky_theme.customer_unit
@@ -599,6 +709,16 @@ msgid "Reservation Terms"
 msgstr "شروط الحجز"
 
 #. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.unit_form_tabs
+msgid "Rooms"
+msgstr "الغرف"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.unit_form_tabs
+msgid "Rooms & Features"
+msgstr "الغرف والمزايا"
+
+#. module: newsky_theme
 #: model_terms:ir.ui.view,arch_db:newsky_theme.sale_order_form
 msgid "Sales & Marketing"
 msgstr "البيع والتسويق"
@@ -631,6 +751,16 @@ msgstr "مسئول البيع"
 #: model_terms:ir.ui.view,arch_db:newsky_theme.invoice_document
 msgid "Settled"
 msgstr "مسدد"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.project_form_tabs
+msgid "Singularities"
+msgstr "المميزات"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.lead_form
+msgid "Source & Broker"
+msgstr "المصدر والبروكر"
 
 #. module: newsky_theme
 #: model_terms:ir.ui.view,arch_db:newsky_theme.contract_document
@@ -670,10 +800,20 @@ msgid "Total:"
 msgstr "الإجمالي:"
 
 #. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.project_form_tabs
+msgid "Types & Areas"
+msgstr "الأنواع والمساحات"
+
+#. module: newsky_theme
 #: model_terms:ir.ui.view,arch_db:newsky_theme.payment_document
 #: model_terms:ir.ui.view,arch_db:newsky_theme.sale_order_form
 msgid "Unit"
 msgstr "الوحدة"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.lead_form
+msgid "Unit & Payments"
+msgstr "الوحدة والدفعات"
 
 #. module: newsky_theme
 #: model_terms:ir.ui.view,arch_db:newsky_theme.hold_form
@@ -707,6 +847,11 @@ msgid "Unit Reservation Form"
 msgstr "استمارة حجز وحدة"
 
 #. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.project_form_tabs
+msgid "Unit Settings"
+msgstr "إعدادات الوحدات"
+
+#. module: newsky_theme
 #: model_terms:ir.ui.view,arch_db:newsky_theme.customer_unit
 msgid "Unit Type"
 msgstr "نوع الوحدة"
@@ -723,6 +868,12 @@ msgid "Upcoming"
 msgstr "قادم"
 
 #. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.project_form_tabs
+#: model_terms:ir.ui.view,arch_db:newsky_theme.unit_form_tabs
+msgid "Utilities"
+msgstr "المرافق"
+
+#. module: newsky_theme
 #. odoo-python
 #: code:addons/newsky_theme/models/report_data.py:0
 msgid "Utility Invoice"
@@ -733,6 +884,11 @@ msgstr "فاتورة مرافق"
 #: code:addons/newsky_theme/models/report_data.py:0
 msgid "Waiver Fees"
 msgstr "رسوم تنازل"
+
+#. module: newsky_theme
+#: model_terms:ir.ui.view,arch_db:newsky_theme.lead_form
+msgid "What the Customer Wants"
+msgstr "طلب العميل"
 
 #. module: newsky_theme
 #: model_terms:ir.ui.view,arch_db:newsky_theme.customer_unit

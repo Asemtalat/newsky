@@ -41,7 +41,7 @@
                 />
             </field>
             <page name="internal_notes" position="after">
-                <page string="Units">
+                <page string="Units" name="partner_units">
                     <field name="unit_ids" readonly="1">
                         <list>
                             <field name="name"/>
@@ -50,7 +50,7 @@
                         </list>
                     </field>
                 </page>
-                <page string="Sales Users">
+                <page string="Sales Users" name="sales_users">
                     <field name="sales_users_ids" nolabel="1"/>
                 </page>
             </page>

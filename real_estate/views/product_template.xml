@@ -436,7 +436,7 @@
                             </group>
                         </group>
                         <notebook>
-                            <page string="Advantages">
+                            <page string="Advantages" name="unit_advantages">
                                 <field name="privilege_ids" string="Advantages">
                                     <list editable="bottom">
                                         <field name="privilege_id" string="Advantage"
@@ -497,7 +497,7 @@
                             </list>
                         </field>
                     </page>
-                    <page string="Images"
+                    <page string="Images" name="unit_images"
                           invisible="is_land == False and is_residential == False">
                         <button name="action_image_preview" class="btn-success" string="Preview"
                                 type="object"/>
@@ -540,7 +540,7 @@
                             </group>
                         </group>
                     </page>
-                    <page string="Location" name="other_materials">
+                    <page string="Location" name="unit_location">
                         <group>
                             <group>
                                 <field name="map_url" widget="url"/>
@@ -549,7 +549,7 @@
                     </page>
                     <page name="history_info"
                           invisible="is_land == False and is_residential == False"
-                          string="Unit Status ">
+                          string="Unit Status">
                         <group>
                             <group>
                                 <field name="maintenance_deposit"/>
@@ -568,9 +568,9 @@
                         </group>
 
                     </page>
-                    <page name="history_info"
+                    <page name="activity_log"
                           invisible="is_land == False and is_residential == False"
-                          string="Activity Log ">
+                          string="Activity Log">
                         <field name="product_history_ids">
                             <list editable="bottom" create="0" delete="0">
                                 <field name="state"/>

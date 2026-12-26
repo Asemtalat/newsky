@@ -63,17 +63,18 @@ class CrmLeadInherited(models.Model):
     eoi_id = fields.Many2one(comodel_name="arch.eoi.request", string="EOI")
 
     def create_eoi_request(self):
-        journal_id = self.env['account.journal'].search([('is_blank', '=', True)], limit=1)
+        self.ensure_one()
         return {
+            'name': _('EOI'),
             'type': 'ir.actions.act_window',
             'view_mode': 'form',
             'res_model': 'arch.eoi.request',
+            'views': [(self.env.ref('real_estate.view_arch_eoi_request_form_wiz').id, 'form')],
             'target': 'new',
             'context': {
                 'default_partner_id': self.partner_id.id,
                 'default_project_id': self.project_id.id,
                 'default_lead_id': self.id,
-                'default_journal_id': journal_id.id if journal_id else False
             }
         }
 
@@ -189,9 +190,40 @@ class EOIRequest(models.Model):
     phone = fields.Char(related="partner_id.phone")
     team_id = fields.Many2one(related="lead_id.team_id")
     user_id = fields.Many2one(related="lead_id.user_id")
-    journal_id = fields.Many2one('account.journal', string='Journal', required=True)
-    state = fields.Selection(selection=[('draft', 'draft'), ('validate', 'Validated')], default='draft')
+    journal_id = fields.Many2one(
+        'account.journal', string='Journal', required=True, domain="[('type', 'in', ('bank', 'cash'))]",
+        default=lambda self: self.env['sale.order']._get_reservation_journal())
+    state = fields.Selection(selection=[('draft', 'Draft'), ('validate', 'Validated')], default='draft')
     payment_id = fields.Many2one(comodel_name="account.payment", ondelete='cascade', string='Payment')
+
+    payment_state = fields.Selection(related='payment_id.state', string='Payment Status')
+    journey = fields.Json(compute='_compute_journey', compute_sudo=True)
+
+    @api.depends('state', 'payment_id.state')
+    def _compute_journey(self):
+        for request in self:
+            paid = request.payment_id.state in ('in_process', 'paid')
+            order = self.env['sale.order'].search(
+                [('eoi_id', '=', request._origin.id), ('state', '!=', 'cancel')], limit=1) if request._origin else False
+            current, hint = (0, _('Accounting validates the request: it creates the payment.'))
+            if request.state == 'validate':
+                current, hint = (1, _('Waiting for accounting to post the payment.'))
+                if order:
+                    current, hint = (3, _('Used on the offer %s.', order.name))
+                elif paid:
+                    current, hint = (2, _('Paid. Choose the unit and reserve it from the lead.'))
+            steps = [('request', _('Request'), ''),
+                     ('payment', _('Payment'), request.payment_id.name or ''),
+                     ('unit', _('Unit Reservation'), order.name if order else '')]
+            request.journey = {'hint': hint, 'stopped': False, 'steps': [{
+                'key': key, 'label': label, 'note': note,
+                'state': 'done' if index < current else 'current' if index == current else 'todo',
+            } for index, (key, label, note) in enumerate(steps)]}
+
+    @api.onchange('project_id')
+    def _onchange_project_amount(self):
+        if self.project_id.eoi_amount and self.amount < self.project_id.eoi_amount:
+            self.amount = self.project_id.eoi_amount
 
     @api.constrains('amount')
     def constraint_amount(self):

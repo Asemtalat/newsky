@@ -10,6 +10,18 @@ class ResPartner(models.Model):
     phone_keys = fields.Char(compute='_compute_phone_keys', store=True, index=True)
     broker_portal_access = fields.Boolean('Portal Access', compute='_compute_broker_portal_access')
 
+    broker_client_count = fields.Integer('Clients', compute='_compute_broker_counts')
+    broker_hold_count = fields.Integer('Hold Requests', compute='_compute_broker_counts')
+
+    def _compute_broker_counts(self):
+        clients = dict(self.env['crm.lead']._read_group(
+            [('broker_id', 'in', self.ids), ('broker_portal', '=', True)], ['broker_id'], ['__count']))
+        holds = dict(self.env['product.request']._read_group(
+            [('broker_id', 'in', self.ids)], ['broker_id'], ['__count']))
+        for partner in self:
+            partner.broker_client_count = clients.get(partner, 0)
+            partner.broker_hold_count = holds.get(partner, 0)
+
     @api.depends('phone', 'mobile')
     def _compute_phone_keys(self):
         for partner in self:

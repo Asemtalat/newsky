@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Project > Phase > Building > Floor > Unit: each form shows its units by status and what it contains -->
+    <record id="project_phase_form_overview" model="ir.ui.view">
+        <field name="name">project.phase.form.overview</field>
+        <field name="model">project.phase</field>
+        <field name="inherit_id" ref="project_phase_building_floor.project_phase_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_view_inventory" type="object" class="oe_stat_button" icon="fa-home" invisible="not id">
+                        <field name="unit_total" widget="statinfo" string="Units"/>
+                    </button>
+                </div>
+                <div class="oe_title">
+                    <label for="name" string="Phase"/>
+                    <h1/>
+                </div>
+                <field name="inventory" widget="re_inventory" nolabel="1" invisible="not id"/>
+            </xpath>
+            <xpath expr="//h1" position="inside"><xpath expr="//field[@name='name']" position="move"/></xpath>
+            <xpath expr="//field[@name='name']" position="attributes"><attribute name="placeholder">e.g. Zone 1 - Villas</attribute></xpath>
+            <xpath expr="//field[@name='delivery_date']" position="after">
+                <field name="payment_plan_ids" widget="many2many_tags" options="{'no_create': True}"/>
+            </xpath>
+            <xpath expr="//sheet/group" position="after">
+                <notebook>
+                    <page string="Buildings" name="buildings">
+                        <field name="building_ids" context="{'default_project_id': project_id}">
+                            <list>
+                                <field name="code"/>
+                                <field name="unit_total" sum="Total"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+    <record id="project_building_form_overview" model="ir.ui.view">
+        <field name="name">project.building.form.overview</field>
+        <field name="model">project.building</field>
+        <field name="inherit_id" ref="project_phase_building_floor.project_building_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_view_inventory" type="object" class="oe_stat_button" icon="fa-home" invisible="not id">
+                        <field name="unit_total" widget="statinfo" string="Units"/>
+                    </button>
+                </div>
+                <div class="oe_title">
+                    <label for="code" string="Building"/>
+                    <h1/>
+                </div>
+                <field name="inventory" widget="re_inventory" nolabel="1" invisible="not id"/>
+            </xpath>
+            <xpath expr="//h1" position="inside"><xpath expr="//field[@name='code']" position="move"/></xpath>
+            <xpath expr="//field[@name='code']" position="attributes"><attribute name="placeholder">e.g. B1</attribute></xpath>
+            <xpath expr="//sheet/group" position="after">
+                <notebook>
+                    <page string="Floors" name="floors">
+                        <field name="floor_ids" context="{'default_project_id': project_id}">
+                            <list>
+                                <field name="name"/>
+                                <field name="code"/>
+                                <field name="unit_total" sum="Total"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+    <record id="project_floor_form_overview" model="ir.ui.view">
+        <field name="name">building.floor.form.overview</field>
+        <field name="model">building.floor</field>
+        <field name="inherit_id" ref="project_phase_building_floor.project_floor_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_view_inventory" type="object" class="oe_stat_button" icon="fa-home" invisible="not id">
+                        <field name="unit_total" widget="statinfo" string="Units"/>
+                    </button>
+                </div>
+                <div class="oe_title">
+                    <label for="name" string="Floor"/>
+                    <h1/>
+                </div>
+                <field name="inventory" widget="re_inventory" nolabel="1" invisible="not id"/>
+            </xpath>
+            <xpath expr="//h1" position="inside"><xpath expr="//field[@name='name']" position="move"/></xpath>
+            <xpath expr="//field[@name='name']" position="attributes"><attribute name="placeholder">e.g. Floor 1</attribute></xpath>
+            <xpath expr="//sheet/group/group" position="attributes"><attribute name="string">Floor Data</attribute></xpath>
+            <xpath expr="//sheet/group" position="after">
+                <notebook invisible="not id">
+                    <page string="Units" name="units">
+                        <field name="unit_ids" readonly="1">
+                            <list decoration-muted="state in ('blocked', 'under_review')">
+                                <field name="name"/><field name="unit_type_id"/><field name="total_Area"/><field name="room"/>
+                                <field name="list_price"/><field name="customer_id" optional="show"/>
+                                <field name="state" widget="badge" decoration-success="state == 'sale'" decoration-warning="state in ('hold', 'pending')" decoration-info="state in ('booked', 'contract', 'deal', 'sold')"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_phase_kanban_overview" model="ir.ui.view">
+        <field name="name">project.phase.kanban.overview</field>
+        <field name="model">project.phase</field>
+        <field name="inherit_id" ref="project_phase_building_floor.view_phase_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//templates" position="replace">
+                <templates>
+                    <t t-name="card" class="re-card">
+                        <field name="name" class="re-card-title"/>
+                        <div class="re-card-facts"><field name="project_id" class="text-muted"/><span t-if="record.delivery_date.value"><i class="fa fa-calendar me-1" role="img" aria-label="Delivery Date" title="Delivery Date"/><field name="delivery_date"/></span></div>
+                        <field name="inventory" widget="re_inventory" options="{'compact': True}"/>
+                    </t>
+                </templates>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_building_kanban_overview" model="ir.ui.view">
+        <field name="name">project.building.kanban.overview</field>
+        <field name="model">project.building</field>
+        <field name="inherit_id" ref="project_phase_building_floor.view_building_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//templates" position="replace">
+                <templates>
+                    <t t-name="card" class="re-card">
+                        <field name="code" class="re-card-title"/>
+                        <div class="re-card-facts"><field name="project_id" class="text-muted"/><field name="phase_id"/></div>
+                        <field name="inventory" widget="re_inventory" options="{'compact': True}"/>
+                    </t>
+                </templates>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_building_floor_kanban_overview" model="ir.ui.view">
+        <field name="name">building.floor.kanban.overview</field>
+        <field name="model">building.floor</field>
+        <field name="inherit_id" ref="project_phase_building_floor.view_building_floor_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//templates" position="replace">
+                <templates>
+                    <t t-name="card" class="re-card">
+                        <field name="name" class="re-card-title"/>
+                        <div class="re-card-facts"><field name="project_id" class="text-muted"/><span><i class="fa fa-building-o me-1" role="img" aria-label="Building" title="Building"/><field name="building_id"/></span></div>
+                        <field name="inventory" widget="re_inventory" options="{'compact': True}"/>
+                    </t>
+                </templates>
+            </xpath>
+        </field>
+    </record>
+    <record id="project_phase_building_floor.project_phase_tree_window_action" model="ir.actions.act_window">
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+    <record id="project_phase_building_floor.project_building_tree_window_action" model="ir.actions.act_window">
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+    <record id="project_phase_building_floor.project_floor_tree_window_action" model="ir.actions.act_window">
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+    <record id="project_phase_tree_overview" model="ir.ui.view">
+        <field name="name">project.phase.list.overview</field>
+        <field name="model">project.phase</field>
+        <field name="inherit_id" ref="project_phase_building_floor.project_phase_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='project_id']" position="after"><field name="unit_total" sum="Total"/></xpath>
+        </field>
+    </record>
+    <record id="project_building_tree_overview" model="ir.ui.view">
+        <field name="name">project.building.list.overview</field>
+        <field name="model">project.building</field>
+        <field name="inherit_id" ref="project_phase_building_floor.project_building_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='project_id']" position="after"><field name="unit_total" sum="Total"/></xpath>
+        </field>
+    </record>
+    <record id="project_floor_tree_overview" model="ir.ui.view">
+        <field name="name">building.floor.list.overview</field>
+        <field name="model">building.floor</field>
+        <field name="inherit_id" ref="project_phase_building_floor.project_floor_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='project_id']" position="after"><field name="unit_total" sum="Total"/></xpath>
+        </field>
+    </record>
+    <record id="real_estate_project_form_overview" model="ir.ui.view">
+        <field name="name">real.estate.project.form.overview</field>
+        <field name="model">real.estate.project</field>
+        <field name="inherit_id" ref="realestate_project.real_estate_project_view_form"/>
+        <field name="priority">60</field>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='open_project_units']" position="replace">
+                <button name="open_project_units" type="object" class="oe_stat_button" icon="fa-home">
+                    <field name="unit_total" widget="statinfo" string="Units"/>
+                </button>
+            </xpath>
+            <xpath expr="//group[@name='project_det']" position="before">
+                <field name="inventory" widget="re_inventory" nolabel="1" invisible="not id"/>
+            </xpath>
+            <xpath expr="//sheet/notebook/page[1]" position="before">
+                <page string="Phases &amp; Buildings" name="layers">
+                    <group>
+                        <group string="Phases" name="layer_phases">
+                            <field name="phase_ids" nolabel="1" colspan="2">
+                                <list><field name="name"/><field name="delivery_date"/><field name="unit_total" sum="Total"/></list>
+                            </field>
+                        </group>
+                        <group string="Buildings" name="layer_buildings">
+                            <field name="building_ids" nolabel="1" colspan="2">
+                                <list><field name="code"/><field name="phase_id"/><field name="unit_total" sum="Total"/></list>
+                            </field>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -18,7 +18,7 @@
         <field name="arch" type="xml">
             <list create="0" decoration-muted="state == 'reject'" decoration-success="state == 'approve'">
                 <field name="name"/><field name="create_date"/><field name="broker_id"/><field name="lead_id"/>
-                <field name="product_id"/><field name="hold_days"/><field name="state" widget="badge"/>
+                <field name="product_id"/><field name="hold_days"/><field name="state" widget="badge" decoration-warning="state == 'request'" decoration-success="state == 'approve'" decoration-danger="state == 'reject'"/>
                 <button name="action_approve_request" type="object" string="Approve" icon="fa-check"
                         groups="real_estate_security.group_manager,real_estate.group_unit_hold_request" invisible="state != 'request'"/>
                 <button name="action_reject_request" type="object" string="Reject" icon="fa-times"
@@ -26,11 +26,59 @@
             </list>
         </field>
     </record>
+    <record id="broker_request_kanban" model="ir.ui.view">
+        <field name="name">product.request.broker.kanban</field>
+        <field name="model">product.request</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <kanban create="0">
+                <templates>
+                    <t t-name="card" class="re-card">
+                        <div class="d-flex justify-content-between gap-2">
+                            <field name="product_id" class="re-card-title"/>
+                            <field name="state" widget="badge" decoration-warning="state == 'request'" decoration-success="state == 'approve'" decoration-danger="state == 'reject'"/>
+                        </div>
+                        <div class="re-card-facts my-2">
+                            <span><i class="fa fa-briefcase me-1" role="img" aria-label="Broker" title="Broker"/><field name="broker_id"/></span>
+                            <span t-if="record.lead_id.value"><i class="fa fa-user me-1" role="img" aria-label="Client" title="Client"/><field name="lead_id"/></span>
+                            <span><i class="fa fa-clock-o me-1" role="img" aria-label="Hold Days" title="Hold Days"/><field name="hold_days"/> days</span>
+                        </div>
+                        <footer class="pt-2 gap-2" t-if="record.state.raw_value == 'request'">
+                            <button name="action_approve_request" type="object" class="btn btn-primary btn-sm flex-grow-1"
+                                    groups="real_estate_security.group_manager,real_estate.group_unit_hold_request">Approve</button>
+                            <button name="action_reject_request" type="object" class="btn btn-secondary btn-sm"
+                                    groups="real_estate_security.group_manager">Reject</button>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="broker_request_search" model="ir.ui.view">
+        <field name="name">product.request.broker.search</field>
+        <field name="model">product.request</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="broker_id"/><field name="product_id"/><field name="lead_id"/>
+                <filter name="waiting" string="Waiting for a Decision" domain="[('state', '=', 'request')]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approve')]"/>
+                <group>
+                    <filter name="by_broker" string="Broker" context="{'group_by': 'broker_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
     <record id="broker_request_action" model="ir.actions.act_window">
         <field name="name">Hold Requests of the Brokers</field>
         <field name="res_model">product.request</field>
-        <field name="view_mode">list,form</field>
-        <field name="view_id" ref="broker_request_list"/>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_id" eval="False"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'sequence': 1, 'view_id': ref('broker_request_kanban')}),
+            (0, 0, {'view_mode': 'list', 'sequence': 2, 'view_id': ref('broker_request_list')})]"/>
+        <field name="search_view_id" ref="broker_request_search"/>
+        <field name="context">{'search_default_waiting': 1}</field>
         <field name="domain">[('broker_id', '!=', False)]</field>
     </record>
 </odoo>

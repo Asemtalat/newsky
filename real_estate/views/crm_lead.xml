@@ -9,6 +9,7 @@
             <field name="arch" type="xml">
                 <xpath expr="//button[@name='action_sale_quotations_new']" position="attributes">
                     <attribute name="string">Create Offer</attribute>
+                    <attribute name="class">btn-secondary</attribute>
                 </xpath>
 
             </field>

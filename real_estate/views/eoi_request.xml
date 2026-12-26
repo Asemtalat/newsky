@@ -4,17 +4,20 @@
         <field name="name">view.arch.eoi.request.tree"</field>
         <field name="model">arch.eoi.request</field>
         <field name="arch" type="xml">
-            <list>
-                <field name="name"/>
+            <list decoration-success="state == 'validate'">
+                <field name="name" decoration-bf="1"/>
+                <field name="create_date" string="Date" widget="date"/>
+                <field name="partner_id"/>
+                <field name="mobile" widget="phone"/>
+                <field name="phone" widget="phone" optional="hide"/>
                 <field name="project_id"/>
-                <field name="lead_id"/>
-                <field name="mobile"/>
-                <field name="phone"/>
-                <field name="team_id"/>
-                <field name="user_id"/>
-                <field name="amount" widget="monetary" options="{'currency_field': 'currency_id'}"/>
-                <field name="eoi_amount"/>
-                
+                <field name="lead_id" optional="hide"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="team_id" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="amount" widget="monetary" sum="Total"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'validate'"/>
+                <field name="payment_state" widget="badge" decoration-warning="payment_state == 'draft'" decoration-success="payment_state in ('in_process', 'paid')"/>
             </list>
         </field>
     </record>
@@ -32,38 +35,35 @@
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                            <button type="object"
-                                    string="EOI Payment"
-                                    class="oe_stat_button"
-                                    icon="fa-dollar"
-                                    name="action_open_invoice"
-                                    invisible="state != 'validate'">
-                            </button>
+                        <button type="object" class="oe_stat_button" icon="fa-money" name="action_open_invoice" invisible="not payment_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Payment</span>
+                                <field name="payment_state" class="o_stat_value"/>
+                            </div>
+                        </button>
                     </div>
+                    <field name="payment_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
                     <div class="oe_title">
-                        <label for="name" class="oe_edit_only"/>
-                        <h1>
-                            <field name="name"/>
-                        </h1>
+                        <h1><field name="name"/></h1>
                     </div>
+                    <field name="journey" widget="re_journey" nolabel="1"/>
                     <group>
-                        <group>
-                            <field name="journal_id"/>
-                            <field name="project_id"/>
-                            <field name="partner_id"/>
+                        <group name="eoi_customer" string="Customer &amp; Project">
+                            <field name="partner_id" readonly="state != 'draft'" widget="res_partner_many2one"/>
+                            <field name="mobile" widget="phone" invisible="not mobile"/>
+                            <field name="project_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="lead_id" readonly="1" invisible="not lead_id"/>
+                            <field name="user_id" readonly="1" widget="many2one_avatar_user" invisible="not lead_id"/>
                         </group>
-                        <group>
-                            <field name="amount"/>
-                            <field name="eoi_amount"/>
-                            <field name="currency_id" invisible="1"/>
-                            <field name="lead_id" readonly="1"/>
+                        <group name="eoi_amounts" string="Amounts">
+                            <field name="amount" readonly="state != 'draft'"/>
+                            <field name="eoi_amount" string="Minimum for the Project" invisible="not project_id"/>
+                            <field name="journal_id" readonly="state != 'draft'" options="{'no_create': True}"/>
                         </group>
                     </group>
                 </sheet>
-                <div class="oe_chatter">
-                    <field name="message_follower_ids" widget="mail_followers"/>
-                    <field name="message_ids" widget="mail_thread"/>
-                </div>
+                <chatter/>
             </form>
         </field>
     </record>
@@ -72,43 +72,25 @@
         <field name="model">arch.eoi.request</field>
         <field name="arch" type="xml">
             <form>
-                <header>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,validate"/>
-                </header>
-                <sheet>
-                    <div class="oe_button_box" name="button_box">
-                            <button type="object"
-                                    string="EOI Payment"
-                                    class="oe_stat_button"
-                                    icon="fa-dollar"
-                                    name="action_open_invoice"
-                                    invisible="state != 'validate'">
-                            </button>
-                    </div>
-                    <div class="oe_title">
-                        <label for="name" class="oe_edit_only"/>
-                        <h1>
-                            <field name="name"/>
-                        </h1>
-                    </div>
-                    <group>
-                        <group>
-                            <field name="journal_id"/>
-                            <field name="project_id"/>
-                            <field name="partner_id"/>
-                        </group>
-                        <group>
-                            <field name="amount"/>
-                            <field name="eoi_amount"/>
-                            <field name="lead_id" invisible="1"/>
-                            <field name="currency_id" invisible="1"/>
-                        </group>
+                <field name="state" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="lead_id" invisible="1"/>
+                <group>
+                    <group string="Customer &amp; Project" class="ns-card ns-card-teal">
+                        <field name="partner_id" widget="res_partner_many2one"/>
+                        <field name="project_id" options="{'no_create': True}"/>
                     </group>
-                </sheet>
+                    <group string="Amounts" class="ns-card ns-card-green">
+                        <field name="amount"/>
+                        <field name="eoi_amount" string="Minimum for the Project" invisible="not project_id"/>
+                        <field name="journal_id" options="{'no_create': True}"/>
+                    </group>
+                </group>
                 <footer>
-                    <button name="action_validate" type="object" string="Validate"
-                            groups="account.group_account_invoice,real_estate_security.group_manager"
-                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button string="Save" special="save" class="btn-primary" data-hotkey="q"/>
+                    <button name="action_validate" type="object" string="Save and Validate" class="btn-secondary"
+                            groups="account.group_account_invoice,real_estate_security.group_manager" invisible="state != 'draft'"/>
+                    <button string="Discard" special="cancel" class="btn-secondary" data-hotkey="x"/>
                 </footer>
             </form>
         </field>
@@ -125,11 +107,55 @@
         </field>
     </record>
 
+    <record model="ir.ui.view" id="view_arch_eoi_request_kanban">
+        <field name="name">arch.eoi.request.kanban</field>
+        <field name="model">arch.eoi.request</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="card" class="re-card">
+                        <div class="d-flex justify-content-between gap-2">
+                            <field name="partner_id" class="re-card-title"/>
+                            <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'validate'"/>
+                        </div>
+                        <field name="amount" widget="monetary" class="re-card-price"/>
+                        <field name="project_id"/>
+                        <footer class="pt-2">
+                            <field name="name" class="text-muted"/>
+                            <field name="user_id" widget="many2one_avatar_user" class="ms-auto"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="view_arch_eoi_request_search">
+        <field name="name">arch.eoi.request.search</field>
+        <field name="model">arch.eoi.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="partner_id"/><field name="project_id"/><field name="lead_id"/>
+                <filter name="draft" string="To Validate" domain="[('state', '=', 'draft')]"/>
+                <filter name="validated" string="Validated" domain="[('state', '=', 'validate')]"/>
+                <group>
+                    <filter name="by_project" string="Project" context="{'group_by': 'project_id'}"/>
+                    <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
     <record id="act_arch_eoi_request_action" model="ir.actions.act_window">
         <field name="name">EOI Requests</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">arch.eoi.request</field>
-        <field name="view_mode">list,form,pivot</field>
+        <field name="view_mode">list,kanban,form,pivot</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No expression of interest yet</p>
+            <p>A customer pays an amount to show interest in a project before choosing a unit. Create it here or from the lead.</p>
+        </field>
 
     </record>
     <menuitem id="act_arch_eoi_request_menuitem" parent="real_estate.contracts_menu_categ"

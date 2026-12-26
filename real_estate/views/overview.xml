@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- the status of a unit follows its contract: forcing it by hand is an exception, kept in the Actions menu -->
+    <record id="action_force_booked" model="ir.actions.server">
+        <field name="name">Force Status: Booked</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="binding_model_id" ref="product.model_product_template"/>
+        <field name="binding_view_types">form</field>
+        <field name="group_ids" eval="[(4, ref('real_estate.sales_group_change_state_product'))]"/>
+        <field name="state">code</field>
+        <field name="code">records.filtered('is_residential').action_book_product()</field>
+    </record>
+    <record id="action_force_contract" model="ir.actions.server">
+        <field name="name">Force Status: Contract</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="binding_model_id" ref="product.model_product_template"/>
+        <field name="binding_view_types">form</field>
+        <field name="group_ids" eval="[(4, ref('real_estate.sales_group_change_state_product'))]"/>
+        <field name="state">code</field>
+        <field name="code">records.filtered('is_residential').action_contract_product()</field>
+    </record>
+    <record id="action_force_sold" model="ir.actions.server">
+        <field name="name">Force Status: Sold</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="binding_model_id" ref="product.model_product_template"/>
+        <field name="binding_view_types">form</field>
+        <field name="group_ids" eval="[(4, ref('real_estate.sales_group_change_state_product'))]"/>
+        <field name="state">code</field>
+        <field name="code">records.filtered('is_residential').action_sold_product()</field>
+    </record>
+
+    <record id="unit_form_overview" model="ir.ui.view">
+        <field name="name">product.template.form.unit.overview</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="real_estate.product_real_estate"/>
+        <field name="priority">60</field>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_sold_product']" position="replace"/>
+            <xpath expr="//header/button[@name='action_contract_product']" position="replace"/>
+            <xpath expr="//header/button[@name='action_book_product']" position="replace"/>
+            <xpath expr="//header/button[@name='action_back_to_sale_product']" position="attributes">
+                <attribute name="invisible">state == 'sale' or current_order_id</attribute>
+                <attribute name="class">btn-secondary</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_block_product']" position="attributes">
+                <attribute name="string">Block</attribute>
+                <attribute name="class">btn-secondary</attribute>
+                <attribute name="invisible">state != 'sale'</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_create_sale_order_inherited']" position="attributes">
+                <attribute name="invisible">state not in ('hold', 'sale') or current_order_id</attribute>
+            </xpath>
+            <xpath expr="//header/field[@name='state']" position="attributes">
+                <attribute name="statusbar_visible">sale,booked,contract,sold</attribute>
+            </xpath>
+            <xpath expr="//header/field[@name='state']" position="before">
+                <field name="current_order_id" invisible="1"/>
+            </xpath>
+            <xpath expr="//sheet/notebook" position="before">
+                <field name="unit_journey" widget="re_journey" nolabel="1" readonly="1" invisible="not is_residential"/>
+            </xpath>
+            <xpath expr="//page[@name='properity_information']" position="after">
+                <page name="unit_sales" string="Reservation &amp; Contracts" invisible="not is_residential" groups="sales_team.group_sale_salesman">
+                    <separator string="Offers &amp; Contracts"/>
+                    <field name="unit_order_ids" readonly="1">
+                        <list decoration-muted="state == 'cancel'">
+                            <field name="name"/><field name="partner_id"/><field name="date_order" widget="date"/>
+                            <field name="user_id" widget="many2one_avatar_user"/><field name="payment_plan_id" optional="show"/>
+                            <field name="currency_id" column_invisible="1"/><field name="amount_total" widget="monetary"/>
+                            <field name="state" widget="badge" decoration-success="state == 'sale'" decoration-info="state in ('reservation', 'down_payment')" decoration-warning="state in ('request_reserve', 'sales_reserve_approve', 'pending')"/>
+                        </list>
+                    </field>
+                    <separator string="Hold Requests"/>
+                    <field name="hold_request_ids" readonly="1">
+                        <list>
+                            <field name="name"/><field name="customer_id"/><field name="sales_person_id"/><field name="hold_days"/>
+                            <field name="hold_reason"/><field name="state" widget="badge" decoration-success="state == 'approve'" decoration-danger="state == 'reject'" decoration-warning="state == 'request'"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+            <xpath expr="//field[@name='planet_date']" position="attributes">
+                <attribute name="required">planet == True</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="partner_form_overview" model="ir.ui.view">
+        <field name="name">res.partner.form.overview</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="real_estate.view_partner_realstate_form"/>
+        <field name="priority">60</field>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/notebook/page[1]" position="before">
+                <page string="Units &amp; Contracts" name="customer_units" invisible="not unit_ids and not contract_ids" groups="sales_team.group_sale_salesman">
+                    <separator string="Units"/>
+                    <separator string="Offers &amp; Contracts"/>
+                    <field name="contract_ids" readonly="1">
+                        <list decoration-muted="state == 'cancel'">
+                            <field name="name"/><field name="unit_id"/><field name="date_order" widget="date"/>
+                            <field name="payment_plan_id" optional="show"/><field name="currency_id" column_invisible="1"/>
+                            <field name="amount_total" widget="monetary"/>
+                            <field name="state" widget="badge" decoration-success="state == 'sale'" decoration-info="state in ('reservation', 'down_payment')" decoration-warning="state in ('request_reserve', 'sales_reserve_approve', 'pending')"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+            <xpath expr="//page[@name='customer_units']/separator[1]" position="after">
+                <xpath expr="//field[@name='unit_ids']" position="move"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="partner_form_units" model="ir.ui.view">
+        <field name="name">res.partner.form.units</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="real_estate.partner_form_overview"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='unit_ids']/list" position="replace">
+                <list>
+                    <field name="name"/><field name="re_project_id"/><field name="unit_type_id"/><field name="total_Area"/><field name="list_price"/>
+                    <field name="state" widget="badge" decoration-success="state == 'sale'" decoration-info="state in ('booked', 'contract', 'deal', 'sold')" decoration-warning="state in ('hold', 'pending')"/>
+                </list>
+            </xpath>
+            <xpath expr="//page[@name='partner_units']" position="attributes"><attribute name="invisible">1</attribute></xpath>
+        </field>
+    </record>
+</odoo>

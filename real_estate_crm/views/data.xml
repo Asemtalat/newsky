@@ -1,13 +1,24 @@
 <odoo>
+    <!-- the stages follow the reservation: see sale.order._move_opportunity_stage -->
     <data noupdate="1">
-            <record model="crm.stage" id="stage_reserved">
-        <field name="name">Reserved</field>
-        <field name="is_reserved">True</field>
-        <field name="sequence">8</field>
-    </record>
+        <record model="crm.stage" id="stage_pending_reservation">
+            <field name="name">Pending Reservation</field>
+            <field name="is_pending_reservation">True</field>
+            <field name="sequence">10</field>
+        </record>
+        <record model="crm.stage" id="stage_reserved">
+            <field name="name">Reserved</field>
+            <field name="is_reserved">True</field>
+            <field name="sequence">20</field>
+        </record>
+        <record model="crm.stage" id="stage_down_payment">
+            <field name="name">Down Payment</field>
+            <field name="is_downpayment">True</field>
+            <field name="sequence">30</field>
+        </record>
         <record model="crm.stage" id="stage_done_deal">
-        <field name="name">Deal</field>
-        <field name="sequence">8</field>
-    </record>
+            <field name="name">Deal</field>
+            <field name="sequence">40</field>
+        </record>
     </data>
 </odoo>

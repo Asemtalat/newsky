@@ -85,6 +85,21 @@ msgid "<font color=\"teal\">Days</font>"
 msgstr "<font color=\"teal\">يوم</font>"
 
 #. module: real_estate
+#: model_terms:ir.ui.view,arch_db:real_estate.view_building_floor_kanban_overview
+msgid "<i class=\"fa fa-building-o me-1\" role=\"img\" aria-label=\"Building\" title=\"Building\"/>"
+msgstr "<i class=\"fa fa-building-o me-1\" role=\"img\" aria-label=\"المبنى\" title=\"المبنى\"/>"
+
+#. module: real_estate
+#: model_terms:ir.ui.view,arch_db:real_estate.view_phase_kanban_overview
+msgid "<i class=\"fa fa-calendar me-1\" role=\"img\" aria-label=\"Delivery Date\" title=\"Delivery Date\"/>"
+msgstr "<i class=\"fa fa-calendar me-1\" role=\"img\" aria-label=\"تاريخ التسليم\" title=\"تاريخ التسليم\"/>"
+
+#. module: real_estate
+#: model_terms:ir.ui.view,arch_db:real_estate.view_arch_eoi_request_form
+msgid "<span class=\"o_stat_text\">Payment</span>"
+msgstr "<span class=\"o_stat_text\">الدفعة</span>"
+
+#. module: real_estate
 #: model_terms:ir.ui.view,arch_db:real_estate.reservation_template_custom
 msgid "<span>Address:</span>"
 msgstr "<span>العنوان:</span>"
@@ -270,6 +285,21 @@ msgstr "<strong class=\"mr16\">الإجمالي الفرعي</strong>"
 
 #. module: real_estate
 #. odoo-python
+#: code:addons/real_estate/models/overview.py:0
+msgid "A cancellation of this contract is under review."
+msgstr "طلب إلغاء هذا العقد قيد المراجعة."
+
+#. module: real_estate
+#: model_terms:ir.actions.act_window,help:real_estate.act_arch_eoi_request_action
+msgid ""
+"A customer pays an amount to show interest in a project before choosing a unit. Create it here or "
+"from the lead."
+msgstr ""
+"يدفع العميل مبلغًا لإثبات جديته في مشروع قبل اختيار الوحدة. أنشئه من هنا أو من شاشة العميل "
+"المحتمل."
+
+#. module: real_estate
+#. odoo-python
 #: code:addons/real_estate/models/product_template.py:0
 msgid "A discount cannot be negative, nor reach 100%."
 msgstr "لا يمكن أن يكون الخصم سالبًا أو يصل إلى 100%."
@@ -327,6 +357,12 @@ msgstr "قائمة المحاسبة"
 #: model:res.groups,name:real_estate.accounting_request_hold_approve
 msgid "Accounting Request Hold Approve"
 msgstr "اعتماد الحسابات لطلب التعليق"
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/crm_lead.py:0
+msgid "Accounting validates the request: it creates the payment."
+msgstr "الحسابات تعتمد الطلب، وعندها تُنشأ الدفعة."
 
 #. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_arch_eoi_request__message_needaction
@@ -447,6 +483,12 @@ msgid "Amount Must greater/equal EOI Amount "
 msgstr "يجب أن يكون المبلغ مساويًا لمبلغ جدية الحجز أو أكبر منه "
 
 #. module: real_estate
+#: model_terms:ir.ui.view,arch_db:real_estate.view_arch_eoi_request_form
+#: model_terms:ir.ui.view,arch_db:real_estate.view_arch_eoi_request_form_wiz
+msgid "Amounts"
+msgstr "المبالغ"
+
+#. module: real_estate
 #: model:ir.model,name:real_estate.model_account_analytic_account
 #: model:ir.model.fields,field_description:real_estate.field_account_bank_statement_line__analytic_account_id
 #: model:ir.model.fields,field_description:real_estate.field_account_move__analytic_account_id
@@ -468,6 +510,12 @@ msgstr "الفرص التي لها هذا المصدر يتم تجاهلها ع�
 #: model:ir.model.fields,field_description:real_estate.field_product_template__apply_discount
 msgid "Apply Discount"
 msgstr "تطبيق الخصم"
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/overview.py:0
+msgid "Approvals"
+msgstr "الموافقات"
 
 #. module: real_estate
 #: model:ir.model.fields.selection,name:real_estate.selection__product_request__state__approve
@@ -652,6 +700,7 @@ msgstr "دفتر حجوزات"
 #: model:ir.model.fields,field_description:real_estate.field_product_product__block
 #: model:ir.model.fields,field_description:real_estate.field_product_template__block
 #: model:ir.model.fields.selection,name:real_estate.selection__product_template__unit_classification__block
+#: model_terms:ir.ui.view,arch_db:real_estate.unit_form_overview
 msgid "Block"
 msgstr "بلوك"
 
@@ -706,6 +755,7 @@ msgstr "مدير الوسيط"
 #. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_sale_order__buliding_id
 #: model_terms:ir.ui.view,arch_db:real_estate.product_real_estate
+#: model_terms:ir.ui.view,arch_db:real_estate.project_building_form_overview
 #: model_terms:ir.ui.view,arch_db:real_estate.real_product_building_form
 msgid "Building"
 msgstr "المبنى"
@@ -723,6 +773,11 @@ msgid "Building Delivery"
 msgstr "تسليم المبنى"
 
 #. module: real_estate
+#: model:ir.model,name:real_estate.model_building_floor
+msgid "Building Floor"
+msgstr "دور المبنى"
+
+#. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_product_product__building_license_no
 #: model:ir.model.fields,field_description:real_estate.field_product_template__building_license_no
 msgid "Building License No."
@@ -730,6 +785,10 @@ msgstr "رقم رخصة البناء"
 
 #. module: real_estate
 #: model:ir.actions.act_window,name:real_estate.action_product_building_all
+#: model:ir.model.fields,field_description:real_estate.field_project_phase__building_ids
+#: model:ir.model.fields,field_description:real_estate.field_real_estate_project__building_ids
+#: model_terms:ir.ui.view,arch_db:real_estate.project_phase_form_overview
+#: model_terms:ir.ui.view,arch_db:real_estate.real_estate_project_form_overview
 #: model_terms:ir.ui.view,arch_db:real_estate.real_product_building_tree
 msgid "Buildings"
 msgstr "المباني"
@@ -850,6 +909,12 @@ msgid "Cheque"
 msgstr "الشيك"
 
 #. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/overview.py:0
+msgid "Choose a unit among the suggested ones."
+msgstr "اختر وحدة من الوحدات المقترحة."
+
+#. module: real_estate
 #: model_terms:ir.actions.act_window,help:real_estate.payment_plan_form_view
 #: model_terms:ir.actions.act_window,help:real_estate.real_image_preview_tree_view_all
 msgid "Click to create a customer invoice."
@@ -884,6 +949,12 @@ msgstr "العميل 5"
 #: model:ir.model.fields,field_description:real_estate.field_res_users__client6
 msgid "Client 6"
 msgstr "العميل 6"
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/overview.py:0
+msgid "Closed"
+msgstr "مغلقة"
 
 #. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_crm_lead__CloseDateState
@@ -945,6 +1016,8 @@ msgid "Contact"
 msgstr "جهة الاتصال"
 
 #. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/overview.py:0
 #: model:ir.actions.act_window,name:real_estate.action_contract_menu
 #: model:ir.model.fields,field_description:real_estate.field_account_bank_statement_line__sale_order
 #: model:ir.model.fields,field_description:real_estate.field_account_move__sale_order
@@ -1051,6 +1124,12 @@ msgid "Create a Contact in your address book"
 msgstr "أنشئ جهة اتصال جديدة"
 
 #. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/sales_order.py:0
+msgid "Create a bank or cash journal first: the reservation payment needs one."
+msgstr "أنشئ دفتر بنك أو نقدية أولًا: دفعة الحجز تحتاج إليه."
+
+#. module: real_estate
 #: model_terms:ir.actions.act_window,help:real_estate.action_product_area_all
 #: model_terms:ir.actions.act_window,help:real_estate.action_product_building_all
 msgid "Create a new project"
@@ -1145,10 +1224,22 @@ msgid "Currency"
 msgstr "العملة"
 
 #. module: real_estate
+#: model:ir.model.fields,field_description:real_estate.field_product_product__current_order_id
+#: model:ir.model.fields,field_description:real_estate.field_product_template__current_order_id
+msgid "Current Contract"
+msgstr "العقد الحالي"
+
+#. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_offer_payment_plan__partner_id
 #: model:ir.model.fields,field_description:real_estate.field_product_request__customer_id
 msgid "Customer"
 msgstr "العميل"
+
+#. module: real_estate
+#: model_terms:ir.ui.view,arch_db:real_estate.view_arch_eoi_request_form
+#: model_terms:ir.ui.view,arch_db:real_estate.view_arch_eoi_request_form_wiz
+msgid "Customer & Project"
+msgstr "العميل والمشروع"
 
 #. module: real_estate
 #: model_terms:ir.ui.view,arch_db:real_estate.reservation_template_custom
@@ -1176,6 +1267,12 @@ msgid "Customer Tags"
 msgstr "تصنيفات العميل"
 
 #. module: real_estate
+#: model:ir.model.fields,field_description:real_estate.field_res_partner__customer_tiles
+#: model:ir.model.fields,field_description:real_estate.field_res_users__customer_tiles
+msgid "Customer Tiles"
+msgstr "ملخص العميل"
+
+#. module: real_estate
 #: model:ir.ui.menu,name:real_estate.res_partner_menu
 msgid "Customers"
 msgstr "العملاء"
@@ -1183,6 +1280,7 @@ msgstr "العملاء"
 #. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_product_product__planet_date
 #: model:ir.model.fields,field_description:real_estate.field_product_template__planet_date
+#: model_terms:ir.ui.view,arch_db:real_estate.view_arch_eoi_request_tree
 msgid "Date"
 msgstr "التاريخ"
 
@@ -1283,6 +1381,7 @@ msgstr "نسبة الخصم"
 
 #. module: real_estate
 #: model_terms:ir.ui.view,arch_db:real_estate.sale_hold_request_wizard
+#: model_terms:ir.ui.view,arch_db:real_estate.view_arch_eoi_request_form_wiz
 msgid "Discard"
 msgstr "تجاهل"
 
@@ -1362,6 +1461,7 @@ msgstr "عرض الصورة"
 #: model:ir.model.fields,field_description:real_estate.field_arch_eoi_request__display_name
 #: model:ir.model.fields,field_description:real_estate.field_attached_area__display_name
 #: model:ir.model.fields,field_description:real_estate.field_attached_area_line__display_name
+#: model:ir.model.fields,field_description:real_estate.field_building_floor__display_name
 #: model:ir.model.fields,field_description:real_estate.field_crm_lead__display_name
 #: model:ir.model.fields,field_description:real_estate.field_crm_team__display_name
 #: model:ir.model.fields,field_description:real_estate.field_discount_request__display_name
@@ -1381,10 +1481,12 @@ msgstr "عرض الصورة"
 #: model:ir.model.fields,field_description:real_estate.field_product_room__display_name
 #: model:ir.model.fields,field_description:real_estate.field_product_template__display_name
 #: model:ir.model.fields,field_description:real_estate.field_product_utility__display_name
+#: model:ir.model.fields,field_description:real_estate.field_project_building__display_name
 #: model:ir.model.fields,field_description:real_estate.field_project_category__display_name
 #: model:ir.model.fields,field_description:real_estate.field_project_phase__display_name
 #: model:ir.model.fields,field_description:real_estate.field_project_privilege__display_name
 #: model:ir.model.fields,field_description:real_estate.field_project_utility__display_name
+#: model:ir.model.fields,field_description:real_estate.field_real_estate_inventory_mixin__display_name
 #: model:ir.model.fields,field_description:real_estate.field_real_estate_project__display_name
 #: model:ir.model.fields,field_description:real_estate.field_res_company__display_name
 #: model:ir.model.fields,field_description:real_estate.field_res_config_settings__display_name
@@ -1421,6 +1523,12 @@ msgid "Done Deal"
 msgstr "إتمام التعاقد"
 
 #. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/overview.py:0
+msgid "Down Payment"
+msgstr "الدفعة المقدمة"
+
+#. module: real_estate
 #: model:ir.model.fields.selection,name:real_estate.selection__account_move__pay_type__contracting
 #: model:ir.model.fields.selection,name:real_estate.selection__account_payment__pay_type__contracting
 #: model:ir.model.fields.selection,name:real_estate.selection__payment_plan_line__pay_type__contracting
@@ -1442,6 +1550,7 @@ msgid "Downgraded"
 msgstr "تم التخفيض لوحدة أقل"
 
 #. module: real_estate
+#: model:ir.model.fields.selection,name:real_estate.selection__arch_eoi_request__state__draft
 #: model:ir.model.fields.selection,name:real_estate.selection__discount_request__state__draft
 msgid "Draft"
 msgstr "مسودة"
@@ -1471,6 +1580,8 @@ msgid "Duration"
 msgstr "المدة"
 
 #. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/crm_lead.py:0
 #: model:ir.model.fields,field_description:real_estate.field_crm_lead__eoi_id
 #: model:ir.model.fields,field_description:real_estate.field_sale_order__eoi_id
 #: model:ir.model.fields.selection,name:real_estate.selection__account_move__pay_type__eoi
@@ -1490,12 +1601,6 @@ msgstr "مبلغ جدية الحجز"
 #: code:addons/real_estate/models/crm_lead.py:0
 msgid "EOI Invoice"
 msgstr "فاتورة جدية الحجز"
-
-#. module: real_estate
-#: model_terms:ir.ui.view,arch_db:real_estate.view_arch_eoi_request_form
-#: model_terms:ir.ui.view,arch_db:real_estate.view_arch_eoi_request_form_wiz
-msgid "EOI Payment"
-msgstr "دفعة جدية الحجز"
 
 #. module: real_estate
 #: model:ir.ui.menu,name:real_estate.act_arch_eoi_request_menuitem
@@ -1596,6 +1701,7 @@ msgid "First Approve"
 msgstr "الاعتماد الأول"
 
 #. module: real_estate
+#: model_terms:ir.ui.view,arch_db:real_estate.project_floor_form_overview
 #: model_terms:ir.ui.view,arch_db:real_estate.reservation_template_custom
 msgid "Floor"
 msgstr "رقم الدور"
@@ -1613,10 +1719,21 @@ msgid "Floor # invisible"
 msgstr "رقم الدور (مخفي)"
 
 #. module: real_estate
+#: model_terms:ir.ui.view,arch_db:real_estate.project_floor_form_overview
+msgid "Floor Data"
+msgstr "بيانات الدور"
+
+#. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_product_product__floor_number
 #: model:ir.model.fields,field_description:real_estate.field_product_template__floor_number
 msgid "Floor Number"
 msgstr "رقم الدور"
+
+#. module: real_estate
+#: model:ir.model.fields,field_description:real_estate.field_project_building__floor_ids
+#: model_terms:ir.ui.view,arch_db:real_estate.project_building_form_overview
+msgid "Floors"
+msgstr "الأدوار"
 
 #. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_arch_eoi_request__message_follower_ids
@@ -1637,9 +1754,26 @@ msgid "Font awesome icon e.g. fa-tasks"
 msgstr "أيقونة من Font awesome مثال: fa-tasks"
 
 #. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/overview.py:0
 #: model:ir.model.fields.selection,name:real_estate.selection__product_template__state__sale
 msgid "For Sale"
 msgstr "متاح للبيع"
+
+#. module: real_estate
+#: model:ir.actions.server,name:real_estate.action_force_booked
+msgid "Force Status: Booked"
+msgstr "تغيير الحالة يدويًا: محجوزة"
+
+#. module: real_estate
+#: model:ir.actions.server,name:real_estate.action_force_contract
+msgid "Force Status: Contract"
+msgstr "تغيير الحالة يدويًا: تعاقد"
+
+#. module: real_estate
+#: model:ir.actions.server,name:real_estate.action_force_sold
+msgid "Force Status: Sold"
+msgstr "تغيير الحالة يدويًا: مباعة"
 
 #. module: real_estate
 #: model:ir.model.fields.selection,name:real_estate.selection__product_template__delivery_type__forced_delivery
@@ -1720,8 +1854,11 @@ msgstr "طلب تعليق"
 #. module: real_estate
 #: model:ir.actions.act_window,name:real_estate.action_hold_request_all
 #: model:ir.actions.act_window,name:real_estate.action_hold_request_approved
+#: model:ir.model.fields,field_description:real_estate.field_product_product__hold_request_ids
+#: model:ir.model.fields,field_description:real_estate.field_product_template__hold_request_ids
 #: model:ir.ui.menu,name:real_estate.menu_hold_request
 #: model_terms:ir.ui.view,arch_db:real_estate.product_real_estate
+#: model_terms:ir.ui.view,arch_db:real_estate.unit_form_overview
 msgid "Hold Requests"
 msgstr "طلبات التعليق"
 
@@ -1742,6 +1879,7 @@ msgstr "طريقة التعليق"
 #: model:ir.model.fields,field_description:real_estate.field_arch_eoi_request__id
 #: model:ir.model.fields,field_description:real_estate.field_attached_area__id
 #: model:ir.model.fields,field_description:real_estate.field_attached_area_line__id
+#: model:ir.model.fields,field_description:real_estate.field_building_floor__id
 #: model:ir.model.fields,field_description:real_estate.field_crm_lead__id
 #: model:ir.model.fields,field_description:real_estate.field_crm_team__id
 #: model:ir.model.fields,field_description:real_estate.field_discount_request__id
@@ -1761,10 +1899,12 @@ msgstr "طريقة التعليق"
 #: model:ir.model.fields,field_description:real_estate.field_product_room__id
 #: model:ir.model.fields,field_description:real_estate.field_product_template__id
 #: model:ir.model.fields,field_description:real_estate.field_product_utility__id
+#: model:ir.model.fields,field_description:real_estate.field_project_building__id
 #: model:ir.model.fields,field_description:real_estate.field_project_category__id
 #: model:ir.model.fields,field_description:real_estate.field_project_phase__id
 #: model:ir.model.fields,field_description:real_estate.field_project_privilege__id
 #: model:ir.model.fields,field_description:real_estate.field_project_utility__id
+#: model:ir.model.fields,field_description:real_estate.field_real_estate_inventory_mixin__id
 #: model:ir.model.fields,field_description:real_estate.field_real_estate_project__id
 #: model:ir.model.fields,field_description:real_estate.field_res_company__id
 #: model:ir.model.fields,field_description:real_estate.field_res_config_settings__id
@@ -1944,6 +2084,15 @@ msgid "Inv Calc Payment"
 msgstr "احتساب الدفعات للفاتورة"
 
 #. module: real_estate
+#: model:ir.model.fields,field_description:real_estate.field_building_floor__inventory
+#: model:ir.model.fields,field_description:real_estate.field_project_building__inventory
+#: model:ir.model.fields,field_description:real_estate.field_project_phase__inventory
+#: model:ir.model.fields,field_description:real_estate.field_real_estate_inventory_mixin__inventory
+#: model:ir.model.fields,field_description:real_estate.field_real_estate_project__inventory
+msgid "Inventory"
+msgstr "موقف الوحدات"
+
+#. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_sale_order__invoice_inv
 msgid "Invoice Inv"
 msgstr "فاتورة"
@@ -2044,6 +2193,11 @@ msgstr "بند اليومية"
 #: model:ir.model.fields,help:real_estate.field_account_journal__is_blank
 msgid "Journal used by default for unit reservations and EOI."
 msgstr "الدفتر المستخدم افتراضيًا لحجز الوحدات وجدية الحجز."
+
+#. module: real_estate
+#: model:ir.model.fields,field_description:real_estate.field_arch_eoi_request__journey
+msgid "Journey"
+msgstr "المسار"
 
 #. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_product_product__key_deleivery
@@ -2281,6 +2435,12 @@ msgid "Min Deposit Amount Temp"
 msgstr "مبلغ الحجز المؤقت"
 
 #. module: real_estate
+#: model_terms:ir.ui.view,arch_db:real_estate.view_arch_eoi_request_form
+#: model_terms:ir.ui.view,arch_db:real_estate.view_arch_eoi_request_form_wiz
+msgid "Minimum for the Project"
+msgstr "الحد الأدنى للمشروع"
+
+#. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_arch_eoi_request__mobile
 #: model:ir.model.fields,field_description:real_estate.field_crm_lead__mobile
 msgid "Mobile"
@@ -2409,6 +2569,17 @@ msgid "Next Activity Type"
 msgstr "نوع النشاط التالي"
 
 #. module: real_estate
+#: model_terms:ir.actions.act_window,help:real_estate.act_arch_eoi_request_action
+msgid "No expression of interest yet"
+msgstr "لا توجد طلبات جدية حجز بعد"
+
+#. module: real_estate
+#. odoo-javascript
+#: code:addons/real_estate/static/src/overview/overview.xml:0
+msgid "No units here yet."
+msgstr "لا توجد وحدات هنا بعد."
+
+#. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_product_product__reserve_days_no
 #: model:ir.model.fields,field_description:real_estate.field_product_template__reserve_days_no
 #: model:ir.model.fields,field_description:real_estate.field_real_estate_project__reserve_days_no
@@ -2535,6 +2706,22 @@ msgid "Offers"
 msgstr "العروض"
 
 #. module: real_estate
+#: model:ir.model.fields,field_description:real_estate.field_product_product__unit_order_ids
+#: model:ir.model.fields,field_description:real_estate.field_product_template__unit_order_ids
+#: model:ir.model.fields,field_description:real_estate.field_res_partner__contract_ids
+#: model:ir.model.fields,field_description:real_estate.field_res_users__contract_ids
+#: model_terms:ir.ui.view,arch_db:real_estate.partner_form_overview
+#: model_terms:ir.ui.view,arch_db:real_estate.unit_form_overview
+msgid "Offers & Contracts"
+msgstr "العروض والعقود"
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/overview.py:0
+msgid "On Hold"
+msgstr "حجز مؤقت"
+
+#. module: real_estate
 #. odoo-python
 #: code:addons/real_estate/models/product_request.py:0
 msgid "Only a unit that is for sale can be put on hold."
@@ -2576,10 +2763,28 @@ msgid "Other Materials"
 msgstr "مرفقات أخرى"
 
 #. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/overview.py:0
+msgid "Overdue"
+msgstr "متأخرات"
+
+#. module: real_estate
 #: model:ir.model.fields.selection,name:real_estate.selection__crm_lead__local_overseas__overseas
 #: model:ir.model.fields.selection,name:real_estate.selection__sale_order__local_overseas__overseas
 msgid "Overseas"
 msgstr "خارج البلد"
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/overview.py:0
+msgid "Paid"
+msgstr "المدفوع"
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/crm_lead.py:0
+msgid "Paid. Choose the unit and reserve it from the lead."
+msgstr "تم الدفع. اختر الوحدة واحجزها من شاشة العميل المحتمل."
 
 #. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_product_product__parking_code
@@ -2619,6 +2824,8 @@ msgid "Pay"
 msgstr "دفع"
 
 #. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/crm_lead.py:0
 #: model:ir.model.fields,field_description:real_estate.field_arch_eoi_request__payment_id
 msgid "Payment"
 msgstr "الدفعة"
@@ -2656,6 +2863,11 @@ msgstr "خطط السداد"
 #: model:ir.model.fields,field_description:real_estate.field_payment_plan_line__payment_id
 msgid "Payment Reference"
 msgstr "مرجع الدفع"
+
+#. module: real_estate
+#: model:ir.model.fields,field_description:real_estate.field_arch_eoi_request__payment_state
+msgid "Payment Status"
+msgstr "حالة الدفع"
 
 #. module: real_estate
 #: model:ir.actions.act_window,name:real_estate.payment_plan_form_view
@@ -2737,10 +2949,26 @@ msgid "Personal"
 msgstr "شخصي"
 
 #. module: real_estate
+#: model_terms:ir.ui.view,arch_db:real_estate.project_phase_form_overview
+msgid "Phase"
+msgstr "المرحلة"
+
+#. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_product_product__phase_no
 #: model:ir.model.fields,field_description:real_estate.field_product_template__phase_no
 msgid "Phase No."
 msgstr "رقم المرحلة"
+
+#. module: real_estate
+#: model:ir.model.fields,field_description:real_estate.field_real_estate_project__phase_ids
+#: model_terms:ir.ui.view,arch_db:real_estate.real_estate_project_form_overview
+msgid "Phases"
+msgstr "المراحل"
+
+#. module: real_estate
+#: model_terms:ir.ui.view,arch_db:real_estate.real_estate_project_form_overview
+msgid "Phases & Buildings"
+msgstr "المراحل والمباني"
 
 #. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_arch_eoi_request__phone
@@ -2764,12 +2992,6 @@ msgstr "برجاء إضافة منتج في أمر البيع"
 #: code:addons/real_estate/models/sales_order.py:0
 msgid "Please Add Start Date In Sale Order Line"
 msgstr "برجاء إدخال تاريخ البدء في سطر أمر البيع"
-
-#. module: real_estate
-#. odoo-python
-#: code:addons/real_estate/models/sales_order.py:0
-msgid "Please tick \"Blank Journal\" on the bank/cash journal used for reservations."
-msgstr "برجاء تفعيل «دفتر حجوزات» على دفتر البنك أو الخزنة المستخدم في الحجز."
 
 #. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_arch_eoi_request__access_url
@@ -2997,6 +3219,7 @@ msgstr "تاريخ الوحدات"
 #: model:ir.model.fields,field_description:real_estate.field_project_privilege__project_id
 #: model:ir.model.fields,field_description:real_estate.field_project_utility__project_id
 #: model_terms:ir.ui.view,arch_db:real_estate.product_real_estate
+#: model_terms:ir.ui.view,arch_db:real_estate.view_arch_eoi_request_search
 msgid "Project"
 msgstr "المشروع"
 
@@ -3005,6 +3228,11 @@ msgstr "المشروع"
 #: model:ir.model.fields,field_description:real_estate.field_product_template__product_project
 msgid "Project Analytic Account"
 msgstr "الحساب التحليلي للمشروع"
+
+#. module: real_estate
+#: model:ir.model,name:real_estate.model_project_building
+msgid "Project Building"
+msgstr "مبنى المشروع"
 
 #. module: real_estate
 #: model:ir.model,name:real_estate.model_project_category
@@ -3200,6 +3428,8 @@ msgid "Replace"
 msgstr "استبدال"
 
 #. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/crm_lead.py:0
 #: model:ir.model.fields.selection,name:real_estate.selection__product_request__state__request
 msgid "Request"
 msgstr "طلب"
@@ -3213,6 +3443,12 @@ msgstr "طلب تعليق"
 #: model:ir.model.fields,field_description:real_estate.field_sale_order__request_reserve
 msgid "Request Reserve"
 msgstr "طلب حجز"
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/overview.py:0
+msgid "Request the reservation of the unit."
+msgstr "أرسل طلب حجز الوحدة."
 
 #. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_product_product__requset_id
@@ -3234,6 +3470,11 @@ msgstr "معاد جدولته"
 #: model:ir.model.fields.selection,name:real_estate.selection__sale_order_line__pay_type__reservation
 msgid "Reservation"
 msgstr "الحجز"
+
+#. module: real_estate
+#: model_terms:ir.ui.view,arch_db:real_estate.unit_form_overview
+msgid "Reservation & Contracts"
+msgstr "الحجز والعقود"
 
 #. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_sale_order__hold_amount
@@ -3272,7 +3513,7 @@ msgstr "طرق الحجز"
 
 #. module: real_estate
 #. odoo-python
-#: code:addons/real_estate/models/sales_order.py:0
+#: code:addons/real_estate/models/overview.py:0 code:addons/real_estate/models/sales_order.py:0
 msgid "Reservation Payment"
 msgstr "دفعة الحجز"
 
@@ -3280,6 +3521,12 @@ msgstr "دفعة الحجز"
 #: model:ir.model.fields,field_description:real_estate.field_sale_order__reservation_percentage
 msgid "Reservation Percentage"
 msgstr "نسبة الحجز"
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/overview.py:0
+msgid "Reservation Request"
+msgstr "طلب الحجز"
 
 #. module: real_estate
 #: model_terms:ir.ui.view,arch_db:real_estate.reservation_template_custom
@@ -3308,6 +3555,12 @@ msgstr "طلب حجز"
 #: model:ir.model,name:real_estate.model_reserve_request_wizard
 msgid "Reserve Request Wizard"
 msgstr "معالج طلب الحجز"
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/overview.py:0
+msgid "Reserved"
+msgstr "محجوزة"
 
 #. module: real_estate
 #: model:ir.actions.server,name:real_estate.reset_payment_plan_id
@@ -3487,6 +3740,16 @@ msgid "Salespersons"
 msgstr "مسئولو البيع"
 
 #. module: real_estate
+#: model_terms:ir.ui.view,arch_db:real_estate.view_arch_eoi_request_form_wiz
+msgid "Save"
+msgstr "حفظ"
+
+#. module: real_estate
+#: model_terms:ir.ui.view,arch_db:real_estate.view_arch_eoi_request_form_wiz
+msgid "Save and Validate"
+msgstr "حفظ واعتماد"
+
+#. module: real_estate
 #: model_terms:ir.ui.view,arch_db:real_estate.view_search_product_history
 msgid "Search Product History"
 msgstr "بحث في تاريخ الوحدة"
@@ -3554,6 +3817,8 @@ msgid "Singularity"
 msgstr "المميزات"
 
 #. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/overview.py:0
 #: model:ir.model.fields.selection,name:real_estate.selection__product_history__state__sold
 #: model:ir.model.fields.selection,name:real_estate.selection__product_template__state__sold
 #: model_terms:ir.ui.view,arch_db:real_estate.product_real_estate
@@ -3612,6 +3877,7 @@ msgstr "قيمة الحالة"
 #: model:ir.model.fields,field_description:real_estate.field_product_product__state
 #: model:ir.model.fields,field_description:real_estate.field_product_template__state
 #: model:ir.model.fields,field_description:real_estate.field_sale_order__state
+#: model_terms:ir.ui.view,arch_db:real_estate.view_arch_eoi_request_search
 #: model_terms:ir.ui.view,arch_db:real_estate.view_search_product_history
 msgid "Status"
 msgstr "الحالة"
@@ -3655,6 +3921,12 @@ msgstr "المبلغ قبل المرافق"
 #: model:ir.model.fields,field_description:real_estate.field_product_template__terrace
 msgid "Terrace"
 msgstr "التراس"
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/overview.py:0
+msgid "The contract is confirmed."
+msgstr "تم تأكيد العقد."
 
 #. module: real_estate
 #. odoo-python
@@ -3725,6 +3997,12 @@ msgstr "حالة طلب الخصم تتغير من خلال الموافقات �
 #: code:addons/real_estate/models/sales_order.py:0
 msgid "The status of an offer changes only through its approvals."
 msgstr "حالة العرض تتغير من خلال الموافقات فقط."
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/overview.py:0
+msgid "The unit is reserved. Next: the down payment."
+msgstr "الوحدة محجوزة. الخطوة التالية: الدفعة المقدمة."
 
 #. module: real_estate
 #. odoo-python
@@ -3832,9 +4110,21 @@ msgid "TimeShare"
 msgstr "مشاركة بالوقت"
 
 #. module: real_estate
+#: model_terms:ir.ui.view,arch_db:real_estate.view_arch_eoi_request_search
+msgid "To Validate"
+msgstr "في انتظار الاعتماد"
+
+#. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_attached_area_line__total
 #: model_terms:ir.ui.view,arch_db:real_estate.product_real_estate
 #: model_terms:ir.ui.view,arch_db:real_estate.product_template_tree_view_inherit
+#: model_terms:ir.ui.view,arch_db:real_estate.project_building_form_overview
+#: model_terms:ir.ui.view,arch_db:real_estate.project_building_tree_overview
+#: model_terms:ir.ui.view,arch_db:real_estate.project_floor_tree_overview
+#: model_terms:ir.ui.view,arch_db:real_estate.project_phase_form_overview
+#: model_terms:ir.ui.view,arch_db:real_estate.project_phase_tree_overview
+#: model_terms:ir.ui.view,arch_db:real_estate.real_estate_project_form_overview
+#: model_terms:ir.ui.view,arch_db:real_estate.view_arch_eoi_request_tree
 msgid "Total"
 msgstr "الإجمالي"
 
@@ -3848,6 +4138,12 @@ msgstr "إجمالي المبلغ"
 #: model:ir.model.fields,field_description:real_estate.field_product_template__total_amout
 msgid "Total Amout"
 msgstr "إجمالي المبلغ"
+
+#. module: real_estate
+#. odoo-javascript
+#: code:addons/real_estate/static/src/overview/overview.xml:0
+msgid "Total Area"
+msgstr "إجمالي المساحة"
 
 #. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_real_estate_project__total_meter
@@ -3909,6 +4205,8 @@ msgid "Under Review / Reserve"
 msgstr "قيد المراجعة / الحجز"
 
 #. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/overview.py:0
 #: model:ir.model.fields,field_description:real_estate.field_account_bank_statement_line__unit_id
 #: model:ir.model.fields,field_description:real_estate.field_account_move__unit_id
 #: model:ir.model.fields,field_description:real_estate.field_account_payment__unit_id
@@ -4018,6 +4316,12 @@ msgid "Unit Identifier"
 msgstr "كود الوحدة"
 
 #. module: real_estate
+#: model:ir.model.fields,field_description:real_estate.field_product_product__unit_journey
+#: model:ir.model.fields,field_description:real_estate.field_product_template__unit_journey
+msgid "Unit Journey"
+msgstr "مسار الوحدة"
+
+#. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_unit_update__unit_meter_price
 msgid "Unit Meter Price"
 msgstr "سعر متر الوحدة"
@@ -4037,6 +4341,12 @@ msgstr "سعر الوحدة"
 #: model:ir.model,name:real_estate.model_unit_privilege
 msgid "Unit Privilege"
 msgstr "ميزة الوحدة"
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/crm_lead.py:0
+msgid "Unit Reservation"
+msgstr "حجز الوحدة"
 
 #. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_account_payment__unit_state
@@ -4074,19 +4384,39 @@ msgid "Unit Update"
 msgstr "تحديث الوحدات"
 
 #. module: real_estate
+#. odoo-javascript
+#. odoo-python
+#: code:addons/real_estate/models/overview.py:0
+#: code:addons/real_estate/static/src/overview/overview.xml:0
 #: model:ir.actions.act_window,name:real_estate.unit_template_action
+#: model:ir.model.fields,field_description:real_estate.field_building_floor__unit_ids
+#: model:ir.model.fields,field_description:real_estate.field_building_floor__unit_total
 #: model:ir.model.fields,field_description:real_estate.field_product_product__composite_unit_ids
 #: model:ir.model.fields,field_description:real_estate.field_product_template__composite_unit_ids
+#: model:ir.model.fields,field_description:real_estate.field_project_building__unit_total
+#: model:ir.model.fields,field_description:real_estate.field_project_phase__unit_total
+#: model:ir.model.fields,field_description:real_estate.field_real_estate_inventory_mixin__unit_total
+#: model:ir.model.fields,field_description:real_estate.field_real_estate_project__unit_total
 #: model:ir.model.fields,field_description:real_estate.field_res_partner__unit_ids
 #: model:ir.model.fields,field_description:real_estate.field_res_users__unit_ids
 #: model:ir.model.fields,field_description:real_estate.field_unit_update__product_ids
 #: model:ir.ui.menu,name:real_estate.menu_real_estate_units
+#: model_terms:ir.ui.view,arch_db:real_estate.partner_form_overview
 #: model_terms:ir.ui.view,arch_db:real_estate.product_template_tree_view_inherit
+#: model_terms:ir.ui.view,arch_db:real_estate.project_building_form_overview
+#: model_terms:ir.ui.view,arch_db:real_estate.project_floor_form_overview
+#: model_terms:ir.ui.view,arch_db:real_estate.project_phase_form_overview
+#: model_terms:ir.ui.view,arch_db:real_estate.real_estate_project_form_overview
 #: model_terms:ir.ui.view,arch_db:real_estate.real_estate_project_view_form
 #: model_terms:ir.ui.view,arch_db:real_estate.unit_update_view_form
 #: model_terms:ir.ui.view,arch_db:real_estate.view_partner_realstate_form
 msgid "Units"
 msgstr "الوحدات"
+
+#. module: real_estate
+#: model_terms:ir.ui.view,arch_db:real_estate.partner_form_overview
+msgid "Units & Contracts"
+msgstr "الوحدات والعقود"
 
 #. module: real_estate
 #: model:res.groups,name:real_estate.sales_group_unit_all
@@ -4097,6 +4427,11 @@ msgstr "الوحدات (الكل)"
 #: model:res.groups,name:real_estate.sales_group_unit_sale
 msgid "Units (sale)"
 msgstr "الوحدات (المتاحة للبيع)"
+
+#. module: real_estate
+#: model:ir.model,name:real_estate.model_real_estate_inventory_mixin
+msgid "Units of a Project, a Phase, a Building or a Floor"
+msgstr "وحدات مشروع أو مرحلة أو مبنى أو دور"
 
 #. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_sale_order__unreserve_date
@@ -4181,6 +4516,12 @@ msgid "Upgraded"
 msgstr "تمت الترقية"
 
 #. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/crm_lead.py:0
+msgid "Used on the offer %s."
+msgstr "مستخدم في العرض %s."
+
+#. module: real_estate
 #: model:ir.model,name:real_estate.model_res_users
 msgid "User"
 msgstr "المستخدم"
@@ -4238,12 +4579,12 @@ msgstr "مرفق"
 
 #. module: real_estate
 #: model_terms:ir.ui.view,arch_db:real_estate.view_arch_eoi_request_form
-#: model_terms:ir.ui.view,arch_db:real_estate.view_arch_eoi_request_form_wiz
 msgid "Validate"
 msgstr "اعتماد"
 
 #. module: real_estate
 #: model:ir.model.fields.selection,name:real_estate.selection__arch_eoi_request__state__validate
+#: model_terms:ir.ui.view,arch_db:real_estate.view_arch_eoi_request_search
 msgid "Validated"
 msgstr "معتمد"
 
@@ -4255,6 +4596,18 @@ msgid "Value"
 msgstr "القيمة"
 
 #. module: real_estate
+#. odoo-javascript
+#: code:addons/real_estate/static/src/overview/overview.xml:0
+msgid "Value at Current Prices"
+msgstr "القيمة بالأسعار الحالية"
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/overview.py:0
+msgid "Value of the Contracts"
+msgstr "قيمة العقود"
+
+#. module: real_estate
 #: model_terms:ir.ui.view,arch_db:real_estate.product_real_estate
 msgid "View Entries"
 msgstr "عرض القيود"
@@ -4263,6 +4616,36 @@ msgstr "عرض القيود"
 #: model:ir.model.fields.selection,name:real_estate.selection__account_move__state__waiting_approval
 msgid "Waiting For Approval"
 msgstr "في انتظار الاعتماد"
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/crm_lead.py:0
+msgid "Waiting for accounting to post the payment."
+msgstr "في انتظار ترحيل الحسابات للدفعة."
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/overview.py:0
+msgid "Waiting for accounting to post the reservation payment."
+msgstr "في انتظار ترحيل الحسابات لدفعة الحجز."
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/overview.py:0
+msgid "Waiting for the approval of sales operations."
+msgstr "في انتظار موافقة عمليات المبيعات."
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/overview.py:0
+msgid "Waiting for the approval of the sales director."
+msgstr "في انتظار موافقة مدير المبيعات."
+
+#. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/overview.py:0
+msgid "Waiting for the confirmation of the contract."
+msgstr "في انتظار تأكيد العقد."
 
 #. module: real_estate
 #: model:ir.model.fields.selection,name:real_estate.selection__account_move__pay_type__waiver
@@ -4380,6 +4763,8 @@ msgid "code"
 msgstr "الكود"
 
 #. module: real_estate
+#. odoo-python
+#: code:addons/real_estate/models/overview.py:0
 #: model:ir.model.fields.selection,name:real_estate.selection__product_history__state__contract
 msgid "contract"
 msgstr "العقد"
@@ -4390,15 +4775,31 @@ msgid "create_vendor"
 msgstr "إنشاء مورد"
 
 #. module: real_estate
-#: model:ir.model.fields.selection,name:real_estate.selection__arch_eoi_request__state__draft
-msgid "draft"
-msgstr "مسودة"
+#: model_terms:ir.ui.view,arch_db:real_estate.project_building_form_overview
+msgid "e.g. B1"
+msgstr "مثال: B1"
+
+#. module: real_estate
+#: model_terms:ir.ui.view,arch_db:real_estate.project_floor_form_overview
+msgid "e.g. Floor 1"
+msgstr "مثال: الدور الأول"
+
+#. module: real_estate
+#: model_terms:ir.ui.view,arch_db:real_estate.project_phase_form_overview
+msgid "e.g. Zone 1 - Villas"
+msgstr "مثال: زون 1 - الفلل"
 
 #. module: real_estate
 #. odoo-python
 #: code:addons/real_estate/models/crm_lead.py:0 code:addons/real_estate/models/project.py:0
 msgid "id"
 msgstr "المعرّف"
+
+#. module: real_estate
+#. odoo-javascript
+#: code:addons/real_estate/static/src/overview/overview.xml:0
+msgid "m²"
+msgstr "م²"
 
 #. module: real_estate
 #: model:ir.model.fields,field_description:real_estate.field_update_price_wizard__update_percentage

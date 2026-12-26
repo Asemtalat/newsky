@@ -271,11 +271,11 @@
         <field name="priority">90</field>
         <field name="arch" type="xml">
         <data>
-        <xpath expr="//sheet/group/group[1]" position="attributes">
+        <xpath expr="//group[@name='eoi_customer']" position="attributes">
             <attribute name="string">Customer &amp; Project</attribute>
             <attribute name="class">ns-card ns-card-teal</attribute>
         </xpath>
-        <xpath expr="//sheet/group/group[2]" position="attributes">
+        <xpath expr="//group[@name='eoi_amounts']" position="attributes">
             <attribute name="string">Amounts</attribute>
             <attribute name="class">ns-card ns-card-green</attribute>
         </xpath>

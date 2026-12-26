@@ -1,5 +1,7 @@
+import json
+
 from odoo import Command
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import Form, new_test_user, tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
@@ -39,8 +41,8 @@ class TestLeadCycle(AccountTestInvoicingCommon):
         })
         cls.plan = cls.env['payment.plan'].create({'name': 'Cash', 'payment_line_ids': [
             Command.create({'pay_type': 'contracting', 'percentage': 100, 'value': 0, 'schedule_period': 'month'})]})
-        cls.stage_pending = cls.env['crm.stage'].create({'name': 'Pending', 'is_pending_reservation': True})
-        cls.stage_down = cls.env['crm.stage'].create({'name': 'Down', 'is_downpayment': True})
+        cls.stage_pending = cls.env.ref('real_estate_crm.stage_pending_reservation')
+        cls.stage_down = cls.env.ref('real_estate_crm.stage_down_payment')
 
     def _create_lead(self, **vals):
         return self.env['crm.lead'].with_user(self.salesman).create({
@@ -138,3 +140,72 @@ class TestLeadCycle(AccountTestInvoicingCommon):
             model = records.sudo()
             arch = model.get_views([(view.id, view.type or 'form')])
             model.read(arch['models'][model._name]['fields'])
+
+    def _unit(self, code, price, **vals):
+        return self.env['product.template'].create({
+            'name': code, 'type': 'service', 'is_residential': True, 're_project_id': self.project.id,
+            'unit_code': code, 'state': 'sale', 'total_Area': 100, 'meter_price': price / 100, **vals})
+
+    def test_suggested_units(self):
+        cheap, dear = self._unit('8', 900000), self._unit('9', 3000000)
+        held = self._unit('10', 950000, state='hold')
+        lead = self._create_lead(unit_id=False, price_min=800000, price_max=1200000)
+        self.assertEqual(lead.suggested_unit_ids.ids, (cheap + self.unit).ids)
+        self.assertTrue(lead.suggested_exact)
+        self.assertNotIn(held, lead.suggested_unit_ids)
+        # nothing fits: the closest price comes, and the lead says it is not an exact match
+        lead.write({'price_min': 5000000, 'price_max': 6000000})
+        self.assertFalse(lead.suggested_exact)
+        self.assertIn(dear, lead.suggested_unit_ids)
+        cheap.with_user(self.salesman).with_context(suggest_lead_id=lead.id).action_lead_choose()
+        self.assertEqual(lead.unit_id, cheap)
+
+    def test_reserve_from_lead(self):
+        """A new name on a lead ends as a customer, an offer, a payment and a reserved unit."""
+        # no journal is ticked for the reservations: the first bank one is used
+        self.env['account.journal'].search([]).is_blank = False
+        lead = self._create_lead(
+            partner_id=False, contact_name='New Buyer', type='lead', mobile='01000000077', unit_id=False)
+        self.assertEqual(lead.reservation_journey['steps'][0]['state'], 'current')
+        action = self.unit.with_user(self.salesman).with_context(suggest_lead_id=lead.id).action_lead_reserve()
+        form = Form(self.env['lead.reserve.wizard'].with_user(self.salesman).with_context(**action['context']))
+        self.assertEqual(form.unit_id, self.unit)
+        self.assertEqual(form.amount, 5000)
+        form.payment_plan_id = self.plan
+        form.amount = 7000
+        form.save().action_reserve()
+
+        order = lead.reservation_order_id
+        self.assertEqual(lead.type, 'opportunity')
+        self.assertEqual(lead.partner_id.name, 'New Buyer')
+        self.assertRecordValues(order, [{
+            'state': 'request_reserve', 'unit_id': self.unit.id, 'partner_id': lead.partner_id.id,
+            'hold_amount': 7000, 'amount_total': 1000000}])
+        with self.assertRaises(UserError):
+            lead.action_reserve_unit()
+        self.assertFalse(self.unit._without_reservation_request(), "not suggested to another customer")
+
+        order = order.with_user(self.operation)
+        order.sales_reserve_approve()
+        order.action_reserve_unit()
+        payment = self.env['account.payment'].search([('so_id', '=', order.id)])
+        self.assertRecordValues(payment, [{'state': 'draft', 'amount': 7000, 'unit_id': self.unit.id}])
+        payment.with_user(self.operation).action_post()
+        self.assertEqual(self.unit.state, 'booked')
+        self.assertEqual(self.unit.current_order_id, order)
+        self.assertEqual(lead.stage_id, self.env.ref('real_estate_crm.stage_reserved'))
+        lead.invalidate_recordset(['reservation_journey'])
+        states = {step['key']: step['state'] for step in lead.reservation_journey['steps']}
+        self.assertEqual((states['payment'], states['down']), ('done', 'current'))
+        tiles = {tile['key']: tile['value'] for tile in lead.partner_id.customer_tiles}
+        self.assertEqual((tiles['units'], tiles['value'], tiles['paid']), (1, 1000000, 7000))
+        with self.assertRaises(UserError):
+            self.unit.with_user(self.env.user).action_block_product()
+
+    def test_inventory(self):
+        self._unit('11', 900000, state='hold')
+        inventory = self.project.inventory
+        self.assertEqual((inventory['total'], inventory['value']), (2, 1900000))
+        self.assertEqual({s['key']: s['count'] for s in inventory['segments']}, {'sale': 1, 'hold': 1})
+        self.assertEqual(self.env['product.template'].search_count(inventory['segments'][0]['domain']), 1)
+        json.dumps(inventory)

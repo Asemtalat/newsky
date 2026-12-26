@@ -43,7 +43,7 @@
 
                 </xpath>
                <xpath expr="//page[@name='images']" position="before">
-                    <page string="Units">
+                    <page string="Units" name="unit_types">
                         <group>
                             <group>
                                 <field name="unit_type_ids" widget="many2many_tags"/>
@@ -53,7 +53,7 @@
                             </group>
                         </group>
                     </page>
-                    <page string="Singularities">
+                    <page string="Singularities" name="singularities">
                         <field name="project_singularity_ids">
                                 <list editable="bottom">
                                     <field name="privilege_id" required="1"/>
@@ -61,7 +61,7 @@
                                 </list>
                             </field>
                     </page>
-                    <page string="Utilities">
+                    <page string="Utilities" name="utilities">
                         <field name="project_utility_ids">
                                 <list editable="bottom">
                                     <field name="utility_id" required="1"/>
@@ -72,7 +72,7 @@
                     </page>
                 </xpath>
                 <xpath expr="//page[last()]" position="after">
-                    <page string="Car Spot">
+                    <page string="Car Spot" name="car_spot">
                         <group>
                             <group>
                                 <field name="car_spot"/>

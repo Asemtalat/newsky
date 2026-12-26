@@ -415,7 +415,7 @@ class CRMLead(models.Model):
 
         self.ensure_one()
         units = self.env["product.template"].search(self.prepare_unit_search_domain()).filtered(
-            lambda unit: self.singularity_ids <= unit.singularity_ids
+            lambda unit: self.singularity_ids._origin <= unit.singularity_ids
             and between(number(unit.floor.code or unit.floor.name), self.floor_min, self.floor_max)
             and between(number(unit.room), self.room_min, self.room_max))
         return units | self.env["product.template"].search(self.prepare_compo_unit_search_domain())

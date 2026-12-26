@@ -20,15 +20,45 @@
             <list create="0">
                 <field name="create_date"/><field name="contact_name"/><field name="phone"/><field name="broker_id"/>
                 <field name="project_id"/><field name="unit_id"/><field name="broker_protected_until"/>
-                <field name="user_id" widget="many2one_avatar_user"/><field name="stage_id"/>
+                <field name="user_id" widget="many2one_avatar_user"/><field name="stage_id" widget="badge"/>
             </list>
+        </field>
+    </record>
+    <record id="broker_client_kanban" model="ir.ui.view">
+        <field name="name">crm.lead.broker.kanban</field>
+        <field name="model">crm.lead</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <kanban create="0">
+                <templates>
+                    <t t-name="card" class="re-card">
+                        <div class="d-flex justify-content-between gap-2">
+                            <field name="contact_name" class="re-card-title"/>
+                            <field name="stage_id" widget="badge"/>
+                        </div>
+                        <field name="phone" class="text-muted"/>
+                        <div class="re-card-facts my-2">
+                            <span><i class="fa fa-briefcase me-1" role="img" aria-label="Broker" title="Broker"/><field name="broker_id"/></span>
+                            <span t-if="record.unit_id.value"><i class="fa fa-home me-1" role="img" aria-label="Unit" title="Unit"/><field name="unit_id"/></span>
+                            <span t-if="record.broker_protected_until.value"><i class="fa fa-shield me-1" role="img" aria-label="Protected Until" title="Protected Until"/><field name="broker_protected_until"/></span>
+                        </div>
+                        <footer class="pt-2">
+                            <field name="project_id" class="text-muted"/>
+                            <field name="user_id" widget="many2one_avatar_user" class="ms-auto"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
         </field>
     </record>
     <record id="broker_client_action" model="ir.actions.act_window">
         <field name="name">Clients of the Brokers</field>
         <field name="res_model">crm.lead</field>
-        <field name="view_mode">list,form</field>
-        <field name="view_id" ref="broker_client_list"/>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_id" eval="False"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'sequence': 1, 'view_id': ref('broker_client_kanban')}),
+            (0, 0, {'view_mode': 'list', 'sequence': 2, 'view_id': ref('broker_client_list')})]"/>
         <field name="domain">[('broker_portal', '=', True)]</field>
     </record>
 </odoo>

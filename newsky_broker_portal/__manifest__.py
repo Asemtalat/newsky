@@ -1,7 +1,7 @@
 {
     'name': 'NewSky Broker Portal',
     'summary': 'Brokers see the units opened to them in a living 3D city, register their clients and ask for holds',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'category': 'Sales',
     'author': 'OCTA TECH',
     'license': 'LGPL-3',

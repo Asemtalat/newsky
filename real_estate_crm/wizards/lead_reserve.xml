@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="lead_reserve_wizard_form" model="ir.ui.view">
+        <field name="name">lead.reserve.wizard.form</field>
+        <field name="model">lead.reserve.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Reserve a Unit">
+                <field name="lead_id" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="allowed_plan_ids" invisible="1"/>
+                <field name="already_requested" invisible="1"/>
+                <div class="alert alert-warning" role="alert" invisible="not already_requested">
+                    Another customer already has a reservation request on this unit. The first one approved gets it.
+                </div>
+                <group>
+                    <group string="Unit" class="ns-card ns-card-blue">
+                        <field name="unit_id" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="total_area"/>
+                        <field name="list_price" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                        <field name="partner_id" invisible="not partner_id"/>
+                    </group>
+                    <group string="Reservation Payment" class="ns-card ns-card-green">
+                        <field name="payment_plan_id" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="amount"/>
+                        <field name="reservation_method_id" options="{'no_create': True, 'no_open': True}"/>
+                    </group>
+                </group>
+                <p class="text-muted mb-0">The sales director and sales operations approve the request, then accounting posts the payment and the unit is reserved.</p>
+                <footer>
+                    <button name="action_reserve" type="object" string="Send the Reservation Request" class="btn-primary" data-hotkey="q"/>
+                    <button string="Discard" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

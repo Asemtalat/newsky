@@ -75,6 +75,47 @@ msgid "3D model of the project. Choose a unit to see its price and payment plans
 msgstr "مجسم ثلاثي الأبعاد للمشروع. اختر وحدة لترى سعرها وخطط سدادها."
 
 #. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_client_kanban
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_request_kanban
+msgid "<i class=\"fa fa-briefcase me-1\" role=\"img\" aria-label=\"Broker\" title=\"Broker\"/>"
+msgstr "<i class=\"fa fa-briefcase me-1\" role=\"img\" aria-label=\"البروكر\" title=\"البروكر\"/>"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_opening_kanban
+msgid "<i class=\"fa fa-calendar me-1\" role=\"img\" aria-label=\"Dates\" title=\"Dates\"/>"
+msgstr "<i class=\"fa fa-calendar me-1\" role=\"img\" aria-label=\"التواريخ\" title=\"التواريخ\"/>"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_request_kanban
+msgid "<i class=\"fa fa-clock-o me-1\" role=\"img\" aria-label=\"Hold Days\" title=\"Hold Days\"/>"
+msgstr "<i class=\"fa fa-clock-o me-1\" role=\"img\" aria-label=\"أيام الحجز المؤقت\" title=\"أيام الحجز المؤقت\"/>"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_client_kanban
+msgid "<i class=\"fa fa-home me-1\" role=\"img\" aria-label=\"Unit\" title=\"Unit\"/>"
+msgstr "<i class=\"fa fa-home me-1\" role=\"img\" aria-label=\"الوحدة\" title=\"الوحدة\"/>"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_opening_kanban
+msgid "<i class=\"fa fa-key me-1\" role=\"img\" aria-label=\"Open\" title=\"Open\"/>"
+msgstr "<i class=\"fa fa-key me-1\" role=\"img\" aria-label=\"المفتوح\" title=\"المفتوح\"/>"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_opening_kanban
+msgid "<i class=\"fa fa-map-marker me-1\" role=\"img\" aria-label=\"Project\" title=\"Project\"/>"
+msgstr "<i class=\"fa fa-map-marker me-1\" role=\"img\" aria-label=\"المشروع\" title=\"المشروع\"/>"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_client_kanban
+msgid "<i class=\"fa fa-shield me-1\" role=\"img\" aria-label=\"Protected Until\" title=\"Protected Until\"/>"
+msgstr "<i class=\"fa fa-shield me-1\" role=\"img\" aria-label=\"محمي حتى\" title=\"محمي حتى\"/>"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_request_kanban
+msgid "<i class=\"fa fa-user me-1\" role=\"img\" aria-label=\"Client\" title=\"Client\"/>"
+msgstr "<i class=\"fa fa-user me-1\" role=\"img\" aria-label=\"العميل\" title=\"العميل\"/>"
+
+#. module: newsky_broker_portal
 #: model_terms:ir.ui.view,arch_db:newsky_broker_portal.partner_form_broker_portal
 msgid ""
 "<span class=\"o_stat_text\" invisible=\"not broker_portal_access\">Portal: Open</span>\n"
@@ -111,6 +152,11 @@ msgid "Active"
 msgstr "نشط"
 
 #. module: newsky_broker_portal
+#: model_terms:ir.actions.act_window,help:newsky_broker_portal.broker_list_action
+msgid "Add your first broker"
+msgstr "أضف أول بروكر"
+
+#. module: newsky_broker_portal
 #. odoo-python
 #: code:addons/newsky_broker_portal/models/broker_opening.py:0
 msgid "All the units must belong to the project of the opening."
@@ -129,9 +175,15 @@ msgid "And this is the view from unit %s."
 msgstr "وهذه هي الإطلالة من الوحدة %s."
 
 #. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_request_kanban
 #: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_request_list
 msgid "Approve"
 msgstr "موافقة"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_request_search
+msgid "Approved"
+msgstr "موافق عليه"
 
 #. module: newsky_broker_portal
 #: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_opening_form
@@ -213,6 +265,9 @@ msgstr "اشترى"
 
 #. module: newsky_broker_portal
 #: model:ir.model.fields,field_description:newsky_broker_portal.field_product_request__broker_id
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_partner_kanban
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_partner_list
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_request_search
 msgid "Broker"
 msgstr "البروكر"
 
@@ -259,6 +314,12 @@ msgstr "عميل البروكر"
 #: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
 msgid "Client's budget"
 msgstr "ميزانية العميل"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_res_partner__broker_client_count
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_res_users__broker_client_count
+msgid "Clients"
+msgstr "العملاء"
 
 #. module: newsky_broker_portal
 #: model:ir.actions.act_window,name:newsky_broker_portal.broker_client_action
@@ -343,6 +404,7 @@ msgstr "خصم هذه الخطة"
 #: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__display_name
 #: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_portal__display_name
 #: model:ir.model.fields,field_description:newsky_broker_portal.field_crm_lead__display_name
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_ir_http__display_name
 #: model:ir.model.fields,field_description:newsky_broker_portal.field_product_request__display_name
 #: model:ir.model.fields,field_description:newsky_broker_portal.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:newsky_broker_portal.field_res_partner__display_name
@@ -375,7 +437,13 @@ msgid "End the presentation"
 msgstr "إنهاء العرض"
 
 #. module: newsky_broker_portal
+#: model:ir.model.fields.selection,name:newsky_broker_portal.selection__broker_opening__status__ended
+msgid "Ended"
+msgstr "انتهى"
+
+#. module: newsky_broker_portal
 #: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_opening_form
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_opening_kanban
 msgid "Every broker"
 msgstr "كل البروكرز"
 
@@ -408,13 +476,18 @@ msgstr "يتابع العملاء وطلبات الحجز القادمة من ه
 
 #. module: newsky_broker_portal
 #: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_opening_form
-msgid "For whom and when"
+msgid "For Whom and When"
 msgstr "لمن ومتى"
 
 #. module: newsky_broker_portal
 #: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__date_from
 msgid "From"
 msgstr "من"
+
+#. module: newsky_broker_portal
+#: model:ir.model,name:newsky_broker_portal.model_ir_http
+msgid "HTTP Routing"
+msgstr "توجيه HTTP"
 
 #. module: newsky_broker_portal
 #: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__has_message
@@ -440,6 +513,12 @@ msgid "Hold"
 msgstr "حجز"
 
 #. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_res_partner__broker_hold_count
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_res_users__broker_hold_count
+msgid "Hold Requests"
+msgstr "طلبات الحجز المؤقت"
+
+#. module: newsky_broker_portal
 #: model:ir.model.fields,field_description:newsky_broker_portal.field_res_config_settings__broker_max_requests
 msgid "Hold Requests Waiting at Once"
 msgstr "طلبات الحجز المنتظرة في نفس الوقت"
@@ -459,6 +538,7 @@ msgstr "أقصى عدد طلبات حجز بدون رد لكل بروكر"
 #: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__id
 #: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_portal__id
 #: model:ir.model.fields,field_description:newsky_broker_portal.field_crm_lead__id
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_ir_http__id
 #: model:ir.model.fields,field_description:newsky_broker_portal.field_product_request__id
 #: model:ir.model.fields,field_description:newsky_broker_portal.field_res_config_settings__id
 #: model:ir.model.fields,field_description:newsky_broker_portal.field_res_partner__id
@@ -495,6 +575,11 @@ msgstr "القسط من"
 #: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
 msgid "Installments"
 msgstr "الأقساط"
+
+#. module: newsky_broker_portal
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__inventory
+msgid "Inventory"
+msgstr "موقف الوحدات"
 
 #. module: newsky_broker_portal
 #: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__message_is_follower
@@ -666,6 +751,11 @@ msgid "Open"
 msgstr "المفتوح"
 
 #. module: newsky_broker_portal
+#: model:ir.model.fields.selection,name:newsky_broker_portal.selection__broker_opening__status__open
+msgid "Open Now"
+msgstr "مفتوح الآن"
+
+#. module: newsky_broker_portal
 #: model:ir.actions.server,name:newsky_broker_portal.open_units_action
 msgid "Open to Brokers"
 msgstr "فتح للبروكرز"
@@ -712,10 +802,25 @@ msgid "Photo of the unit or its project"
 msgstr "صورة الوحدة أو المشروع"
 
 #. module: newsky_broker_portal
+#: model:ir.model.fields.selection,name:newsky_broker_portal.selection__broker_opening__status__planned
+msgid "Planned"
+msgstr "لم يبدأ بعد"
+
+#. module: newsky_broker_portal
 #: model:ir.model.fields,field_description:newsky_broker_portal.field_res_partner__broker_portal_access
 #: model:ir.model.fields,field_description:newsky_broker_portal.field_res_users__broker_portal_access
 msgid "Portal Access"
 msgstr "دخول البوابة"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_partner_kanban
+msgid "Portal: Closed"
+msgstr "البوابة: مغلقة"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_partner_kanban
+msgid "Portal: Open"
+msgstr "البوابة: مفتوحة"
 
 #. module: newsky_broker_portal
 #. odoo-javascript
@@ -824,6 +929,7 @@ msgid "Registered on the Broker Portal"
 msgstr "مسجل من بوابة البروكرز"
 
 #. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_request_kanban
 #: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_request_list
 msgid "Reject"
 msgstr "رفض"
@@ -880,6 +986,7 @@ msgstr "شاهد الوحدات المفتوحة لك في المدينة ثلا
 
 #. module: newsky_broker_portal
 #: model:ir.model.fields.selection,name:newsky_broker_portal.selection__broker_opening__scope__unit
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_opening_form
 msgid "Selected Units"
 msgstr "وحدات مختارة"
 
@@ -922,6 +1029,7 @@ msgstr "حدث خطأ. تأكد من الاتصال وحاول مرة أخرى."
 #. module: newsky_broker_portal
 #. odoo-javascript
 #: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
+#: model:ir.model.fields,field_description:newsky_broker_portal.field_broker_opening__status
 msgid "Status"
 msgstr "الحالة"
 
@@ -1032,6 +1140,12 @@ msgstr "إعدادات بوابة البروكرز يجب ألا تقل عن و�
 #: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
 msgid "The view from"
 msgstr "الإطلالة من"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.actions.act_window,help:newsky_broker_portal.broker_list_action
+msgid ""
+"Then open the portal from the broker's page: the broker sees only the units opened to brokers."
+msgstr "بعدها افتح البوابة من صفحة البروكر: لن يرى إلا الوحدات المفتوحة للبروكرز."
 
 #. module: newsky_broker_portal
 #. odoo-javascript
@@ -1154,6 +1268,11 @@ msgid "User"
 msgstr "المستخدم"
 
 #. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_request_search
+msgid "Waiting for a Decision"
+msgstr "في انتظار القرار"
+
+#. module: newsky_broker_portal
 #. odoo-javascript
 #: code:addons/newsky_broker_portal/static/src/js/broker_app.js:0
 msgid "Waiting for an answer"
@@ -1170,15 +1289,15 @@ msgid "Website communication history"
 msgstr "سجل تواصل الموقع"
 
 #. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_opening_form
+msgid "What Is Open"
+msgstr "المفتوح للبروكرز"
+
+#. module: newsky_broker_portal
 #. odoo-javascript
 #: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
 msgid "What can your client pay?"
 msgstr "عميلك يقدر يدفع كام؟"
-
-#. module: newsky_broker_portal
-#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_opening_form
-msgid "What is open"
-msgstr "ما هو المفتوح"
 
 #. module: newsky_broker_portal
 #. odoo-javascript
@@ -1276,6 +1395,12 @@ msgid "a month"
 msgstr "شهريًا"
 
 #. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_partner_kanban
+msgid "clients"
+msgstr "عميل"
+
+#. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_request_kanban
 #: model_terms:ir.ui.view,arch_db:newsky_broker_portal.settings_broker
 msgid "days"
 msgstr "يوم"
@@ -1340,6 +1465,11 @@ msgid "for a client"
 msgstr "لعميل"
 
 #. module: newsky_broker_portal
+#: model_terms:ir.ui.view,arch_db:newsky_broker_portal.broker_partner_kanban
+msgid "hold requests"
+msgstr "طلب حجز مؤقت"
+
+#. module: newsky_broker_portal
 #. odoo-javascript
 #: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
 msgid "m²"
@@ -1356,9 +1486,3 @@ msgstr "أو عميل جديد"
 #: code:addons/newsky_broker_portal/static/src/xml/broker.xml:0
 msgid "units fit the budget"
 msgstr "وحدة تناسب الميزانية"
-
-#. module: newsky_broker_portal
-#. odoo-javascript
-#: code:addons/newsky_broker_portal/static/src/js/broker_city.js:0
-msgid ", "
-msgstr "، "

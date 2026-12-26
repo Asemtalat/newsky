@@ -405,6 +405,7 @@ class ProductTemplateInherited(models.Model):
 
     def action_block_product(self):
         self = self._check_state_change('real_estate.sales_group_change_state_product')
+        self._check_not_contracted()
         self.state = 'blocked'
         self.env['product.history'].create({
             'product_id': self.id,
